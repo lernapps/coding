@@ -1,4 +1,4 @@
-// source: bb78f5dddf4f6fef
+// source: f7c69982f572336b
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -243,13 +243,16 @@ function children(node) {
       return [];
   }
 }
-/** The blocks a program uses, one entry per block (for `hoechstens-bloecke` and `benutzt-block`). */
 /**
- * The parts of a program in reading order (commands first, then the main program), ids aside: with `ends`, the lines
- * of its pseudocode (with the lines that close a loop or selection); without, its blocks, each with its depth.
+ * The parts of a program in reading order (commands first, then the main program), ids aside, as a view shows them:
+ * `lines` with the lines that close a loop, a selection or a command; `blocks` each block with its depth; `boxes` the
+ * boxes of a flowchart (start, the end symbol of a counting loop, end), with the depth too. Markers that start with
+ * "-" are no part of their own: they tell a block in the else part from one after the selection.
  */
-function linesOf$1(program, ends) {
+function partsOf(program, by) {
   const out = [];
+  const lines = by === "lines";
+  const boxes = by === "boxes";
   const key = (v) => JSON.stringify(v, (k, x) => (k === "id" || k === "locked" ? void 0 : x));
   const body = (stmts, depth) => {
     for (const s of stmts)
@@ -262,7 +265,7 @@ function linesOf$1(program, ends) {
           }),
         );
         body(s.body, depth + 1);
-        if (ends) out.push(`end-${s.s}`);
+        if (lines || (boxes && s.s === "repeat")) out.push(`end-${s.s}-${depth}`);
       } else if (s.s === "if") {
         out.push(
           key({
@@ -272,9 +275,11 @@ function linesOf$1(program, ends) {
           }),
         );
         body(s.then, depth + 1);
-        if (!ends || s.else !== void 0) out.push(`else-${depth}`);
+        if (lines) {
+          if (s.else !== void 0) out.push("else");
+        } else out.push(`-else-${depth}`);
         body(s.else ?? [], depth + 1);
-        if (ends) out.push("end-if");
+        if (lines) out.push("end-if");
       } else
         out.push(
           key({
@@ -291,23 +296,25 @@ function linesOf$1(program, ends) {
       }),
     );
     body(p.body, 1);
-    if (ends) out.push("end-proc");
+    if (by !== "blocks") out.push("end-proc");
   }
+  if (boxes) out.push("start");
   body(program.main, 0);
   return out;
 }
 /**
- * Where two programs first differ, from 1: the line of the pseudocode (`lines`) or the block from the top (`blocks`, as
- * a structogram or flowchart shows them); null when they have the same structure.
+ * Where two programs first differ, from 1, counted as the view shows them (see `Count`); null when they have the same
+ * structure.
  */
 function firstDifference(a, b, by = "lines") {
-  const x = linesOf$1(a, by === "lines");
-  const y = linesOf$1(b, by === "lines");
-  const count = (list, i) => list.slice(0, i).filter((k) => !k.startsWith("else-")).length;
-  for (let i = 0; i < Math.max(x.length, y.length); i++)
-    if (x[i] !== y[i]) return by === "lines" ? i + 1 : count(x, i) + 1;
+  const x = partsOf(a, by);
+  const y = partsOf(b, by);
+  const count = (list, i) => list.slice(0, i).filter((k) => !k.startsWith("-")).length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if (x[i] !== y[i]) return count(x, i) + 1;
   return null;
 }
+/** How the view `ansicht` counts its parts. */
+var countOf = (ansicht) => (ansicht === "pseudocode" ? "lines" : ansicht === "pap" ? "boxes" : "blocks");
 function blocksOf(program) {
   const out = [];
   const walk = (node) => {
@@ -1809,7 +1816,7 @@ function programVerdict(c, program) {
     };
   const template = c.checks.includes("wie-vorlage") ? c.vorlage : void 0;
   if (template !== void 0) {
-    const at = firstDifference(program, template.programm, template.ansicht === "pseudocode" ? "lines" : "blocks");
+    const at = firstDifference(program, template.programm, countOf(template.ansicht));
     if (at !== null)
       return {
         key: `fail-not-like-${template.ansicht}`,
@@ -2245,7 +2252,7 @@ var de_default = {
   "view-name-bloecke": "Blöcke",
   "kw-repeat": "WIEDERHOLE {n} MAL",
   "kw-end-repeat": "ENDE WIEDERHOLE",
-  "kw-while": "SOLANGE {cond}",
+  "kw-while": "SOLANGE {cond} TUE",
   "kw-end-while": "ENDE SOLANGE",
   "kw-if": "WENN {cond} DANN",
   "kw-else": "SONST",
@@ -2253,15 +2260,15 @@ var de_default = {
   "kw-command": "BEFEHL {name}({params})",
   "kw-end-command": "ENDE BEFEHL",
   "fail-not-like-struktogramm":
-    "Dein Programm passt noch nicht zum Struktogramm: Ab dem {at}. Strukturblock von oben ist es anders. Vergleiche Block für Block.",
+    "Dein Programm passt noch nicht zum Struktogramm: Ab dem {at}. Strukturblock von oben ist es anders. Vielleicht tut Kiko trotzdem das Richtige – hier soll dein Programm aber genau wie die Vorlage aufgebaut sein.",
   "fail-not-like-pap":
-    "Dein Programm passt noch nicht zum Programmablaufplan: Ab dem {at}. Schritt von oben ist es anders. Folge den Pfeilen und vergleiche.",
+    "Dein Programm passt noch nicht zum Programmablaufplan: Ab dem {at}. Kasten von oben ist es anders („Start“ ist der 1.). Vielleicht tut Kiko trotzdem das Richtige – hier soll dein Programm aber genau wie die Vorlage aufgebaut sein.",
   "fail-not-like-pseudocode":
-    "Dein Programm passt noch nicht zum Pseudocode: Ab Zeile {at} ist es anders. Vergleiche Zeile für Zeile.",
+    "Dein Programm passt noch nicht zum Pseudocode: Ab Zeile {at} ist es anders. Vielleicht tut Kiko trotzdem das Richtige – hier soll dein Programm aber genau wie die Vorlage aufgebaut sein.",
   "fail-choice-struktogramm":
     "Dieses Struktogramm passt nicht {from}: Der {at}. Strukturblock von oben ist anders. Vergleiche Block für Block.",
   "fail-choice-pap":
-    "Dieser Programmablaufplan passt nicht {from}: Der {at}. Schritt von oben ist anders. Folge den Pfeilen und vergleiche.",
+    "Dieser Programmablaufplan passt nicht {from}: Der {at}. Kasten von oben ist anders („Start“ ist der 1.). Folge den Pfeilen und vergleiche.",
   "fail-choice-pseudocode": "Dieser Pseudocode passt nicht {from}: Zeile {at} ist anders. Vergleiche Zeile für Zeile.",
   "fail-predict-no-view": "Wähl zuerst die Darstellung, die zu den Blöcken passt.",
   "problem-views": '„ansichten“ ist eine Liste aus "struktogramm", "pap" und "pseudocode".',
@@ -2307,6 +2314,7 @@ var de_default = {
   "solved-choice-template":
     "Richtig! Beide Darstellungen sagen genau dasselbe. Kiko macht deshalb in beiden Fällen dasselbe.",
   "phase-choice-template": "Wähl die Darstellung, die zur Vorlage passt. Dann drück „Start“.",
+  "view-level": "Ebene {n}:",
 };
 var en_default = {
   app: "Coding workshop",
@@ -2697,7 +2705,7 @@ var en_default = {
   "view-name-bloecke": "Blocks",
   "kw-repeat": "REPEAT {n} TIMES",
   "kw-end-repeat": "END REPEAT",
-  "kw-while": "WHILE {cond}",
+  "kw-while": "WHILE {cond} DO",
   "kw-end-while": "END WHILE",
   "kw-if": "IF {cond} THEN",
   "kw-else": "ELSE",
@@ -2705,15 +2713,15 @@ var en_default = {
   "kw-command": "COMMAND {name}({params})",
   "kw-end-command": "END COMMAND",
   "fail-not-like-struktogramm":
-    "Your program does not match the structogram yet: from block {at} from the top it is different. Compare block by block.",
+    "Your program does not match the structogram yet: from block {at} from the top it is different. Kiko may still do the right thing – but here your program should be built exactly like the template.",
   "fail-not-like-pap":
-    "Your program does not match the flowchart yet: from step {at} from the top it is different. Follow the arrows and compare.",
+    "Your program does not match the flowchart yet: from box {at} from the top it is different (“Start” is box 1). Kiko may still do the right thing – but here your program should be built exactly like the template.",
   "fail-not-like-pseudocode":
-    "Your program does not match the pseudocode yet: from line {at} it is different. Compare line by line.",
+    "Your program does not match the pseudocode yet: from line {at} it is different. Kiko may still do the right thing – but here your program should be built exactly like the template.",
   "fail-choice-struktogramm":
     "This structogram does not match {from}: block {at} from the top is different. Compare block by block.",
   "fail-choice-pap":
-    "This flowchart does not match {from}: step {at} from the top is different. Follow the arrows and compare.",
+    "This flowchart does not match {from}: box {at} from the top is different (“Start” is box 1). Follow the arrows and compare.",
   "fail-choice-pseudocode": "This pseudocode does not match {from}: line {at} is different. Compare line by line.",
   "fail-predict-no-view": "First choose the view that matches the blocks.",
   "problem-views": '“ansichten” is a list of "struktogramm", "pap" and "pseudocode".',
@@ -2756,6 +2764,7 @@ var en_default = {
   "choice-legend-template": "Which view matches the template?",
   "solved-choice-template": "Right! Both views say exactly the same. So Kiko does the same in both cases.",
   "phase-choice-template": "Choose the view that matches the template. Then press “Run”.",
+  "view-level": "Level {n}:",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";

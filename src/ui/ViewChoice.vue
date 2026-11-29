@@ -46,10 +46,20 @@ function choose(i: number): void {
         @click="choose(item.i)"
       >
         <label class="head">
-          <input type="radio" name="ansicht" :checked="chosen === item.i" :disabled="busy" @change="choose(item.i)" />
+          <input
+            type="radio"
+            name="ansicht"
+            :checked="chosen === item.i"
+            :disabled="busy"
+            :aria-describedby="`ansicht-text-${item.i}`"
+            @change="choose(item.i)"
+          />
           <span class="name">{{ item.name }}</span>
         </label>
-        <ProgramView :program="item.program" :kind="kind" :lang="lang" />
+        <!-- the radio button is described by its view (its pseudocode as text, with the levels of nesting) -->
+        <div :id="`ansicht-text-${item.i}`">
+          <ProgramView :program="item.program" :kind="kind" :lang="lang" />
+        </div>
       </div>
     </div>
   </fieldset>

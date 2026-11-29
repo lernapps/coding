@@ -36,4 +36,4 @@ steps:
         attempts: 1,
         verdict: { ok: false, test: 0, why: { "key": "fail-not-like-pseudocode", "params": { "at": 2 } } },
       }
-    announce: "Dein Programm passt noch nicht zum Pseudocode: Ab Zeile 2 ist es anders. Vergleiche Zeile für Zeile."
+    announce: "Dein Programm passt noch nicht zum Pseudocode: Ab Zeile 2 ist es anders. Vielleicht tut Kiko trotzdem das Richtige – hier soll dein Programm aber genau wie die Vorlage aufgebaut sein."

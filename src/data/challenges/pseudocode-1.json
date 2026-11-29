@@ -6,8 +6,8 @@
     "en": "Which pseudocode matches?"
   },
   "task": {
-    "de": "Pseudocode schreibt ein Programm in Zeilen. Wörter in Großbuchstaben wie SOLANGE und WENN zeigen den Aufbau. Was eingerückt ist, gehört zur Zeile darüber, bis ENDE kommt. Wähl den Pseudocode, der genau dasselbe sagt wie die Blöcke.",
-    "en": "Pseudocode writes a program in lines. Words in capitals like WHILE and IF show the structure. What is indented belongs to the line above, until END comes. Choose the pseudocode that says exactly the same as the blocks."
+    "de": "Pseudocode schreibt ein Programm in Zeilen. Wörter in Großbuchstaben wie SOLANGE und WENN zeigen den Aufbau. Was eingerückt ist, gehört zur Zeile mit SOLANGE, WENN oder SONST darüber, bis die passende ENDE-Zeile kommt. Wähl den Pseudocode, der genau dasselbe sagt wie die Blöcke. Dann drück „Start“.",
+    "en": "Pseudocode writes a program in lines. Words in capitals like WHILE and IF show the structure. What is indented belongs to the line with WHILE, IF or ELSE above it, until the matching END line comes. Choose the pseudocode that says exactly the same as the blocks. Then press “Run”."
   },
   "world": {
     "type": "labyrinth",

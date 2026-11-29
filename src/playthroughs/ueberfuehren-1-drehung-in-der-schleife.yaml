@@ -12,6 +12,6 @@ steps:
         solved: false,
         attempts: 1,
         verdict:
-          { ok: false, test: 1, why: { "key": "fail-choice-pap", "params": { "at": 4, "from": "from-struktogramm" } } },
+          { ok: false, test: 1, why: { "key": "fail-choice-pap", "params": { "at": 5, "from": "from-struktogramm" } } },
       }
-    announce: "Dieser Programmablaufplan passt nicht zum Struktogramm: Der 4. Schritt von oben ist anders. Folge den Pfeilen und vergleiche."
+    announce: "Dieser Programmablaufplan passt nicht zum Struktogramm: Der 5. Kasten von oben ist anders („Start“ ist der 1.). Folge den Pfeilen und vergleiche."

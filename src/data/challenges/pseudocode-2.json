@@ -86,8 +86,8 @@
       "en": "Count the indented lines: that many blocks go into “repeat”."
     },
     {
-      "de": "Achte auf die Zahlen: erst 120 Pixel, dann 60 Pixel.",
-      "en": "Look at the numbers: first 120 pixels, then 60 pixels."
+      "de": "Lies die Zahlen in den eingerückten Zeilen genau. Stimmt die Reihenfolge der Blöcke in deiner Wiederholung mit den Zeilen überein?",
+      "en": "Read the numbers in the indented lines closely. Is the order of the blocks in your repeat the same as the order of the lines?"
     }
   ],
   "view": "bloecke",

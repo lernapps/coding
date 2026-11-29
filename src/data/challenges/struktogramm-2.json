@@ -30,8 +30,8 @@
       "en": "The outer box is “while not at the goal”. Everything right of its bar is inside the loop."
     },
     {
-      "de": "In der Schleife steht eine Verzweigung: „wenn Wand voraus“. Bei „ja“ dreht Kiko sich nach links, bei „nein“ geht Kiko vorwärts.",
-      "en": "Inside the loop there is a selection: “if wall ahead”. For “yes” Kiko turns left, for “no” Kiko moves forward."
+      "de": "Schau in den Kasten mit dem Dreieck: Was steht in der linken Spalte unter „ja“, was in der rechten unter „nein“? Welcher Block hat zwei solche Fächer?",
+      "en": "Look at the box with the triangle: what is in the left column under “yes”, what in the right one under “no”? Which block has two such slots?"
     }
   ],
   "view": "bloecke",

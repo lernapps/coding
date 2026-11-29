@@ -61,8 +61,8 @@
   "checks": ["vorhersage"],
   "hints": [
     {
-      "de": "Im Struktogramm steht eine Schleife in einer Wiederholung. Im Plan steht dann die Raute zwischen Anfang und Ende der Wiederholung.",
-      "en": "In the structogram a loop stands inside a repeat. In the chart the diamond then stands between the start and the end of the repeat."
+      "de": "Im Struktogramm steht eine solange-Schleife in der wiederhole-Schleife. Im Plan steht die Raute deshalb zwischen den beiden Schleifenbegrenzungen.",
+      "en": "In the structogram a while loop stands inside the repeat loop. So in the chart the diamond stands between the two loop limits."
     },
     {
       "de": "Prüf auch, wo „drehe dich nach rechts“ steht: in der Schleife mit der Frage oder danach?",

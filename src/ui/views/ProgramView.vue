@@ -43,7 +43,7 @@ const arrowAt = (points: [number, number][]): string => {
         :class="{ current: now(l.id) }"
         :style="{ paddingLeft: `${l.depth * 1.5}rem` }"
       >
-        {{ l.text }}
+        <span v-if="l.depth > 0" class="sr-only">{{ w.t("view-level", { n: l.depth + 1 }) }} </span>{{ l.text }}
       </li>
     </ol>
     <template v-else>
@@ -122,7 +122,9 @@ const arrowAt = (points: [number, number][]): string => {
         </div>
       </template>
       <ol class="sr-only">
-        <li v-for="(l, i) in lines" :key="i">{{ l.text }}</li>
+        <li v-for="(l, i) in lines" :key="i">
+          {{ l.depth > 0 ? `${w.t("view-level", { n: l.depth + 1 })} ` : "" }}{{ l.text }}
+        </li>
       </ol>
     </template>
   </figure>

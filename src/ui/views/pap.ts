@@ -66,6 +66,12 @@ function need(stmts: readonly Stmt[], w: Words): number {
   return max;
 }
 
+/** The edge that ends at (x, y) ends without an arrow head: the path goes on as a line (back up, or to a join). */
+function open(f: Flow, x: number, y: number): void {
+  const e = f.edges.findLast((d) => d.points.at(-1)?.[0] === x && d.points.at(-1)?.[1] === y);
+  if (e !== undefined) e.arrow = false;
+}
+
 /** Lays out a sequence centred at cx from y; returns the y where its last edge ends. */
 function lay(stmts: readonly Stmt[], cx: number, y: number, f: Flow, w: Words): number {
   for (const s of stmts) {
@@ -89,7 +95,7 @@ function lay(stmts: readonly Stmt[], cx: number, y: number, f: Flow, w: Words): 
             [lx, top],
           ],
           label: w.t("view-yes"),
-          arrow: true,
+          arrow: s.then.length > 0,
         });
         f.edges.push({
           points: [
@@ -98,10 +104,13 @@ function lay(stmts: readonly Stmt[], cx: number, y: number, f: Flow, w: Words): 
             [rx, top],
           ],
           label: w.t("view-no"),
-          arrow: true,
+          arrow: (s.else ?? []).length > 0,
         });
         const l = s.then.length === 0 ? top : lay(s.then, lx, top, f, w);
         const r = (s.else ?? []).length === 0 ? top : lay(s.else ?? [], rx, top, f, w);
+        open(f, lx, l);
+        open(f, rx, r);
+        // both paths meet at a join point above the next symbol, and one arrow leads into it
         const end = Math.max(l, r) + GAP / 2;
         f.edges.push({
           points: [
@@ -119,7 +128,14 @@ function lay(stmts: readonly Stmt[], cx: number, y: number, f: Flow, w: Words): 
           ],
           arrow: false,
         });
-        y = end;
+        f.edges.push({
+          points: [
+            [cx, end],
+            [cx, end + GAP / 2],
+          ],
+          arrow: true,
+        });
+        y = end + GAP / 2;
         break;
       }
       case "while": {
@@ -134,9 +150,10 @@ function lay(stmts: readonly Stmt[], cx: number, y: number, f: Flow, w: Words): 
             [cx, top],
           ],
           label: w.t("view-yes"),
-          arrow: true,
+          arrow: s.body.length > 0,
         });
         const end = s.body.length === 0 ? top : lay(s.body, cx, top, f, w);
+        open(f, cx, end);
         const half = Math.max(dw, need(s.body, w)) / 2;
         // back to the decision on the left, "nein" out on the right and down past the body
         f.edges.push({
@@ -161,7 +178,15 @@ function lay(stmts: readonly Stmt[], cx: number, y: number, f: Flow, w: Words): 
           label: w.t("view-no"),
           arrow: false,
         });
-        y = out;
+        // "nein" meets the path at a join point above the next symbol
+        f.edges.push({
+          points: [
+            [cx, out],
+            [cx, out + GAP / 2],
+          ],
+          arrow: true,
+        });
+        y = out + GAP / 2;
         break;
       }
       case "repeat": {

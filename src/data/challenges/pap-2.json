@@ -6,8 +6,8 @@
     "en": "Build from the flowchart"
   },
   "task": {
-    "de": "Die Vorlage ist ein Programmablaufplan. Bau mit den Blöcken genau dieses Programm. Eine Raute ist eine Frage: Bei „ja“ geht es nach unten in die Schleife, und der Pfeil führt zurück zur Frage. Bei „nein“ geht es an der Schleife vorbei.",
-    "en": "The template is a flowchart. Build exactly this program with the blocks. A diamond is a question: for “yes” the path goes down into the loop, and the arrow leads back to the question. For “no” it goes past the loop."
+    "de": "Die Vorlage ist ein Programmablaufplan. Bau mit den Blöcken genau dieses Programm. Eine Raute ist eine Frage. „nicht Wand voraus?“ heißt „ja“, wenn vor Kiko keine Wand ist. In diesem Plan geht es bei „ja“ nach unten in die Schleife, und der Pfeil führt zurück zur Frage. Bei „nein“ geht es an der Schleife vorbei.",
+    "en": "The template is a flowchart. Build exactly this program with the blocks. A diamond is a question. “not wall ahead?” is answered “yes” when there is no wall in front of Kiko. In this chart, “yes” leads down into the loop, and the arrow leads back to the question. “No” goes past the loop."
   },
   "world": {
     "type": "labyrinth",

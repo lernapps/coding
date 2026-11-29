@@ -34,6 +34,6 @@ steps:
         phase: done,
         solved: false,
         attempts: 1,
-        verdict: { ok: false, test: 0, why: { "key": "fail-not-like-pap", "params": { "at": 1 } } },
+        verdict: { ok: false, test: 0, why: { "key": "fail-not-like-pap", "params": { "at": 2 } } },
       }
-    announce: "Dein Programm passt noch nicht zum Programmablaufplan: Ab dem 1. Schritt von oben ist es anders. Folge den Pfeilen und vergleiche."
+    announce: "Dein Programm passt noch nicht zum Programmablaufplan: Ab dem 2. Kasten von oben ist es anders („Start“ ist der 1.). Vielleicht tut Kiko trotzdem das Richtige – hier soll dein Programm aber genau wie die Vorlage aufgebaut sein."

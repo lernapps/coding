@@ -33,7 +33,8 @@ function need(stmts: readonly Stmt[], w: Words): number {
         max = Math.max(max, textWidth(w.stmt(s)), INDENT + need(s.body, w));
         break;
       case "if":
-        max = Math.max(max, textWidth(w.expr(s.cond)) + 60, 2 * Math.max(need(s.then, w), need(s.else ?? [], w)));
+        // the condition stands between the diagonals of the triangle: about 60 % of the width at its height
+        max = Math.max(max, textWidth(w.expr(s.cond)) / 0.6, 2 * Math.max(need(s.then, w), need(s.else ?? [], w)));
         break;
       default:
         max = Math.max(max, textWidth(w.stmt(s)) + (s.s === "call" ? 12 : 0));

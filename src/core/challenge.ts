@@ -2,7 +2,7 @@
 // checks. This validator follows the schema and is the one the workshop runs (no schema library: those compile code
 // with `new Function`); src/core/challenge.test.ts keeps both alike.
 import { fitProblems } from "./fits.ts";
-import { blocksOf, emptySlot, programProblems, firstDifference, type Program } from "./ir.ts";
+import { blocksOf, emptySlot, programProblems, countOf, firstDifference, type Program } from "./ir.ts";
 import { runToEnd, type Run } from "./interpreter.ts";
 import { isInt, isObject, type Json, type Msg, type Problem } from "./json.ts";
 import { predictionProblems } from "./prediction.ts";
@@ -240,7 +240,7 @@ export function programVerdict(c: Challenge, program: Program): Msg | null {
     return { key: "fail-too-many-blocks", params: { used: blocks.length, max } };
   const template = c.checks.includes("wie-vorlage") ? c.vorlage : undefined;
   if (template !== undefined) {
-    const at = firstDifference(program, template.programm, template.ansicht === "pseudocode" ? "lines" : "blocks");
+    const at = firstDifference(program, template.programm, countOf(template.ansicht));
     if (at !== null) return { key: `fail-not-like-${template.ansicht}`, params: { at } };
   }
   for (const check of c.checks)

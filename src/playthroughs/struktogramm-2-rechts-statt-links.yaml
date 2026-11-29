@@ -39,4 +39,4 @@ steps:
         attempts: 1,
         verdict: { ok: false, test: 0, why: { "key": "fail-not-like-struktogramm", "params": { "at": 3 } } },
       }
-    announce: "Dein Programm passt noch nicht zum Struktogramm: Ab dem 3. Strukturblock von oben ist es anders. Vergleiche Block für Block."
+    announce: "Dein Programm passt noch nicht zum Struktogramm: Ab dem 3. Strukturblock von oben ist es anders. Vielleicht tut Kiko trotzdem das Richtige – hier soll dein Programm aber genau wie die Vorlage aufgebaut sein."
