@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "id": "html-5",
+  "title": {
+    "de": "Ein Link",
+    "en": "A link"
+  },
+  "task": {
+    "de": "Mach aus dem Wort „lernapps.net“ im Absatz einen Link zur Adresse https://lernapps.net/. Dafür brauchst du das Element <a> mit dem Attribut href; die Adresse ist sein Wert.",
+    "en": "Turn the word “lernapps.net” in the paragraph into a link to the address https://lernapps.net/. You need the element <a> with the attribute href; the address is its value."
+  },
+  "world": {
+    "type": "html",
+    "version": 1,
+    "config": {
+      "html": "<p>Mehr Übungen findest du auf lernapps.net.</p>\n",
+      "css": "",
+      "erwartet": [
+        {
+          "selektor": "p a",
+          "attribut": {
+            "href": "https://lernapps.net/"
+          },
+          "text": "lernapps.net",
+          "meldung": {
+            "de": "Im Absatz soll das Wort „lernapps.net“ ein Link <a> sein, mit href=\"https://lernapps.net/\".",
+            "en": "In the paragraph the word “lernapps.net” should be a link <a> with href=\"https://lernapps.net/\"."
+          }
+        }
+      ],
+      "bearbeiten": "html"
+    }
+  },
+  "toolbox": ["p", "a"],
+  "start": null,
+  "limits": {},
+  "tests": [],
+  "checks": ["syntax-ok", "dom-passt"],
+  "hints": [
+    {
+      "de": "Ein Attribut steht im Start-Tag: <a href=\"…\">. Der Wert steht in Anführungszeichen.",
+      "en": "An attribute goes in the start tag: <a href=\"…\">. The value goes in quotation marks."
+    },
+    {
+      "de": "Das Wort, auf das man klickt, steht zwischen <a …> und </a>.",
+      "en": "The word you click goes between <a …> and </a>."
+    }
+  ],
+  "view": "text"
+}

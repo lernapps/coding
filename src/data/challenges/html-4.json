@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "id": "html-4",
+  "title": {
+    "de": "Schritt für Schritt",
+    "en": "Step by step"
+  },
+  "task": {
+    "de": "Schreib eine Anleitung: eine Überschrift <h2> und eine nummerierte Liste <ol> mit drei Schritten. Im zweiten Schritt hebst du ein Wort als wichtig hervor: mit <strong> im Listenpunkt (der Browser zeigt es fett).",
+    "en": "Write instructions: a heading <h2> and a numbered list <ol> with three steps. In the second step you mark one word as important: with <strong> inside the list item (the browser shows it in bold)."
+  },
+  "world": {
+    "type": "html",
+    "version": 1,
+    "config": {
+      "html": "<h2>Tee kochen</h2>\n",
+      "css": "",
+      "erwartet": [
+        {
+          "selektor": "h2",
+          "text": "*",
+          "meldung": {
+            "de": "Die Anleitung braucht eine Überschrift <h2>.",
+            "en": "The instructions need a heading <h2>."
+          }
+        },
+        {
+          "selektor": "ol li",
+          "anzahl": 3,
+          "text": "*",
+          "meldung": {
+            "de": "Die Anleitung braucht eine nummerierte Liste <ol> mit drei Schritten <li>. (<ul> ist eine Liste ohne Nummern.)",
+            "en": "The instructions need a numbered list <ol> with three steps <li>. (<ul> is a list without numbers.)"
+          }
+        },
+        {
+          "selektor": "ol li:nth-child(2) strong",
+          "meldung": {
+            "de": "Im zweiten Schritt soll ein Wort in <strong> stehen, innerhalb des Listenpunkts.",
+            "en": "In the second step one word should be inside <strong>, within the list item."
+          }
+        }
+      ],
+      "bearbeiten": "html"
+    }
+  },
+  "toolbox": ["h2", "ol", "li", "strong"],
+  "start": null,
+  "limits": {},
+  "tests": [],
+  "checks": ["syntax-ok", "dom-passt"],
+  "hints": [
+    {
+      "de": "<ol> ist eine Liste mit Nummern; die Punkte heißen auch hier <li>.",
+      "en": "<ol> is a list with numbers; its items are also called <li>."
+    },
+    {
+      "de": "Das fette Wort steht im Listenpunkt: <li>Gieß <strong>heißes</strong> Wasser auf.</li>",
+      "en": "The bold word is inside the list item: <li>Pour <strong>hot</strong> water.</li>"
+    }
+  ],
+  "view": "text"
+}

@@ -40,6 +40,15 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
     rechts, 90 statt 120 Grad, 60 statt 120 Grad (Außen- mit Innenwinkel verwechselt). Start bei (80|120), damit jedes Bild auf der Fläche bleibt. Im Vorhersage-Turtle zeigt die Fläche kein graues Zielbild (es wäre
     die Antwort); `world.config.ziel` ist dort das Startprogramm.
 
+- Kapitel Webseiten (Welt html, Routen `html-1` … `html-8`, Daten `src/data/challenges/html-*.json`; Strang
+  `sprachen-automaten`, Band 9-10, für den Explainer `informatik-html-css` aus #504):
+  - `syntaxfehler-finden` → `html-1` (HTML: falsches End-Tag, falsch verschachtelt, nicht geschlossen), `html-2` (CSS:
+    fehlendes `;`, fehlender `:`, fehlende `}`); Startcode mit Fehlern, „Prüfen“ nennt einen nach dem anderen.
+  - `html-grundgeruest` → `html-3` (Steckbrief: h1, p, ul mit 3 li), `html-4` (h2, ol mit 3 li, strong im li).
+  - `html-attribute-und-links` → `html-5` (Link mit href), `html-6` (Bild `kiko.svg` mit src und alt).
+  - `css` → `html-7` (Farbe, Ausrichtung, Größe, Klasse), `html-8` (Klasse statt Element: verdeckte Seiten).
+  - `syntax-und-semantik` erklärt der Explainer; hier nur indirekt (Syntaxfehler gegen „Seite zeigt Falsches“).
+
 ## Content structure
 
 - Routen (`src/app.yaml`): elf eingebaute Aufgaben (acht zum Bauen, drei Vorhersagen) und `autoren` (Autorenseite: JSON prüfen, ausprobieren, Link
@@ -83,6 +92,30 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   angehalten) lässt sich die Vorhersage nicht ändern. Ein Klick auf ein Feld, das nicht geht, sagt warum. Der Lauf hält am
   ersten abweichenden Schritt (bzw. an der ersten abweichenden Linie): Der Rest der richtigen Antwort bleibt verborgen,
   der markierte Block zeigt, wo im Programm es war. Kikos Weg als orange Linie, das abweichende Feld rot umrandet.
+
+- **Webseite** (Welt html, `view: "text"`, `start: null`): `world.config` = `html`, `css` (Startcode), `erwartet[]`
+  (`selektor` aus Element, #id, .klasse, `:nth-child(n)` und Leerzeichen; `anzahl` mindestens, 0 = keins; `text` mit dem Text
+  der Kinder, `*` = irgendein Text; `attribut`, Wert `*` = vorhanden und nicht leer, href ohne/mit `/`, src mit/ohne `./`;
+  `meldung` {de, en}: was Lernende lesen, in einfachen Worten (jede eingebaute Erwartung hat eine; ohne sie nennt die
+  Meldung den Selektor, den Lernende in HTML-Aufgaben noch nicht kennen); `stil` mit berechneten Werten, Farben als Name/#rgb/rgb()), `bearbeiten` (`beides`, `html`,
+  `css`). Prüfungen `syntax-ok` (Kern, `src/core/worlds/syntax.ts`: strenger als Browser, jedes Element wird
+  geschlossen; Meldung „HTML, Zeile n: …“) und `dom-passt`. Bei `bearbeiten: "css"` sind `tests[].config.html` verdeckte
+  Seiten mit eigenem `erwartet`; das CSS der Lernenden muss dort auch passen. Musterlösung `src/data/solutions/html-N.json`
+  = Code und die DOMs, die ein Browser dafür berechnet (Skript: Code in die Felder, „Prüfen“, DOM der Vorschau-iframes
+  lesen); `HTML_SOLUTIONS` in `src/data/index.ts`. Playthroughs geben Code und DOM als Aktionen `code` und `pruefen`.
+- Syntaxprüfung (nach den Prüfungen): Werte immer in Anführungszeichen, jedes Element geschlossen, leere Elemente ohne
+  End-Tag, kein `<p/>`; nichts Blockartiges in `<p>`, `<li>` nur in Listen, kein Link im Link; CSS mit `@media`,
+  Zeichenketten, `url()`, eigenen Eigenschaften (`--x`); unbekannte Eigenschaften, Farbnamen und Zahlen ohne Einheit
+  sind Fehler (Tippfehler). Links in der Vorschau öffnen nie (`href` wird zu `data-href`; der Schnappschuss liest es als
+  `href`).
+- Reparier-Aufgaben (Wunsch der Person): ein Zielbild (`ziel`, die richtige Seite neben der Vorschau, ohne Code), die Zahl
+  der Fehler im Auftrag, und jeder Fehler macht die Seite sichtbar anders. Fehler, die der Browser still repariert
+  (`</h2>` nach `<h1>`, `</p></strong>`, ein offenes `<p>` am Ende, ein fehlendes `}` am Ende), taugen nicht; jeden
+  Fehler einzeln im Browser gegen das Zielbild prüfen (Skript: richtigen Code mit genau diesem Fehler rendern,
+  berechnete Stile vergleichen).
+- Aufgaben mit verdeckten Seiten prüfen auch, was *nicht* gestaltet werden darf (html-8: gleiches Element mit und ohne
+  Klasse), sonst besteht CSS mit Element-Selektoren.
+- Eingebaute Bilder für die Welt html liegen in `public/bilder/` (die Vorschau hat `<base href=…/bilder/>`).
 
 ## Terminology
 
@@ -148,6 +181,8 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   unter dem Programm (oder per Tastatur ohne Platz) abgelegt wird, ans Ende; lose Blöcke tragen ein Warnzeichen und
   stehen gezählt unter der Arbeitsfläche. Die Arbeitsfläche fasst mindestens 10 Blöcke.
 - Die Zeile für die Lehrkraft nennt den Titel, nicht die interne id.
+- Das Ziel beendet das Programm nicht (#495). Stößt Kiko nach dem Ziel an eine Wand, sagt `fail-wall-after-goal` das.
+- Texte in `src/app.yaml` enthalten keinen Code in Backticks (die Prüfung der App lehnt ihn ab).
 - Ein Abschnitt der Startseite verlinkt keine Route (`app/#…`): Der Test der Runtime erwartet genau einen Link je Route.
 
 - Testfälle zählen ab 1; Testfall 1 ist `world.config` selbst, Testfall n ≥ 2 ist `tests[n-2]` (`configAt`). Ein Versatz um eins ließ Testfall 1 die Karte von Testfall 2 zeigen.

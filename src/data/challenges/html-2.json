@@ -1,0 +1,76 @@
+{
+  "format": 1,
+  "id": "html-2",
+  "title": {
+    "de": "Repariere die Farben",
+    "en": "Repair the colours"
+  },
+  "task": {
+    "de": "Im Zielbild „So soll die Seite aussehen“ siehst du die richtige Seite. Im CSS stecken genau drei Schreibfehler; jeder macht die Seite anders als das Zielbild. Drück „Prüfen“ und repariere einen Fehler nach dem anderen. Das HTML bleibt, wie es ist.",
+    "en": "The target picture “This is how the page should look” shows the correct page. The CSS has exactly three writing mistakes; each one makes the page different from the target picture. Press “Check” and repair one mistake after the other. The HTML stays as it is."
+  },
+  "world": {
+    "type": "html",
+    "version": 1,
+    "config": {
+      "html": "<h1>Wetter</h1>\n<p>Heute scheint die Sonne.</p>\n<p class=\"tipp\">Nimm eine Mütze mit!</p>\n",
+      "css": "h1 {\n  color: darkred\n  font-size: 40px;\n}\n\n.tipp {\n  background-color: yellow;\n  font-weight bold;\n\np {\n  color: navy;\n}\n",
+      "erwartet": [
+        {
+          "selektor": "h1",
+          "stil": {
+            "color": "darkred",
+            "font-size": "40px"
+          },
+          "meldung": {
+            "de": "Die Überschrift soll dunkelrot (darkred) und 40px groß sein, wie im Zielbild.",
+            "en": "The heading should be dark red (darkred) and 40px large, as in the target picture."
+          }
+        },
+        {
+          "selektor": "p",
+          "anzahl": 2,
+          "stil": {
+            "color": "navy"
+          },
+          "meldung": {
+            "de": "Beide Absätze sollen dunkelblau (navy) sein, wie im Zielbild.",
+            "en": "Both paragraphs should be dark blue (navy), as in the target picture."
+          }
+        },
+        {
+          "selektor": "p.tipp",
+          "stil": {
+            "background-color": "yellow",
+            "font-weight": "bold"
+          },
+          "meldung": {
+            "de": "Der Tipp soll gelb hinterlegt und fett sein, wie im Zielbild.",
+            "en": "The tip should have a yellow background and be bold, as in the target picture."
+          }
+        }
+      ],
+      "bearbeiten": "css",
+      "ziel": {
+        "html": "<h1>Wetter</h1>\n<p>Heute scheint die Sonne.</p>\n<p class=\"tipp\">Nimm eine Mütze mit!</p>\n",
+        "css": "h1 {\n  color: darkred;\n  font-size: 40px;\n}\n\n.tipp {\n  background-color: yellow;\n  font-weight: bold;\n}\n\np {\n  color: navy;\n}\n"
+      }
+    }
+  },
+  "toolbox": ["color", "font-size", "background-color"],
+  "start": null,
+  "limits": {},
+  "tests": [],
+  "checks": ["syntax-ok", "dom-passt"],
+  "hints": [
+    {
+      "de": "Vergleich deine Seite mit dem Zielbild: Was ist anders? Such die Regel, die diesen Teil gestaltet.",
+      "en": "Compare your page with the target picture: what is different? Look for the rule that styles this part."
+    },
+    {
+      "de": "Eine Angabe hat die Form „Eigenschaft: Wert;“. Jede Regel beginnt mit { und endet mit }.",
+      "en": "A declaration has the form “property: value;”. Each rule starts with { and ends with }."
+    }
+  ],
+  "view": "text"
+}

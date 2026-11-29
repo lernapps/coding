@@ -5,7 +5,8 @@
 import { computed, defineAsyncComponent, h, nextTick, onMounted, ref, watch } from "vue";
 import { announce, prefersReducedMotion } from "@lernapps/tooling/a11y";
 import type { Input, Json } from "@lernapps/app-templates/interactive";
-import { configAt, testCount } from "../core/challenge.ts";
+import { configAt, testCount, type Challenge } from "../core/challenge.ts";
+import type { HtmlConfig } from "../core/worlds/html.ts";
 import type { State } from "../core/index.ts";
 import { currentBlock } from "../core/interpreter.ts";
 import type { Program } from "../core/ir.ts";
@@ -22,6 +23,7 @@ import Authoring from "./Authoring.vue";
 import PredictPicture from "./PredictPicture.vue";
 import PredictWay from "./PredictWay.vue";
 import ProgramText from "./ProgramText.vue";
+import HtmlWorkbench from "./worlds/html/Workbench.vue";
 
 const props = defineProps<{ state: State; lang: string }>();
 const emit = defineEmits<{ input: [input: Input] }>();
@@ -125,6 +127,17 @@ const wrongField = computed(() => {
   const py = why.params?.["py"];
   return typeof px === "number" && typeof py === "number" ? `${px - 1},${py - 1}` : null;
 });
+/** World html: the start code, what learners may change, and the hidden test pages (HTML only). */
+const htmlConfig = computed(() =>
+  c.value?.world.type === "html" ? (c.value.world.config as unknown as HtmlConfig) : null,
+);
+const htmlStart = computed(() => ({ html: htmlConfig.value?.html ?? "", css: htmlConfig.value?.css ?? "" }));
+const htmlOnly = computed(() => htmlConfig.value?.bearbeiten ?? "beides");
+const htmlPages = computed(() =>
+  c.value === null || htmlConfig.value === null
+    ? []
+    : c.value.tests.map((_, i) => (configAt(c.value as Challenge, i + 2) as unknown as HtmlConfig).html),
+);
 /** The pictures to choose from on the puzzle shown, and the one chosen (turtle). */
 const pictures = computed(() =>
   predicting.value && c.value !== null && c.value.world.type === "turtle"
@@ -175,6 +188,7 @@ const highlight = computed(() =>
 const verdictText = computed(() => {
   const v = props.state.verdict;
   if (v === null) return "";
+  if (v.ok && c.value?.world.type === "html") return t("solved-html");
   if (v.ok && predicting.value)
     return tests.value > 1
       ? tests.value === 2
@@ -187,7 +201,13 @@ const verdictText = computed(() => {
       : tests.value > 2
         ? t("solved-all", { count: tests.value })
         : t(`solved-${c.value?.world.type ?? "labyrinth"}` as Key);
-  const why = say(v.why ?? ({ key: "fail-limit" } as Msg));
+  // an expectation with its own words, in the page's language
+  const own = v.why?.key === "fail-html-hint" ? v.why.params : undefined;
+  const why =
+    own !== undefined
+      ? text({ de: String(own["de"] ?? ""), en: String(own["en"] ?? own["de"] ?? "") })
+      : say(v.why ?? ({ key: "fail-limit" } as Msg));
+  if (c.value?.world.type === "html") return v.test > 1 ? t("failed-hidden", { why }) : why;
   return v.test === 0 || tests.value === 1 ? why : t("failed-test", { n: v.test, why });
 });
 /** Explanations of the blocks of this task that are more than a command. */
@@ -346,7 +366,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
           {{ text(c.title) }} <span v-if="solvedBefore" class="solved-before">✓ {{ t("solved-before") }}</span>
         </h2>
         <p>{{ text(c.task) }}</p>
-        <p v-if="!predicting" class="meta">
+        <p v-if="!predicting && c.world.type !== 'html'" class="meta">
           <span>{{
             c.limits.blocks === undefined
               ? t("blocks-count-free", { used: state.blocks })
@@ -354,8 +374,10 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
           }}</span>
           <span v-if="tests > 1"> · {{ t("test-shown", { count: tests }) }}</span>
         </p>
-        <p v-if="tests > 1">{{ t(predicting ? "tests-explain-predict" : "tests-explain", { count: tests }) }}</p>
-        <details class="help" :open="firstOfWorld || predicting">
+        <p v-if="tests > 1 && c.world.type !== 'html'">
+          {{ t(predicting ? "tests-explain-predict" : "tests-explain", { count: tests }) }}
+        </p>
+        <details v-if="c.world.type !== 'html'" class="help" :open="firstOfWorld || predicting">
           <summary>{{ t("help") }}</summary>
           <ul v-if="predicting">
             <li>{{ t("help-predict-read") }}</li>
@@ -370,6 +392,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             <li>{{ t("help-robot") }}</li>
             <li>{{ t(`help-map-${c.world.type}` as Key) }}</li>
             <li>{{ t("help-run") }}</li>
+            <li v-if="c.toolbox.length > 6">{{ t("help-categories") }}</li>
             <li>{{ t("help-keys") }}</li>
           </ul>
         </details>
@@ -380,7 +403,50 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
           </ul>
         </details>
       </header>
-      <div class="columns">
+      <div v-if="c.world.type === 'html' && state.code !== null" class="html-task">
+        <details class="help" :open="firstOfWorld">
+          <summary>{{ t("help-html") }}</summary>
+          <ul>
+            <li>{{ t("help-html-write") }}</li>
+            <li>{{ t("help-html-check") }}</li>
+            <li>{{ t("help-html-words") }}</li>
+            <li>{{ t("help-html-syntax") }}</li>
+            <li>{{ t("help-html-safe") }}</li>
+            <li>{{ t("help-html-keys") }}</li>
+          </ul>
+        </details>
+        <HtmlWorkbench
+          :code="state.code"
+          :start="htmlStart"
+          :only="htmlOnly"
+          :pages="htmlPages"
+          :target="htmlConfig?.ziel"
+          :lang="lang"
+          @code="(code) => act('code', code)"
+          @check="(doms) => act('pruefen', doms as unknown as Json)"
+        />
+        <div v-if="state.verdict !== null" class="verdict" :class="state.verdict.ok ? 'ok' : 'fail'">
+          <p>{{ verdictText }}</p>
+          <p v-if="state.verdict.ok">
+            {{ state.attempts <= 1 ? t("solved-first") : t("solved-attempts", { attempts: state.attempts }) }}
+          </p>
+          <p v-if="next !== null">
+            <a :href="next.href">{{ t("next", { title: next.title }) }} →</a>
+          </p>
+          <p v-else-if="lastOfCollection">
+            {{ t("all-done") }} <a href="#autoren">{{ t("all-done-more") }} →</a>
+          </p>
+        </div>
+        <div v-if="c.hints.length > 0" class="hints">
+          <ol v-if="state.hints > 0" :aria-label="t('hints')">
+            <li v-for="(hint, i) in c.hints.slice(0, state.hints)" :key="i">{{ text(hint) }}</li>
+          </ol>
+          <button v-if="state.hints < c.hints.length" type="button" @click="nextHint">
+            {{ t("hint-show", { n: state.hints + 1, count: c.hints.length }) }}
+          </button>
+        </div>
+      </div>
+      <div v-else class="columns">
         <div class="stage">
           <div v-if="tests > 1" class="tabs" role="tablist" :aria-label="t('tests-label')" @keydown="onTabKey">
             <button

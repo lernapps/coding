@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Die Musterlösung: Code und das DOM, das ein Browser dafür berechnet (aus src/data/solutions);
+# „Prüfen“ findet keinen Schreibfehler und alles, was die Aufgabe erwartet.
+seed: 1
+route: html-2
+steps:
+  - inputs:
+      [
+        {
+          "kind": "action",
+          "name": "code",
+          "value":
+            {
+              "html": "<h1>Wetter</h1>\n<p>Heute scheint die Sonne.</p>\n<p class=\"tipp\">Nimm eine Mütze mit!</p>\n",
+              "css": "h1 {\n  color: darkred;\n  font-size: 40px;\n}\n\n.tipp {\n  background-color: yellow;\n  font-weight: bold;\n}\n\np {\n  color: navy;\n}\n",
+            },
+        },
+        {
+          "kind": "action",
+          "name": "pruefen",
+          "value":
+            [
+              {
+                "tag": "body",
+                "attrs": {},
+                "text": "",
+                "style":
+                  {
+                    "color": "rgb(0, 0, 0)",
+                    "background-color": "rgba(0, 0, 0, 0)",
+                    "font-size": "16px",
+                    "font-weight": "400",
+                    "font-style": "normal",
+                    "text-align": "start",
+                    "text-decoration-line": "none",
+                    "display": "block",
+                    "border-style": "none",
+                    "border-width": "0px",
+                    "border-color": "rgb(0, 0, 0)",
+                    "width": "534px",
+                    "margin": "8px",
+                    "padding": "0px",
+                  },
+                "children":
+                  [
+                    {
+                      "tag": "h1",
+                      "attrs": {},
+                      "text": "Wetter",
+                      "style":
+                        {
+                          "color": "rgb(139, 0, 0)",
+                          "background-color": "rgba(0, 0, 0, 0)",
+                          "font-size": "40px",
+                          "font-weight": "700",
+                          "font-style": "normal",
+                          "text-align": "start",
+                          "text-decoration-line": "none",
+                          "display": "block",
+                          "border-style": "none",
+                          "border-width": "0px",
+                          "border-color": "rgb(139, 0, 0)",
+                          "width": "534px",
+                          "margin": "26.8px",
+                          "padding": "0px",
+                        },
+                      "children": [],
+                    },
+                    {
+                      "tag": "p",
+                      "attrs": {},
+                      "text": "Heute scheint die Sonne.",
+                      "style":
+                        {
+                          "color": "rgb(0, 0, 128)",
+                          "background-color": "rgba(0, 0, 0, 0)",
+                          "font-size": "16px",
+                          "font-weight": "400",
+                          "font-style": "normal",
+                          "text-align": "start",
+                          "text-decoration-line": "none",
+                          "display": "block",
+                          "border-style": "none",
+                          "border-width": "0px",
+                          "border-color": "rgb(0, 0, 128)",
+                          "width": "534px",
+                          "margin": "16px",
+                          "padding": "0px",
+                        },
+                      "children": [],
+                    },
+                    {
+                      "tag": "p",
+                      "attrs": { "class": "tipp" },
+                      "text": "Nimm eine Mütze mit!",
+                      "style":
+                        {
+                          "color": "rgb(0, 0, 128)",
+                          "background-color": "rgb(255, 255, 0)",
+                          "font-size": "16px",
+                          "font-weight": "700",
+                          "font-style": "normal",
+                          "text-align": "start",
+                          "text-decoration-line": "none",
+                          "display": "block",
+                          "border-style": "none",
+                          "border-width": "0px",
+                          "border-color": "rgb(0, 0, 128)",
+                          "width": "534px",
+                          "margin": "16px",
+                          "padding": "0px",
+                        },
+                      "children": [],
+                    },
+                  ],
+              },
+            ],
+        },
+      ]
+    state: { "solved": true, "attempts": 1, "verdict": { "ok": true, "test": 1 } }
+    announce: "Geschafft! Deine Seite passt."

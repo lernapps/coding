@@ -1,0 +1,202 @@
+{
+  "format": 1,
+  "id": "html-8",
+  "title": {
+    "de": "Ein Stil für viele Seiten",
+    "en": "One style for many pages"
+  },
+  "task": {
+    "de": "Alles mit der Klasse „warnung“ soll rot und fett sein (color, font-weight), alles andere bleibt schwarz. Dein CSS wird auch auf anderen Seiten ausprobiert, die du nicht siehst: Es muss dort genauso passen.",
+    "en": "Everything with the class “warnung” should be red and bold (color, font-weight), everything else stays black. Your CSS is also tried on other pages you cannot see: it must fit there just as well."
+  },
+  "world": {
+    "type": "html",
+    "version": 1,
+    "config": {
+      "html": "<h1>Ausflug</h1>\n<p class=\"normal\">Wir fahren um 8 Uhr los.</p>\n<p class=\"warnung\">Seid pünktlich am Bus!</p>\n",
+      "css": "",
+      "erwartet": [
+        {
+          "selektor": ".warnung",
+          "stil": {
+            "color": "red",
+            "font-weight": "bold"
+          },
+          "meldung": {
+            "de": "Alles mit der Klasse „warnung“ soll rot und fett sein.",
+            "en": "Everything with the class “warnung” should be red and bold."
+          }
+        },
+        {
+          "selektor": "p.normal",
+          "stil": {
+            "color": "black",
+            "font-weight": "normal"
+          },
+          "meldung": {
+            "de": "Was nicht die Klasse „warnung“ hat, bleibt schwarz. Wähl mit .warnung aus, nicht mit dem Element.",
+            "en": "What does not have the class “warnung” stays black. Select with .warnung, not by the element."
+          }
+        },
+        {
+          "selektor": "h1",
+          "stil": {
+            "color": "black"
+          },
+          "meldung": {
+            "de": "Was nicht die Klasse „warnung“ hat, bleibt schwarz. Wähl mit .warnung aus, nicht mit dem Element.",
+            "en": "What does not have the class “warnung” stays black. Select with .warnung, not by the element."
+          }
+        }
+      ],
+      "bearbeiten": "css"
+    }
+  },
+  "toolbox": ["color", "font-weight"],
+  "start": null,
+  "limits": {},
+  "tests": [
+    {
+      "config": {
+        "html": "<h2 class=\"warnung\">Achtung, Glatteis</h2>\n<p class=\"normal\">Streut den Weg.</p>\n",
+        "erwartet": [
+          {
+            "selektor": "h2.warnung",
+            "stil": {
+              "color": "red",
+              "font-weight": "bold"
+            },
+            "meldung": {
+              "de": "Alles mit der Klasse „warnung“ soll rot und fett sein.",
+              "en": "Everything with the class “warnung” should be red and bold."
+            }
+          },
+          {
+            "selektor": "p.normal",
+            "stil": {
+              "color": "black",
+              "font-weight": "normal"
+            },
+            "meldung": {
+              "de": "Was nicht die Klasse „warnung“ hat, bleibt schwarz. Wähl mit .warnung aus, nicht mit dem Element.",
+              "en": "What does not have the class “warnung” stays black. Select with .warnung, not by the element."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "config": {
+        "html": "<ul>\n  <li class=\"normal\">Brot</li>\n  <li class=\"warnung\">Nüsse (Allergie!)</li>\n</ul>\n",
+        "erwartet": [
+          {
+            "selektor": "li.warnung",
+            "stil": {
+              "color": "red",
+              "font-weight": "bold"
+            },
+            "meldung": {
+              "de": "Alles mit der Klasse „warnung“ soll rot und fett sein.",
+              "en": "Everything with the class “warnung” should be red and bold."
+            }
+          },
+          {
+            "selektor": "li.normal",
+            "stil": {
+              "color": "black",
+              "font-weight": "normal"
+            },
+            "meldung": {
+              "de": "Was nicht die Klasse „warnung“ hat, bleibt schwarz. Wähl mit .warnung aus, nicht mit dem Element.",
+              "en": "What does not have the class “warnung” stays black. Select with .warnung, not by the element."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "config": {
+        "html": "<h2>Gruppe A</h2>\n<h2 class=\"warnung gross\">Treffpunkt geändert</h2>\n<p>Bitte lesen.</p>\n<p class=\"warnung\">Bring Regenkleidung mit!</p>\n<p>Danke.</p>\n<p>Euer <span class=\"warnung\">Team</span> von der Schule.</p>\n",
+        "erwartet": [
+          {
+            "selektor": "h2.warnung",
+            "stil": {
+              "color": "red",
+              "font-weight": "bold"
+            },
+            "meldung": {
+              "de": "Alles mit der Klasse „warnung“ soll rot und fett sein.",
+              "en": "Everything with the class “warnung” should be red and bold."
+            }
+          },
+          {
+            "selektor": "p.warnung",
+            "stil": {
+              "color": "red",
+              "font-weight": "bold"
+            },
+            "meldung": {
+              "de": "Alles mit der Klasse „warnung“ soll rot und fett sein.",
+              "en": "Everything with the class “warnung” should be red and bold."
+            }
+          },
+          {
+            "selektor": "span.warnung",
+            "stil": {
+              "color": "red",
+              "font-weight": "bold"
+            },
+            "meldung": {
+              "de": "Alles mit der Klasse „warnung“ soll rot und fett sein.",
+              "en": "Everything with the class “warnung” should be red and bold."
+            }
+          },
+          {
+            "selektor": "h2:nth-child(1)",
+            "stil": {
+              "color": "black"
+            },
+            "meldung": {
+              "de": "Was nicht die Klasse „warnung“ hat, bleibt schwarz. Wähl mit .warnung aus, nicht mit dem Element.",
+              "en": "What does not have the class “warnung” stays black. Select with .warnung, not by the element."
+            }
+          },
+          {
+            "selektor": "p:nth-child(3)",
+            "stil": {
+              "color": "black",
+              "font-weight": "normal"
+            },
+            "meldung": {
+              "de": "Was nicht die Klasse „warnung“ hat, bleibt schwarz. Wähl mit .warnung aus, nicht mit dem Element.",
+              "en": "What does not have the class “warnung” stays black. Select with .warnung, not by the element."
+            }
+          },
+          {
+            "selektor": "p:nth-child(5)",
+            "stil": {
+              "color": "black",
+              "font-weight": "normal"
+            },
+            "meldung": {
+              "de": "Was nicht die Klasse „warnung“ hat, bleibt schwarz. Wähl mit .warnung aus, nicht mit dem Element.",
+              "en": "What does not have the class “warnung” stays black. Select with .warnung, not by the element."
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "checks": ["syntax-ok", "dom-passt"],
+  "hints": [
+    {
+      "de": "Wähl mit der Klasse aus, nicht mit dem Element: .warnung { … } passt auf jedes Element mit dieser Klasse.",
+      "en": "Select by the class, not by the element: .warnung { … } fits every element with this class."
+    },
+    {
+      "de": "Auf den anderen Seiten kann die Warnung auch in einer Liste oder Überschrift stehen.",
+      "en": "On the other pages the warning may also be in a list or a heading."
+    }
+  ],
+  "view": "text"
+}

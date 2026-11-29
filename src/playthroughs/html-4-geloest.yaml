@@ -1,0 +1,194 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Die Musterlösung: Code und das DOM, das ein Browser dafür berechnet (aus src/data/solutions);
+# „Prüfen“ findet keinen Schreibfehler und alles, was die Aufgabe erwartet.
+seed: 1
+route: html-4
+steps:
+  - inputs:
+      [
+        {
+          "kind": "action",
+          "name": "code",
+          "value":
+            {
+              "html": "<h2>Tee kochen</h2>\n<ol>\n  <li>Wasser kochen.</li>\n  <li>Gieß <strong>heißes</strong> Wasser auf den Tee.</li>\n  <li>Drei Minuten warten.</li>\n</ol>\n",
+              "css": "",
+            },
+        },
+        {
+          "kind": "action",
+          "name": "pruefen",
+          "value":
+            [
+              {
+                "tag": "body",
+                "attrs": {},
+                "text": "",
+                "style":
+                  {
+                    "color": "rgb(0, 0, 0)",
+                    "background-color": "rgba(0, 0, 0, 0)",
+                    "font-size": "16px",
+                    "font-weight": "400",
+                    "font-style": "normal",
+                    "text-align": "start",
+                    "text-decoration-line": "none",
+                    "display": "block",
+                    "border-style": "none",
+                    "border-width": "0px",
+                    "border-color": "rgb(0, 0, 0)",
+                    "width": "1100px",
+                    "margin": "8px",
+                    "padding": "0px",
+                  },
+                "children":
+                  [
+                    {
+                      "tag": "h2",
+                      "attrs": {},
+                      "text": "Tee kochen",
+                      "style":
+                        {
+                          "color": "rgb(0, 0, 0)",
+                          "background-color": "rgba(0, 0, 0, 0)",
+                          "font-size": "24px",
+                          "font-weight": "700",
+                          "font-style": "normal",
+                          "text-align": "start",
+                          "text-decoration-line": "none",
+                          "display": "block",
+                          "border-style": "none",
+                          "border-width": "0px",
+                          "border-color": "rgb(0, 0, 0)",
+                          "width": "1100px",
+                          "margin": "19.92px",
+                          "padding": "0px",
+                        },
+                      "children": [],
+                    },
+                    {
+                      "tag": "ol",
+                      "attrs": {},
+                      "text": "",
+                      "style":
+                        {
+                          "color": "rgb(0, 0, 0)",
+                          "background-color": "rgba(0, 0, 0, 0)",
+                          "font-size": "16px",
+                          "font-weight": "400",
+                          "font-style": "normal",
+                          "text-align": "start",
+                          "text-decoration-line": "none",
+                          "display": "block",
+                          "border-style": "none",
+                          "border-width": "0px",
+                          "border-color": "rgb(0, 0, 0)",
+                          "width": "1060px",
+                          "margin": "16px",
+                          "padding": "0px",
+                        },
+                      "children":
+                        [
+                          {
+                            "tag": "li",
+                            "attrs": {},
+                            "text": "Wasser kochen.",
+                            "style":
+                              {
+                                "color": "rgb(0, 0, 0)",
+                                "background-color": "rgba(0, 0, 0, 0)",
+                                "font-size": "16px",
+                                "font-weight": "400",
+                                "font-style": "normal",
+                                "text-align": "start",
+                                "text-decoration-line": "none",
+                                "display": "list-item",
+                                "border-style": "none",
+                                "border-width": "0px",
+                                "border-color": "rgb(0, 0, 0)",
+                                "width": "1060px",
+                                "margin": "0px",
+                                "padding": "0px",
+                              },
+                            "children": [],
+                          },
+                          {
+                            "tag": "li",
+                            "attrs": {},
+                            "text": "Gieß Wasser auf den Tee.",
+                            "style":
+                              {
+                                "color": "rgb(0, 0, 0)",
+                                "background-color": "rgba(0, 0, 0, 0)",
+                                "font-size": "16px",
+                                "font-weight": "400",
+                                "font-style": "normal",
+                                "text-align": "start",
+                                "text-decoration-line": "none",
+                                "display": "list-item",
+                                "border-style": "none",
+                                "border-width": "0px",
+                                "border-color": "rgb(0, 0, 0)",
+                                "width": "1060px",
+                                "margin": "0px",
+                                "padding": "0px",
+                              },
+                            "children":
+                              [
+                                {
+                                  "tag": "strong",
+                                  "attrs": {},
+                                  "text": "heißes",
+                                  "style":
+                                    {
+                                      "color": "rgb(0, 0, 0)",
+                                      "background-color": "rgba(0, 0, 0, 0)",
+                                      "font-size": "16px",
+                                      "font-weight": "700",
+                                      "font-style": "normal",
+                                      "text-align": "start",
+                                      "text-decoration-line": "none",
+                                      "display": "inline",
+                                      "border-style": "none",
+                                      "border-width": "0px",
+                                      "border-color": "rgb(0, 0, 0)",
+                                      "width": "auto",
+                                      "margin": "0px",
+                                      "padding": "0px",
+                                    },
+                                  "children": [],
+                                },
+                              ],
+                          },
+                          {
+                            "tag": "li",
+                            "attrs": {},
+                            "text": "Drei Minuten warten.",
+                            "style":
+                              {
+                                "color": "rgb(0, 0, 0)",
+                                "background-color": "rgba(0, 0, 0, 0)",
+                                "font-size": "16px",
+                                "font-weight": "400",
+                                "font-style": "normal",
+                                "text-align": "start",
+                                "text-decoration-line": "none",
+                                "display": "list-item",
+                                "border-style": "none",
+                                "border-width": "0px",
+                                "border-color": "rgb(0, 0, 0)",
+                                "width": "1060px",
+                                "margin": "0px",
+                                "padding": "0px",
+                              },
+                            "children": [],
+                          },
+                        ],
+                    },
+                  ],
+              },
+            ],
+        },
+      ]
+    state: { "solved": true, "attempts": 1, "verdict": { "ok": true, "test": 1 } }
+    announce: "Geschafft! Deine Seite passt."

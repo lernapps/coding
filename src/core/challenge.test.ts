@@ -8,6 +8,7 @@ import { labyrinth } from "./worlds/labyrinth.ts";
 describe("built-in challenges", () => {
   for (const [id, challenge] of Object.entries(BUILT_IN)) {
     it(`${id} is valid`, () => expect(challengeProblems(challenge)).toEqual([]));
+    if (challenge.world.type === "html") continue;
     if (isPrediction(challenge))
       it(`${id}: the model prediction passes every test case`, () => {
         const model = PREDICTIONS[id];
@@ -25,6 +26,20 @@ describe("built-in challenges", () => {
         if (solution !== undefined) expect(firstFailure(challenge, solution)).toBeNull();
       });
   }
+});
+
+describe("labyrinth", () => {
+  it("says that Kiko was at the goal already when it runs on into a wall (#495)", () => {
+    const fw = { s: "cmd", name: "vorwaerts", args: [] } as const;
+    const program = { main: [{ s: "repeat", times: { e: "num", value: 5 }, body: [fw] }] } as never;
+    const run = runToEnd(
+      program,
+      labyrinth as never,
+      { map: ["######", "#S.Z.#", "######"], facing: "east" } as never,
+      100,
+    );
+    expect(run.why).toEqual({ key: "fail-wall-after-goal", params: { x: 5, y: 2 } });
+  });
 });
 
 describe("challenge validation", () => {

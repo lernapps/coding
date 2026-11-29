@@ -1,0 +1,76 @@
+{
+  "html": "<p>Mehr Übungen findest du auf <a href=\"https://lernapps.net/\">lernapps.net</a>.</p>\n",
+  "css": "",
+  "doms": [
+    {
+      "tag": "body",
+      "attrs": {},
+      "text": "",
+      "style": {
+        "color": "rgb(0, 0, 0)",
+        "background-color": "rgba(0, 0, 0, 0)",
+        "font-size": "16px",
+        "font-weight": "400",
+        "font-style": "normal",
+        "text-align": "start",
+        "text-decoration-line": "none",
+        "display": "block",
+        "border-style": "none",
+        "border-width": "0px",
+        "border-color": "rgb(0, 0, 0)",
+        "width": "1100px",
+        "margin": "8px",
+        "padding": "0px"
+      },
+      "children": [
+        {
+          "tag": "p",
+          "attrs": {},
+          "text": "Mehr Übungen findest du auf .",
+          "style": {
+            "color": "rgb(0, 0, 0)",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "font-size": "16px",
+            "font-weight": "400",
+            "font-style": "normal",
+            "text-align": "start",
+            "text-decoration-line": "none",
+            "display": "block",
+            "border-style": "none",
+            "border-width": "0px",
+            "border-color": "rgb(0, 0, 0)",
+            "width": "1100px",
+            "margin": "16px",
+            "padding": "0px"
+          },
+          "children": [
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "https://lernapps.net/"
+              },
+              "text": "lernapps.net",
+              "style": {
+                "color": "rgb(6, 69, 173)",
+                "background-color": "rgba(0, 0, 0, 0)",
+                "font-size": "16px",
+                "font-weight": "400",
+                "font-style": "normal",
+                "text-align": "start",
+                "text-decoration-line": "underline",
+                "display": "inline",
+                "border-style": "none",
+                "border-width": "0px",
+                "border-color": "rgb(6, 69, 173)",
+                "width": "auto",
+                "margin": "0px",
+                "padding": "0px"
+              },
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
