@@ -194,10 +194,10 @@
     "checks": {
       "type": "array",
       "minItems": 1,
-      "description": "Prüfungen: der Welt (Labyrinth: ziel-erreicht; Turtle: bild-gleich) und der Werkstatt (hoechstens-bloecke, benutzt-block:<block>). limits.blocks gilt immer. „vorhersage“ (allein): Lernende lesen das Startprogramm (fest) und sagen voraus, was Kiko tut, im Labyrinth den Weg Feld für Feld, bei Turtle das Bild unter mehreren; dann läuft das Programm zum Vergleich. Welt html: dom-passt (die Seite erfüllt „erwartet“), syntax-ok (HTML und CSS ohne Syntaxfehler, mit Zeile und Grund).",
+      "description": "Prüfungen: der Welt (Labyrinth: ziel-erreicht; Turtle: bild-gleich) und der Werkstatt (hoechstens-bloecke, benutzt-block:<block>). limits.blocks gilt immer. „vorhersage“ (allein): Lernende lesen das Startprogramm (fest) und sagen voraus, was Kiko tut, im Labyrinth den Weg Feld für Feld, bei Turtle das Bild unter mehreren; dann läuft das Programm zum Vergleich. Welt html: dom-passt (die Seite erfüllt „erwartet“), syntax-ok (HTML und CSS ohne Syntaxfehler, mit Zeile und Grund). „wie-vorlage“: das Programm hat denselben Aufbau wie „vorlage.programm“ (Übersetzen aus einer Ansicht in Blöcke).",
       "items": {
         "type": "string",
-        "pattern": "^(ziel-erreicht|bild-gleich|dom-passt|syntax-ok|hoechstens-bloecke|vorhersage|benutzt-block:[a-z-]+)$"
+        "pattern": "^(ziel-erreicht|wie-vorlage|bild-gleich|dom-passt|syntax-ok|hoechstens-bloecke|vorhersage|benutzt-block:[a-z-]+)$"
       }
     },
     "hints": {
@@ -250,8 +250,7 @@
     "vorhersage": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["bilder"],
-      "description": "Nur mit der Prüfung „vorhersage“ in der Welt Turtle: die Programme der falschen Bilder (2 oder 3, typische Fehler). Das richtige Bild ist der Lauf des Startprogramms; die Werkstatt mischt die Bilder.",
+      "description": "Nur mit der Prüfung „vorhersage“. Turtle: { bilder } – die Programme der falschen Bilder (2 oder 3); das richtige Bild ist der Lauf des Startprogramms. Jede Welt: { ansicht, programme } – Lernende wählen die Darstellung (Struktogramm, Programmablaufplan, Pseudocode), die zu den Blöcken des Startprogramms passt; programme sind 2 oder 3 falsche Programme, ein Testfall. Die Werkstatt mischt die Auswahl.",
       "properties": {
         "bilder": {
           "type": "array",
@@ -260,8 +259,49 @@
           "items": {
             "$ref": "#/$defs/program"
           }
+        },
+        "ansicht": {
+          "enum": ["struktogramm", "pap", "pseudocode"]
+        },
+        "programme": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/program"
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["bilder"]
+        },
+        {
+          "required": ["ansicht", "programme"]
+        }
+      ]
+    },
+    "vorlage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ansicht", "programm"],
+      "description": "Ein Programm, fest in einer Ansicht gezeigt (Struktogramm nach DIN 66261, Programmablaufplan nach DIN 66001, Pseudocode); mit der Prüfung „wie-vorlage“ bauen Lernende es in Blöcken nach.",
+      "properties": {
+        "ansicht": {
+          "enum": ["struktogramm", "pap", "pseudocode"]
+        },
+        "programm": {
+          "$ref": "#/$defs/program"
         }
       }
+    },
+    "ansichten": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["struktogramm", "pap", "pseudocode"]
+      },
+      "description": "Die Ansichten des eigenen Programms, als Reiter neben den Blöcken (sie zeichnen sich beim Bauen mit)."
     }
   },
   "$defs": {
