@@ -1,0 +1,116 @@
+<script setup lang="ts">
+// The learner's trace table: one row per run of the line, one column per variable, a text field in each cell (a number,
+// or True or False). The cell the verdict names is marked, in colour and in words.
+import { texts } from "./texts.ts";
+
+const props = defineProps<{
+  line: number;
+  names: readonly string[];
+  cells: readonly (readonly string[])[];
+  lang: string;
+  busy: boolean;
+  /** The cell the verdict names (from 1), or null. */
+  wrong: { row: number; col: number } | null;
+}>();
+const emit = defineEmits<{ act: [name: string, value: { zeile: number; spalte: number; wert: string }] }>();
+const { t } = texts(props.lang);
+const isWrong = (r: number, c: number): boolean => props.wrong?.row === r && props.wrong.col === c;
+function changed(r: number, c: number, event: Event): void {
+  emit("act", "zelle", { zeile: r, spalte: c, wert: (event.target as HTMLInputElement).value });
+}
+</script>
+
+<template>
+  <section class="trace" :aria-label="t('trace-label')">
+    <h3>{{ t("trace-label") }}</h3>
+    <p class="caption">{{ t("trace-caption", { line }) }}</p>
+    <table>
+      <caption class="sr-only">
+        {{
+          t("trace-caption", { line })
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ t("trace-row") }}</th>
+          <th v-for="name in names" :key="name" scope="col">
+            <code>{{ name }}</code>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="(row, r) in cells" :key="r">
+          <th scope="row">{{ r + 1 }}</th>
+          <td v-for="(cell, c) in row" :key="c" :class="{ wrong: isWrong(r + 1, c + 1) }">
+            <input
+              type="text"
+              :value="cell"
+              maxlength="12"
+              size="7"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              :aria-label="t('trace-cell', { row: r + 1, name: names[c] ?? '' })"
+              :aria-invalid="isWrong(r + 1, c + 1) ? 'true' : undefined"
+              :readonly="busy"
+              @input="changed(r + 1, c + 1, $event)"
+            />
+            <span v-if="isWrong(r + 1, c + 1)" class="mark"
+              >✗ <span class="sr-only">{{ t("trace-wrong") }}</span></span
+            >
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</template>
+
+<style scoped>
+.trace {
+  margin: 0.5rem 0;
+}
+h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+table {
+  border-collapse: collapse;
+}
+.caption {
+  margin: 0 0 0.25rem;
+  color: #374151;
+}
+th,
+td {
+  border: 1px solid #b9b4a5;
+  padding: 0.2rem 0.4rem;
+  text-align: center;
+}
+thead th {
+  background: #f3efe4;
+}
+input {
+  font: inherit;
+  font-family: ui-monospace, monospace;
+  min-height: 2.75rem;
+  width: 7ch;
+  text-align: center;
+  border: 1px solid #1f2a44;
+  border-radius: 0.3rem;
+}
+td.wrong input {
+  border: 2px solid #b3261e;
+}
+.mark {
+  color: #b3261e;
+  font-weight: 700;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+</style>

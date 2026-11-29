@@ -18,6 +18,7 @@ import { blocksOf, EMPTY, programProblems, type Program } from "./ir.ts";
 import type { Msg, Problem } from "./json.ts";
 import {
   isPrediction,
+  withCell,
   isViewChoice,
   optionsOf,
   judgePrediction,
@@ -32,7 +33,7 @@ import { worldOf } from "./worlds/index.ts";
 import { check as checkDom, MAX_CODE, type HtmlConfig, type Node } from "./worlds/html.ts";
 import { syntaxError } from "./worlds/syntax.ts";
 import { isTesting, toggled } from "./testing.ts";
-import { MAX_TEXT, parse as parseText, print as printText, type TextError } from "./text.ts";
+import { MAX_TEXT, parse as parseText, withLines, type TextError } from "./text.ts";
 import { BUILT_IN, ROUTES } from "../data/index.ts";
 
 export type Phase = "edit" | "running" | "paused" | "done";
@@ -84,23 +85,7 @@ export interface State {
 /** A start program of a text challenge with the line of each statement as its id, as the text shows it. */
 function lined(c: Challenge, program: Program): Program {
   const world = worldOf(c.world.type, c.world.version);
-  if (world === undefined) return program;
-  const all = [
-    ...Object.keys(world.commands),
-    ...Object.keys(world.sensors),
-    "wiederhole",
-    "solange",
-    "wenn",
-    "wenn-sonst",
-    "nicht",
-  ];
-  const r = parseText(printText(program, "de"), {
-    commands: world.commands,
-    sensors: world.sensors,
-    ...(world.ranges === undefined ? {} : { ranges: world.ranges }),
-    toolbox: all,
-  });
-  return "program" in r ? r.program : program;
+  return world === undefined ? program : withLines(program, world);
 }
 
 /** Ticks (20 ms each) per command, by tempo. */
@@ -111,7 +96,7 @@ function fresh(seed: number, source: State["source"], challenge: Challenge | nul
   // A prediction numbers its program, so the block that ran can be highlighted (a start program has no ids).
   const given = challenge?.start ?? EMPTY;
   const program =
-    challenge !== null && (isPrediction(challenge) || isTesting(challenge))
+    challenge !== null && (isPrediction(challenge) || isTesting(challenge)) && challenge.view !== "text"
       ? numbered(given)
       : challenge?.view === "text" && challenge.world.type !== "html"
         ? lined(challenge, given)
@@ -390,6 +375,7 @@ function predict(state: State, c: Challenge, name: string, value: Json | undefin
   const way = Array.isArray(now) ? now : [];
   let next: Prediction | undefined;
   if (name === "feld" && typeof value === "string") next = withField(c, n, way, value) ?? undefined;
+  else if (name === "zelle") next = withCell(c, n, now, value) ?? undefined;
   else if (name === "zurueck" && way.length > 0) next = way.slice(0, -1);
   else if (name === "leeren" && now !== null) next = null;
   else if (name === "bild") {
@@ -486,6 +472,7 @@ export function step(state: State, input: Input): State {
   if (state.code !== null) return stepHtml(state, c, input.name, input.value);
   switch (input.name) {
     case "feld":
+    case "zelle":
     case "zurueck":
     case "leeren":
     case "bild":

@@ -10,6 +10,10 @@ import type { Program, Stmt } from "./ir.ts";
 import type { Json } from "./json.ts";
 import {
   isPrediction,
+  isTraceTable,
+  missingPrediction,
+  traceOf,
+  withCell,
   isViewChoice,
   judgePrediction,
   optionsOf,
@@ -248,7 +252,22 @@ describe("every wrong prediction of the built-in tasks gets its own feedback", (
         expect(run?.status).toBe("done");
         if (run === null) continue;
         const wrong: Prediction[] = [];
-        if (c.world.type === "labyrinth" && !isViewChoice(c)) {
+        if (isTraceTable(c)) {
+          // each cell wrong in the ways a learner errs: one off, the value of the row before or after (a line read in
+          // the wrong order), the other truth value, left empty
+          const right = traceOf(c, n);
+          right.forEach((row, i) =>
+            row.forEach((cell, j) => {
+              const others =
+                cell === "True" || cell === "False"
+                  ? [cell === "True" ? "False" : "True"]
+                  : [String(Number(cell) + 1), String(Number(cell) - 1)];
+              for (const v of [...others, right[i - 1]?.[j], right[i + 1]?.[j], ""])
+                if (v !== undefined && v !== cell)
+                  wrong.push({ zellen: right.map((r, k) => (k === i ? r.map((x, m) => (m === j ? v : x)) : r)) });
+            }),
+          );
+        } else if (c.world.type === "labyrinth" && !isViewChoice(c)) {
           const right = (PREDICTIONS[id]?.[n - 1] ?? []) as string[];
           for (let k = 1; k < right.length; k++) wrong.push(right.slice(0, k));
           for (const extra of neighbours(c, n, right)) wrong.push([...right, extra]);
@@ -262,13 +281,74 @@ describe("every wrong prediction of the built-in tasks gets its own feedback", (
         for (const p of wrong) {
           const verdict = judgePrediction(c, n, run, p, 1);
           expect(verdict.ok, JSON.stringify(p)).toBe(false);
-          expect(verdict.why?.key).toMatch(isViewChoice(c) ? /^fail-choice-/ : /^fail-predict-/);
+          expect(verdict.why?.key).toMatch(
+            isViewChoice(c) ? /^fail-choice-/ : isTraceTable(c) ? /^fail-trace-/ : /^fail-predict-/,
+          );
           filled(verdict.why?.key ?? "", verdict.why?.params ?? {});
           tried++;
         }
       }
       expect(tried).toBeGreaterThan(2);
     });
+});
+
+describe("trace table", () => {
+  const c = BUILT_IN["tabelle-2"] as Challenge;
+  const run = runOf(c, 1);
+  const judge = (zellen: string[][]) => (run === null ? null : judgePrediction(c, 1, run, { zellen }, 1));
+  it("records the values after each run of the line, truth values as Python prints them", () =>
+    expect(traceOf(c, 1)).toEqual([
+      ["1", "True"],
+      ["2", "True"],
+      ["3", "False"],
+    ]));
+  it("forgives spaces, a plus, true and wahr", () =>
+    expect(
+      judge([
+        [" 1 ", "true"],
+        ["+2", "wahr"],
+        ["3", "FALSE"],
+      ]),
+    ).toEqual({ ok: true }));
+  it("names the first wrong cell with the value of the run", () =>
+    expect(
+      judge([
+        ["1", "True"],
+        ["2", "False"],
+        ["2", "False"],
+      ]),
+    ).toMatchObject({ ok: false, why: { key: "fail-trace-cell", params: { row: 2, name: "frei", want: "True" } } }));
+  it("asks for an empty cell before a run", () => {
+    expect(
+      missingPrediction(c, [
+        {
+          zellen: [
+            ["1", "True"],
+            ["", "True"],
+            ["3", "False"],
+          ],
+        },
+      ]),
+    ).toMatchObject({
+      why: { key: "fail-trace-missing", params: { row: 2, name: "schritte" } },
+    });
+    expect(missingPrediction(c, [null])).toMatchObject({ why: { key: "fail-trace-missing", params: { row: 1 } } });
+  });
+  it("changes only a cell of the table", () => {
+    expect(withCell(c, 1, null, { zeile: 1, spalte: 2, wert: "True" })?.zellen).toEqual([
+      ["", "True"],
+      ["", ""],
+      ["", ""],
+    ]);
+    for (const bad of [
+      { zeile: 4, spalte: 1, wert: "1" },
+      { zeile: 1, spalte: 3, wert: "1" },
+      { zeile: 1, spalte: 1, wert: 1 },
+      { zeile: 1, spalte: 1, wert: "x".repeat(13) },
+      "1",
+    ])
+      expect(withCell(c, 1, null, bad as never)).toBeNull();
+  });
 });
 
 describe("view choice", () => {

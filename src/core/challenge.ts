@@ -30,7 +30,13 @@ export interface Challenge {
   view: "bloecke" | "text";
   back?: { url: string | Text; label: Text };
   /** With the check "vorhersage": the wrong pictures (turtle) or the wrong programs of a view choice (any world). */
-  vorhersage?: { bilder?: Program[]; ansicht?: ViewName; programme?: Program[] };
+  vorhersage?: {
+    bilder?: Program[];
+    ansicht?: ViewName;
+    programme?: Program[];
+    /** A trace table: after each run of line `zeile` (a line that sets a variable) the values of `variablen`. */
+    tabelle?: { zeile: number; variablen: string[] };
+  };
   /** A program shown fixed in a view (structogram, flowchart, pseudocode): learners translate it into another one. */
   vorlage?: { ansicht: ViewName; programm: Program };
   /** With the check "testfall-findet-fehler": how many puzzles learners may choose to test the given program with. */
@@ -208,7 +214,15 @@ export function challengeProblems(value: unknown): Problem[] {
   // html is written as text; the worlds with commands are built in blocks or written as text (not with a prediction,
   // whose program is given)
   const checksList = Array.isArray(value["checks"]) ? (value["checks"] as unknown[]) : [];
-  const views = textWorld ? ["text"] : checksList.includes("vorhersage") ? ["bloecke"] : ["bloecke", "text"];
+  // a trace table names lines: its program is shown as text
+  const trace = isObject(value["vorhersage"]) && "tabelle" in value["vorhersage"];
+  const views = textWorld
+    ? ["text"]
+    : trace
+      ? ["text"]
+      : checksList.includes("vorhersage")
+        ? ["bloecke"]
+        : ["bloecke", "text"];
   if (!views.includes(value["view"] as string)) p.push({ path: "view", key: "problem-view" });
   if (textWorld && value["start"] !== null) p.push({ path: "start", key: "problem-html-start" });
   const back = value["back"];
@@ -262,7 +276,7 @@ export function judgeRun(c: Challenge, world: World, n: number, run: Run): TestR
         ok: false,
         why: {
           key: fixed !== null ? "fail-variable-value" : "fail-variable-fields",
-          params: { name: variable, want, got },
+          params: { name: variable, want, got: typeof got === "boolean" ? (got ? "True" : "False") : got },
         },
       };
   }

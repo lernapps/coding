@@ -56,6 +56,10 @@ import var1S from "./solutions/variable-1.json" with { type: "json" };
 import var2S from "./solutions/variable-2.json" with { type: "json" };
 import var3 from "./challenges/variable-3.json" with { type: "json" };
 import var3S from "./solutions/variable-3.json" with { type: "json" };
+import tab1 from "./challenges/tabelle-1.json" with { type: "json" };
+import tab2 from "./challenges/tabelle-2.json" with { type: "json" };
+import tab1S from "./solutions/tabelle-1.json" with { type: "json" };
+import tab2S from "./solutions/tabelle-2.json" with { type: "json" };
 import test1 from "./challenges/testen-1.json" with { type: "json" };
 import test2 from "./challenges/testen-2.json" with { type: "json" };
 import s1 from "./solutions/labyrinth-1.json" with { type: "json" };
@@ -108,6 +112,8 @@ const list = [
   var1,
   var2,
   var3,
+  tab1,
+  tab2,
   test1,
   test2,
   h1,
@@ -154,6 +160,8 @@ export const PREDICTIONS: Readonly<Record<string, Prediction[]>> = {
   "pseudocode-1": pseudo1_s,
   "ueberfuehren-1": translate1_s,
   "ueberfuehren-2": translate2_s,
+  "tabelle-1": tab1S as Prediction[],
+  "tabelle-2": tab2S as Prediction[],
 };
 /** World html: the model code of each challenge and the DOM a browser computes for it (one per test page). */
 export const HTML_SOLUTIONS: Readonly<Record<string, { html: string; css: string; doms: Node[] }>> = Object.fromEntries(

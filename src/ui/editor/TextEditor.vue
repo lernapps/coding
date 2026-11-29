@@ -20,6 +20,8 @@ const props = defineProps<{
   highlight?: string | null | undefined;
   /** The first writing mistake of the text, shown at once (and marked in the gutter). */
   error?: { line: number; why: Msg } | null | undefined;
+  /** The program is only to read (a trace table): no changes, no reset, no list of words. */
+  readOnly?: boolean;
 }>();
 const emit = defineEmits<{ text: [text: string] }>();
 const { t, say } = texts(props.lang);
@@ -96,7 +98,7 @@ const words = computed(() =>
 
 <template>
   <div class="text-editor">
-    <label for="code-text">{{ t("text-code") }}</label>
+    <label for="code-text">{{ t(readOnly ? "text-code-read" : "text-code") }}</label>
     <div class="box">
       <div ref="gutter" class="gutter" aria-hidden="true">
         <span v-for="n in numbers" :key="n" :class="{ current: n === current, wrong: n === error?.line }">{{ n }}</span>
@@ -109,19 +111,20 @@ const words = computed(() =>
         spellcheck="false"
         autocapitalize="off"
         autocomplete="off"
-        aria-describedby="code-text-words"
+        :aria-describedby="readOnly ? undefined : 'code-text-words'"
+        :readonly="readOnly"
         @input="changed"
         @scroll="sync"
         @keydown="onKey"
       />
     </div>
-    <p class="actions">
+    <p v-if="!readOnly" class="actions">
       <button type="button" @click="reset">{{ t("html-reset") }}</button>
     </p>
     <p v-if="current > 0" class="ran">{{ t("text-ran", { line: current }) }}</p>
     <!-- the mistake while writing: shown, not announced (it would interrupt every key) -->
     <p v-if="error" class="mistake">{{ say(error.why) }}</p>
-    <div id="code-text-words" class="words">
+    <div v-if="!readOnly" id="code-text-words" class="words">
       <p>
         <strong>{{ t("text-words") }}</strong>
         <code v-for="(w, i) in words" :key="i">{{ w }}</code>

@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Ein typischer Fehler: laenge mit dem neuen Wert von seite gerechnet (Zeile 7 vor Zeile 6 gelesen). Kiko hält in
+# der ersten falschen Reihe an, die Rückmeldung nennt Reihe, Variable und den Wert des Laufs.
+seed: 1
+route: tabelle-1
+steps:
+  - inputs:
+      [
+        { kind: action, name: zelle, value: { zeile: 1, spalte: 1, wert: "20" } },
+        { kind: action, name: zelle, value: { zeile: 1, spalte: 2, wert: "20" } },
+        { kind: action, name: zelle, value: { zeile: 2, spalte: 1, wert: "30" } },
+        { kind: action, name: zelle, value: { zeile: 2, spalte: 2, wert: "50" } },
+        { kind: action, name: zelle, value: { zeile: 3, spalte: 1, wert: "40" } },
+        { kind: action, name: zelle, value: { zeile: 3, spalte: 2, wert: "90" } },
+        { kind: action, name: zelle, value: { zeile: 4, spalte: 1, wert: "50" } },
+        { kind: action, name: zelle, value: { zeile: 4, spalte: 2, wert: "140" } },
+      ]
+    state:
+      {
+        phase: edit,
+        verdict: null,
+        predictions: [{ zellen: [["20", "20"], ["30", "50"], ["40", "90"], ["50", "140"]] }],
+      }
+  - inputs: [{ kind: action, name: start }]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict:
+          {
+            ok: false,
+            test: 1,
+            why:
+              {
+                "key": "fail-trace-cell-first",
+                "params": { "row": 1, "name": "laenge", "want": "10", "got": "20", "col": 2, "ok": 0 },
+              },
+          },
+      }
+    announce: "In Reihe 1 hat laenge den Wert 10, du hast 20 eingetragen. Geh mit „Ein Schritt“ durch das Programm und sieh dir die Kiste laenge an."

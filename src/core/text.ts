@@ -274,7 +274,12 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
         if (!/^[a-z_]\w*$/.test(name) || KEYWORDS.has(name) || irOf(name) !== undefined || counters.has(name))
           fail(line.n, "fail-text-variable-name", { fn: name });
         if ((set[3] ?? "") === "") fail(line.n, "fail-text-number-expected");
-        const value = expression(set[3] ?? "", line.n, "number");
+        // "=" may give a truth value (frei = not wand_voraus()); +=, -=, *= calculate with numbers
+        const value = expression(set[3] ?? "", line.n, set[2] === "=" ? "any" : "number");
+        const kind = isQuestion(value) ? "question" : "number";
+        const before = types.get(name);
+        if (before !== undefined && before !== kind) fail(line.n, "fail-text-variable-type", { fn: name });
+        types.set(name, kind);
         if (set[2] === "=") return { s: "set", name, value, id };
         allow(line.n, "rechne", set[2] ?? "");
         return {
@@ -345,11 +350,18 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
         id,
       };
     };
+    /** The kind of each variable, from its first assignment: a number, or a truth value (a question). */
+    const types = new Map<string, "number" | "question">();
     /** Whether an expression is a question (yes or no) or a number. */
     const isQuestion = (e: Expr): boolean =>
-      e.e === "sense" || e.e === "not" || e.e === "and" || e.e === "or" || e.e === "cmp";
-    /** An expression: a question (`want` "question") or a number (`want` "number"). */
-    const expression = (src: string, n: number, want: "question" | "number"): Expr => {
+      e.e === "sense" ||
+      e.e === "not" ||
+      e.e === "and" ||
+      e.e === "or" ||
+      e.e === "cmp" ||
+      (e.e === "var" && types.get(e.name) === "question");
+    /** An expression: a question (`want` "question"), a number (`want` "number") or either (`want` "any"). */
+    const expression = (src: string, n: number, want: "question" | "number" | "any"): Expr => {
       if (/(^|[^=!<>])=([^=]|$)/.test(src)) fail(n, "fail-text-equals");
       const tokens = src.match(/\d+|==|!=|<=|>=|[A-Za-z_]\w*|\S/g) ?? [];
       let k = 0;
@@ -466,7 +478,7 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
       if (tokens.length === 0) fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
       const e = or();
       if (k < tokens.length) fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
-      return want === "question" ? question(e) : number(e);
+      return want === "question" ? question(e) : want === "number" ? number(e) : e;
     };
     const condition = (src: string, n: number): Expr => expression(src, n, "question");
     const main = block(0);
@@ -476,4 +488,18 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
     if (e instanceof Stop) return { error: e.error };
     throw e;
   }
+}
+
+/**
+ * The program with the line of the printed text as id on each statement ("L3" is line 3), so the line that ran can be
+ * marked and a trace table can name a line. Unchanged when the text does not parse again (it always should).
+ */
+export function withLines(program: Program, v: Omit<Vocabulary, "toolbox">): Program {
+  const toolbox = [
+    ...Object.keys(v.commands),
+    ...Object.keys(v.sensors),
+    ...["wiederhole", "solange", "wenn", "wenn-sonst", "nicht", "setze", "variable", "rechne", "vergleich"],
+  ];
+  const r = parse(print(program, "de"), { ...v, toolbox });
+  return "program" in r ? r.program : program;
 }

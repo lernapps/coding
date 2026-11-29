@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Gelöst, mit Wahrheitswerten: In Reihe 3 steht Kiko vor der Wand, frei ist False. true, wahr und Leerzeichen
+# nimmt die Werkstatt auch an.
+seed: 1
+route: tabelle-2
+steps:
+  - inputs:
+      [
+        { kind: action, name: zelle, value: { zeile: 1, spalte: 1, wert: "1" } },
+        { kind: action, name: zelle, value: { zeile: 1, spalte: 2, wert: "true" } },
+        { kind: action, name: zelle, value: { zeile: 2, spalte: 1, wert: "2" } },
+        { kind: action, name: zelle, value: { zeile: 2, spalte: 2, wert: " True" } },
+        { kind: action, name: zelle, value: { zeile: 3, spalte: 1, wert: "3" } },
+        { kind: action, name: zelle, value: { zeile: 3, spalte: 2, wert: "False" } },
+      ]
+    state: { phase: edit, verdict: null, predictions: [{ zellen: [["1", "true"], ["2", " True"], ["3", "False"]] }] }
+  - inputs: [{ kind: action, name: start }]
+    ticks: 8000
+    state: { phase: done, solved: true, attempts: 1, verdict: { ok: true, test: 1 } }
+    announce: "Richtig vorhergesagt! Jede Zelle deiner Tabelle stimmt mit dem Lauf überein."

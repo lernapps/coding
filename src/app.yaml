@@ -111,6 +111,10 @@ routes:
     title: { de: "Variablen 2: Schritte zählen", en: "Variables 2: Counting steps" }
   - id: variable-3
     title: { de: "Variablen 3: Genau so weit, wie zahl sagt", en: "Variables 3: Exactly as far as zahl says" }
+  - id: tabelle-1
+    title: { de: "Variablen 4: Zwei Kisten im Blick", en: "Variables 4: Watching two boxes" }
+  - id: tabelle-2
+    title: { de: "Variablen 5: Ist der Weg frei?", en: "Variables 5: Is the way clear?" }
   - id: testen-1
     title: { de: "Testen 1: Welches Labyrinth zeigt den Fehler?", en: "Testing 1: Which maze shows the mistake?" }
   - id: testen-2

@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Ein typischer Fehler: frei bleibt in der letzten Reihe True, als ob Kiko noch weiterginge. Die Rückmeldung nennt
+# Reihe 3 und den Wert False.
+seed: 1
+route: tabelle-2
+steps:
+  - inputs:
+      [
+        { kind: action, name: zelle, value: { zeile: 1, spalte: 1, wert: "1" } },
+        { kind: action, name: zelle, value: { zeile: 1, spalte: 2, wert: "True" } },
+        { kind: action, name: zelle, value: { zeile: 2, spalte: 1, wert: "2" } },
+        { kind: action, name: zelle, value: { zeile: 2, spalte: 2, wert: "True" } },
+        { kind: action, name: zelle, value: { zeile: 3, spalte: 1, wert: "3" } },
+        { kind: action, name: zelle, value: { zeile: 3, spalte: 2, wert: "True" } },
+      ]
+    state: { phase: edit, verdict: null, predictions: [{ zellen: [["1", "True"], ["2", "True"], ["3", "True"]] }] }
+  - inputs: [{ kind: action, name: start }]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict:
+          {
+            ok: false,
+            test: 1,
+            why:
+              {
+                "key": "fail-trace-cell",
+                "params": { "row": 3, "name": "frei", "want": "False", "got": "True", "col": 2, "ok": 2 },
+              },
+          },
+      }
+    announce: "Bis Reihe 2 stimmt deine Tabelle. In Reihe 3 hat frei den Wert False, du hast True eingetragen. Geh mit „Ein Schritt“ durch das Programm und sieh dir die Kiste frei an."

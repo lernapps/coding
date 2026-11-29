@@ -163,16 +163,17 @@ involves: bb-editor, bb-program, bb-interpreter, bb-challenge, bb-worlds, bb-wor
 
 ## Predicting a run
 
-In a challenge with the check `vorhersage` the editor only shows the program. The learner sets a way field by field or
-chooses a picture for every puzzle; Run first asks for a missing prediction (no attempt), then runs the program on every
-puzzle as above and compares each step with the prediction: the run stops at the first step that parts from it.
+In a challenge with the check `vorhersage` the editor only shows the program. The learner sets a way field by field,
+chooses a picture for every puzzle or fills in a trace table; Run first asks for a missing prediction (no attempt), then
+runs the program on every puzzle as above and compares each step with the prediction: the run stops at the first step
+(or row of the table) that parts from it.
 
 ```arc42
 :::runtime-scenario
 id: scenario-workshop-prediction
 title: Predicting a run
-trigger: The learner sets fields or chooses a picture, then presses Run
-involves: bb-world-views, bb-prediction, bb-interpreter, bb-challenge, bb-worlds
+trigger: The learner sets fields, chooses a picture or fills in a trace table, then presses Run
+involves: bb-world-views, bb-prediction, bb-text, bb-interpreter, bb-challenge, bb-worlds
 :::
 ```
 

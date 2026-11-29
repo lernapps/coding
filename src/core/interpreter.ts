@@ -11,7 +11,9 @@ export const MAX_COMMANDS = 10_000;
 /** The hard limit of all steps of a run, control steps included. */
 export const MAX_STEPS = 50_000;
 
-type Loop = { k: "repeat"; left: number } | { k: "while"; cond: Expr } | { k: "proc"; vars: Record<string, number> };
+/** The value of a variable: a number, or a truth value (from a question or a comparison). */
+export type Value = number | boolean;
+type Loop = { k: "repeat"; left: number } | { k: "while"; cond: Expr } | { k: "proc"; vars: Record<string, Value> };
 interface Frame {
   body: Stmt[];
   at: number;
@@ -22,7 +24,7 @@ export type RunStatus = "running" | "done" | "crashed" | "limit" | "error";
 export interface Run {
   world: Json;
   frames: Frame[];
-  vars: Record<string, number>;
+  vars: Record<string, Value>;
   steps: number;
   /** World commands carried out. */
   commands: number;
@@ -114,7 +116,7 @@ function close(a: string, b: string): boolean {
   return ((d[a.length] as number[])[b.length] ?? 9) <= 2;
 }
 
-function lookup(run: Run, name: string): number | undefined {
+function lookup(run: Run, name: string): Value | undefined {
   for (let i = run.frames.length - 1; i >= 0; i--) {
     const loop = run.frames[i]?.loop;
     if (loop?.k === "proc" && name in loop.vars) return loop.vars[name];
@@ -170,8 +172,10 @@ export function advance(start: Run, program: Program, world: World, config: Json
         }
         case "set": {
           // A parameter or variable of the nearest procedure that has the name, else a variable of the program.
-          const value = Number(evaluate(s.value, run, world, config));
-          if (!Number.isFinite(value) || Math.abs(value) > 1e6)
+          // a question gives a truth value, a calculation a number
+          const raw = evaluate(s.value, run, world, config);
+          const value: Value = typeof raw === "boolean" ? raw : Number(raw);
+          if (typeof value === "number" && (!Number.isFinite(value) || Math.abs(value) > 1e6))
             throw new RunError({ key: "fail-value-big", params: { name: s.name, max: 1000000 } });
           const frame = [...run.frames].reverse().find((f) => f.loop?.k === "proc" && s.name in f.loop.vars);
           if (frame?.loop?.k === "proc") frame.loop = { k: "proc", vars: { ...frame.loop.vars, [s.name]: value } };
@@ -182,7 +186,7 @@ export function advance(start: Run, program: Program, world: World, config: Json
         case "call": {
           const proc = program.procs?.find((p) => p.name === s.name);
           if (proc === undefined) throw new RunError({ key: "fail-unknown-block", params: { name: s.name } });
-          const vars: Record<string, number> = {};
+          const vars: Record<string, Value> = {};
           proc.params.forEach((p, i) => {
             const arg = s.args[i];
             vars[p] = arg === undefined ? 0 : Number(evaluate(arg, run, world, config));

@@ -254,7 +254,7 @@
     "vorhersage": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Nur mit der Prüfung „vorhersage“. Turtle: { bilder } – die Programme der falschen Bilder (2 oder 3); das richtige Bild ist der Lauf des Startprogramms. Jede Welt: { ansicht, programme } – Lernende wählen die Darstellung (Struktogramm, Programmablaufplan, Pseudocode), die zu den Blöcken des Startprogramms passt; programme sind 2 oder 3 falsche Programme, ein Testfall. Die Werkstatt mischt die Auswahl.",
+      "description": "Nur mit der Prüfung „vorhersage“. Turtle: { bilder } – die Programme der falschen Bilder (2 oder 3); das richtige Bild ist der Lauf des Startprogramms. Jede Welt: { ansicht, programme } – Lernende wählen die Darstellung (Struktogramm, Programmablaufplan, Pseudocode), die zu den Blöcken des Startprogramms passt; programme sind 2 oder 3 falsche Programme, ein Testfall. Die Werkstatt mischt die Auswahl. Ablaufverfolgung (Ansicht „text“): { tabelle: { zeile, variablen } } – nach jedem Lauf der Zeile (sie setzt eine Variable) tragen Lernende die Werte der Variablen ein (1 bis 3, Zahl oder True/False); die Zeile läuft 1- bis 12-mal, ein Testfall.",
       "properties": {
         "bilder": {
           "type": "array",
@@ -274,6 +274,27 @@
           "items": {
             "$ref": "#/$defs/program"
           }
+        },
+        "tabelle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["zeile", "variablen"],
+          "properties": {
+            "zeile": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "variablen": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z_][a-z0-9_]*$"
+              }
+            }
+          }
         }
       },
       "oneOf": [
@@ -282,6 +303,22 @@
         },
         {
           "required": ["ansicht", "programme"]
+        },
+        {
+          "required": ["tabelle"],
+          "not": {
+            "anyOf": [
+              {
+                "required": ["bilder"]
+              },
+              {
+                "required": ["ansicht"]
+              },
+              {
+                "required": ["programme"]
+              }
+            ]
+          }
         }
       ]
     },
@@ -887,12 +924,36 @@
               "const": "vorhersage"
             }
           }
+        },
+        "not": {
+          "properties": {
+            "vorhersage": {
+              "required": ["tabelle"]
+            }
+          }
         }
       },
       "then": {
         "properties": {
           "view": {
             "const": "bloecke"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["vorhersage"],
+        "properties": {
+          "vorhersage": {
+            "required": ["tabelle"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "view": {
+            "const": "text"
           }
         }
       }

@@ -82,7 +82,10 @@ describe("text: variables, calculating, comparing", () => {
     expect(key("Links = 3")).toBe("fail-text-variable-name");
     expect(key("gehe = 3")).toBe("fail-text-variable-name");
     expect(key("x = 1\nwhile x:\n    gehe(1)")).toBe("fail-text-condition");
-    expect(key("x = 1 < 2")).toBe("fail-text-number-expected");
+    expect(key("x = 1 < 2")).toBe("none");
+    expect(key("x = 1\nx = x < 2")).toBe("fail-text-variable-type");
+    expect(key("x = 1 < 2\nx += 1")).toBe("fail-text-variable-type");
+    expect(key("x = 1 < 2\ngehe(x)")).toBe("fail-text-number-expected");
     expect(key("x = 4\ngehe(2*x)")).toBe("none");
     expect(key("x = 4\ngehe(10+x)")).toBe("none");
     expect(key("for i in range(3):\n    gehe(i * 10 + 10)")).toBe("fail-text-counter-use");
@@ -96,6 +99,19 @@ describe("text: variables, calculating, comparing", () => {
     expect(key("seite = 1\nseite + 10")).toBe("fail-text-assign");
     expect(key("seite = 1\nseite == seite + 10")).toBe("fail-text-assign");
     expect(key("seite = 1\nseite + 10 = seite")).toBe("fail-text-assign");
+  });
+  it("keeps a truth value in a variable and asks it in a condition", () => {
+    const text = "frei = not wand_voraus()\nwhile frei:\n    vorwaerts()\n    frei = not wand_voraus()\n";
+    const r = parse(text, lab);
+    expect("program" in r && print(r.program, "de")).toBe(text);
+    expect(r).toMatchObject({
+      program: {
+        main: [
+          { s: "set", value: { e: "not" } },
+          { s: "while", cond: { e: "var" } },
+        ],
+      },
+    });
   });
   it("no variable in a task without them", () =>
     expect(parse("x = 3", vocabulary("labyrinth", ["vorwaerts"]))).toMatchObject({

@@ -37,6 +37,8 @@ export function fitProblems(program: Program, world: World, path: string, text =
       expr(e.a, `${at}.a`);
       return expr(e.b, `${at}.b`);
     }
+    // a variable that holds a truth value (frei = not wand_voraus())
+    if (text && e.e === "var") return;
     if (text && e.e === "cmp") {
       number(e.a, `${at}.a`);
       return number(e.b, `${at}.b`);
@@ -66,7 +68,11 @@ export function fitProblems(program: Program, world: World, path: string, text =
           if (s.else !== undefined) block(s.else, `${here}.else`);
           return;
         case "set":
-          if (text) return number(s.value, `${here}.value`);
+          if (text) {
+            const v = s.value;
+            const question = v.e === "sense" || v.e === "not" || v.e === "and" || v.e === "or" || v.e === "cmp";
+            return question ? expr(v, `${here}.value`) : number(v, `${here}.value`);
+          }
           return bad(here);
         default:
           return bad(here);

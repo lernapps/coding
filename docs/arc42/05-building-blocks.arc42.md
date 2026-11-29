@@ -742,6 +742,7 @@ flowchart LR
     bb-challenge -->|"if-world"| bb-worlds
     bb-challenge -->|"if-prediction"| bb-prediction
     bb-prediction -->|"if-interpreter"| bb-interpreter
+    bb-prediction -->|"if-text"| bb-text
     bb-check-script -->|"if-challenge"| bb-challenge
     bb-text -->|"if-program"| bb-program
     bb-testing -->|"if-challenge"| bb-challenge
@@ -906,7 +907,9 @@ stops at the first step or line where it parts from the prediction, which the ve
 hidden). A choice of a view (`vorhersage.ansicht`, any world) gives the given program and the wrong ones in an order
 drawn from the seed and the challenge's id, and names the first block or line where the chosen one differs. Its
 validator refuses a prediction it could not judge: a run that does not end, a wrong picture or program that is the
-right one.
+right one. A trace table (`vorhersage.tabelle`, view text): after each run of one line that sets a variable the learner
+writes down the values of 1 to 3 variables (a number, or True or False); the rows come from the run of the program with
+the lines of its text as ids (`withLines` of the text language), and the run stops at the first row with a wrong cell.
 
 ```arc42
 :::building-block
@@ -915,20 +918,20 @@ title: Prediction
 parent: bb-interactive-core
 technology: TypeScript
 path: src/core/prediction.ts
-requires: if-interpreter
+requires: if-interpreter, if-text
 implements: concept-workshop-challenges
 :::
 ```
 
 #### Prediction interface
 
-Adds a field to a way, gives the pictures or the programs of a view choice in the order shown, names a missing prediction, judges a run against a
+Adds a field to a way or a value to a cell of a trace table, gives the pictures or the programs of a view choice in the order shown, the rows of a trace table, names a missing prediction, judges a run against a
 prediction, and checks the part of a challenge that belongs to it.
 
 ```arc42
 :::interface
 id: if-prediction
-title: withField, picturesOf, optionsOf, missingPrediction, judgePrediction, predictionProblems
+title: withField, withCell, picturesOf, optionsOf, traceOf, missingPrediction, judgePrediction, predictionProblems
 provider: bb-prediction
 protocol: TypeScript functions
 path: src/core/prediction.ts
@@ -1035,7 +1038,7 @@ protocol: Vue props and events
 
 Two editors of a program. Blockly, loaded on demand (`dec-editor-on-demand`): the blocks with German and English texts, the toolbox of a challenge (a row above the work area on narrow screens, categories when there are many blocks) and the generator blocks → IR. Only the input; it highlights the block that ran last. A block dropped below the program, or put down by keyboard without a chosen place, goes to the end of the program; a block left loose gets a warning and is counted below the work area (#495).
 
-The parts of the workshop's UI; the root component (`App.vue`, with `texts.ts` and `address.ts`) shows the challenge, the controls and the feedback, and on the route `autoren` the authoring page (`Authoring.vue`: a draft checked as typed, tried out, and its link packed). With a prediction it adds `PredictWay.vue` (the predicted way as a list, buttons for the next field up, right, down or left: the keyboard way), `PredictPicture.vue` (the pictures as radio buttons, each described line by line) and `ProgramText.vue` (the program as text, in the words of the blocks):
+The parts of the workshop's UI; the root component (`App.vue`, with `texts.ts` and `address.ts`) shows the challenge, the controls and the feedback, and on the route `autoren` the authoring page (`Authoring.vue`: a draft checked as typed, tried out, and its link packed). With a prediction it adds `PredictWay.vue` (the predicted way as a list, buttons for the next field up, right, down or left: the keyboard way), `PredictPicture.vue` (the pictures as radio buttons, each described line by line), `TraceTable.vue` (a trace table: a text field per cell, the wrong one marked) and `ProgramText.vue` (the program as text, in the words of the blocks); `Variables.vue` shows the variables of the run as boxes (a number # in blue, a truth value ✓ or ✗ in green):
 
 ```arc42
 :::diagram
@@ -1059,7 +1062,7 @@ flowchart LR
 id: bb-editor
 title: Block editor
 parent: bb-interactive-ui
-technology: Vue, Blockly 13.4 (keyboard navigation built in; read-only for a prediction); a text field for the workshop's Python (TextEditor.vue)
+technology: Vue, Blockly 13.4 (keyboard navigation built in; read-only for a prediction); a text field for the workshop's Python (TextEditor.vue, read-only for a trace table)
 path: src/ui/editor
 requires: if-program
 implements: concept-workshop-ir
@@ -1068,7 +1071,7 @@ implements: concept-workshop-ir
 
 #### Block editor interface
 
-The root component mounts it per challenge and sends each program it emits to the core; a program with a block it attached after a drop comes as any other. With a prediction it is only to read, without a toolbox. A challenge with the view "text" gets the text editor instead (`TextEditor.vue`: line numbers, the line that ran last, the words of the task, Enter keeps the indentation); it sends the text, which the core parses.
+The root component mounts it per challenge and sends each program it emits to the core; a program with a block it attached after a drop comes as any other. With a prediction it is only to read, without a toolbox. A challenge with the view "text" gets the text editor instead (`TextEditor.vue`: line numbers, the line that ran last, the words of the task, Enter keeps the indentation); it sends the text, which the core parses. With a trace table the text is only to read.
 
 ```arc42
 :::interface
