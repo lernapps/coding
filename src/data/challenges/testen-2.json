@@ -6,8 +6,8 @@
     "en": "Find the mistake: fixed numbers"
   },
   "task": {
-    "de": "Dieses Programm zählt die Schritte fest ab: 4-mal vorwärts, rechts, 2-mal vorwärts. In manchen Labyrinthen klappt das, in einem nicht. Du darfst mit einem Rätsel testen: Wähl das, in dem das Programm scheitert. Zähl dafür die Felder in jedem Rätsel.",
-    "en": "This program counts its steps in fixed numbers: forward 4 times, right, forward 2 times. In some mazes this works, in one it does not. You may test with one puzzle: choose the one in which the program fails. Count the squares in each puzzle."
+    "de": "Dieses Programm zählt seine Schritte mit festen Zahlen. In manchen Labyrinthen klappt das, in einem nicht. Lies das Programm genau und zähl die Felder in jedem Rätsel. Wähl das eine Rätsel, in dem es scheitert.",
+    "en": "This program counts its steps with fixed numbers. In some mazes this works, in one it does not. Read the program closely and count the squares in each puzzle. Choose the one puzzle in which it fails."
   },
   "world": {
     "type": "labyrinth",
@@ -61,12 +61,12 @@
   "tests": [
     {
       "config": {
-        "map": ["#######", "#S....#", "#.###.#", "#.###Z#", "#######"]
+        "map": ["#######", "#S....#", "#####.#", "#####.#", "#####Z#", "#######"]
       }
     },
     {
       "config": {
-        "map": ["#######", "#S....#", "#####.#", "#####.#", "#####Z#", "#######"]
+        "map": ["#######", "#S....#", "#.###.#", "#.###Z#", "#######"]
       }
     },
     {
@@ -77,12 +77,16 @@
   ],
   "checks": ["ziel-erreicht", "testfall-findet-fehler"],
   "testen": {
-    "auswahl": 1
+    "auswahl": 1,
+    "fehler": {
+      "de": "Die Ursache: Das Programm geht nach der Ecke immer genau 2 Felder. Hier ist der Gang 3 Felder lang.",
+      "en": "The cause: after the corner the program always goes exactly 2 squares. Here the corridor is 3 squares long."
+    }
   },
   "hints": [
     {
-      "de": "Das Programm geht immer genau 4 Felder nach rechts und dann genau 2 nach unten. Ein Programm mit festen Zahlen passt nur zu Gängen mit genau diesen Längen.",
-      "en": "The program always goes exactly 4 squares to the right and then exactly 2 down. A program with fixed numbers fits only corridors of exactly these lengths."
+      "de": "Wie viele Felder geht das Programm vor der Ecke, wie viele danach? Vergleich das mit jedem Rätsel.",
+      "en": "How many squares does the program go before the corner, how many after? Compare that with each puzzle."
     },
     {
       "de": "Zähl in jedem Rätsel, wie viele Felder Kiko nach der Ecke bis zum Ziel gehen muss.",

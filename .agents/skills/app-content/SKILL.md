@@ -89,7 +89,12 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   - Muster: Prüfung `testfall-findet-fehler` mit `testen.auswahl` (weniger als alle) und den Prüfungen der Welt;
     das Startprogramm ist fest und scheitert in mindestens einem, gelingt in mindestens einem Rätsel. „Start“ läuft nur
     in den gewählten Rätseln; gelöst, sobald eines den Fehler zeigt („Fehler gefunden! In Rätsel n …“). Aktion
-    `testen` wählt das gezeigte Rätsel (Kästchen unter dem Bild).
+    `testen` wählt ein Rätsel (bei `auswahl` 1 eine Radio-Gruppe aller Rätsel, sonst ein Kästchen für das gezeigte).
+    `testen.fehler` nennt nach dem Finden die Ursache; ab dem 2. Versuch fragt die Rückmeldung, warum die Testfälle
+    davor nichts zeigen konnten. Reiter: „!“ = zeigt den Fehler, „–“ = Programm klappt hier (nicht ✓/✗). Begriff:
+    „Testfall“ = ein Rätsel, mit dem man testet. Die Antworten der beiden Aufgaben liegen auf verschiedenen Rätseln.
+    Validierung: Programm in Blöcken, keine Prüfungen des Aufbaus, `auswahl` höchstens so groß wie die Zahl der
+    Rätsel, die das Programm löst.
 
 - Kapitel Webseiten (Welt html, Routen `html-1` … `html-8`, Daten `src/data/challenges/html-*.json`; Strang
   `sprachen-automaten`, Band 9-10, für den Explainer `informatik-html-css` aus #504):

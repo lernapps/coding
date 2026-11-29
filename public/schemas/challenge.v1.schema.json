@@ -317,6 +317,22 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 9
+        },
+        "fehler": {
+          "type": "object",
+          "required": ["de"],
+          "additionalProperties": false,
+          "description": "Die Ursache des Fehlers in einfachen Worten; die Werkstatt zeigt sie, wenn er gefunden ist.",
+          "properties": {
+            "de": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "en": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
         }
       }
     }

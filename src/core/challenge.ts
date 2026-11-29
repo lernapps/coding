@@ -34,7 +34,7 @@ export interface Challenge {
   /** A program shown fixed in a view (structogram, flowchart, pseudocode): learners translate it into another one. */
   vorlage?: { ansicht: ViewName; programm: Program };
   /** With the check "testfall-findet-fehler": how many puzzles learners may choose to test the given program with. */
-  testen?: { auswahl: number };
+  testen?: { auswahl: number; fehler?: Text };
   /** The views of the learner's program shown as tabs beside the blocks. */
   ansichten?: ViewName[];
 }

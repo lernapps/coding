@@ -6,8 +6,8 @@
     "en": "Find the mistake: which maze?"
   },
   "task": {
-    "de": "Das Programm soll Kiko durch jeden Gang ans Ziel bringen. Es hat aber einen Fehler, der nur in manchen Labyrinthen auffällt. Lies das Programm und schau dir die vier Rätsel an. Du darfst es mit einem einzigen Rätsel testen: Wähl das, in dem der Fehler sichtbar wird, dann drück „Start“.",
-    "en": "The program is to bring Kiko to the goal through any corridor. But it has a mistake that shows only in some mazes. Read the program and look at the four puzzles. You may test it with one single puzzle: choose the one in which the mistake shows, then press “Run”."
+    "de": "Das Programm hat einen Fehler, der nur in manchen Labyrinthen auffällt. Lies es und schau dir die vier Rätsel an. In welchem macht es etwas falsch? Wähl dieses eine Rätsel und drück „Start“.",
+    "en": "The program has a mistake that shows only in some mazes. Read it and look at the four puzzles. In which one does it do something wrong? Choose this one puzzle and press “Run”."
   },
   "world": {
     "type": "labyrinth",
@@ -79,7 +79,11 @@
   ],
   "checks": ["ziel-erreicht", "testfall-findet-fehler"],
   "testen": {
-    "auswahl": 1
+    "auswahl": 1,
+    "fehler": {
+      "de": "Die Ursache: Das Programm dreht sich an einer Wand immer nach rechts. Hier hätte Kiko links abbiegen müssen.",
+      "en": "The cause: at a wall the program always turns right. Here Kiko would have had to turn left."
+    }
   },
   "hints": [
     {

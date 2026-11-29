@@ -13,4 +13,4 @@ steps:
         chosen: [1],
         verdict: { ok: false, test: 0, why: { "key": "fail-testing-nothing", "params": { "count": 1 } } },
       }
-    announce: "In deinen Testfällen macht das Programm alles richtig. Der Fehler ist noch nicht gefunden. Überleg: In welchem Labyrinth würde das Programm etwas Falsches tun? Wähl dieses Rätsel und teste noch einmal."
+    announce: "In diesem Testfall macht das Programm alles richtig. So findest du den Fehler nicht. Wo müsste Kiko etwas tun, das im Programm fehlt? Wähl dieses Rätsel."

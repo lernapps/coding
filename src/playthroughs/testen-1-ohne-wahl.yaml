@@ -13,4 +13,4 @@ steps:
         chosen: [],
         verdict: { ok: false, test: 0, why: { "key": "fail-testing-none" } },
       }
-    announce: "Wähl zuerst ein Rätsel, mit dem du das Programm testest: Kreuz unter dem Bild „Mit diesem Rätsel testen“ an."
+    announce: "Wähl zuerst einen Testfall: das Rätsel, mit dem du das Programm testest."

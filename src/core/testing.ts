@@ -32,17 +32,34 @@ export function testingProblems(value: Record<string, unknown>, valid: boolean):
   const field = value["testen"];
   if (!checks.includes(TESTING)) return field === undefined ? [] : [{ path: "testen", key: "problem-testing-field" }];
   const p: Problem[] = [];
-  if (checks.some((k) => k === "vorhersage" || k === "wie-vorlage" || k === "hoechstens-geaendert"))
+  // the program is given: no checks of how it is built, no prediction, no template
+  if (
+    checks.some(
+      (k) =>
+        typeof k === "string" &&
+        (k === "vorhersage" ||
+          k === "wie-vorlage" ||
+          k === "hoechstens-bloecke" ||
+          k.startsWith("hoechstens-geaendert") ||
+          k.startsWith("benutzt-block:")),
+    )
+  )
     p.push({ path: "checks", key: "problem-testing-checks" });
+  // a given program in blocks, in a world with commands
+  const w = value["world"];
+  if (value["view"] !== "bloecke" || (isObject(w) && w["type"] === "html"))
+    p.push({ path: "view", key: "problem-testing-view" });
   if (value["start"] === null || value["start"] === undefined) p.push({ path: "start", key: "problem-testing-start" });
   const tests = Array.isArray(value["tests"]) ? value["tests"].length + 1 : 1;
   const auswahl = isObject(field) ? field["auswahl"] : undefined;
   if (
     !isObject(field) ||
-    Object.keys(field).some((k) => k !== "auswahl") ||
+    Object.keys(field).some((k) => k !== "auswahl" && k !== "fehler") ||
+    (field["fehler"] !== undefined && !(isObject(field["fehler"]) && typeof field["fehler"]["de"] === "string")) ||
     typeof auswahl !== "number" ||
     !Number.isInteger(auswahl) ||
     auswahl < 1 ||
+    auswahl > 9 ||
     auswahl >= tests
   )
     p.push({ path: "testen", key: "problem-testing-choice" });
@@ -50,5 +67,8 @@ export function testingProblems(value: Record<string, unknown>, valid: boolean):
   const c = value as unknown as Challenge;
   const fails = Array.from({ length: testCount(c) }, (_, i) => failsOn(c, i + 1));
   if (!fails.some(Boolean) || fails.every(Boolean)) p.push({ path: "tests", key: "problem-testing-mix" });
+  // else any choice would hold a puzzle that shows the mistake: nothing to choose on purpose
+  else if ((c.testen?.auswahl ?? 1) > fails.filter((f) => !f).length)
+    p.push({ path: "testen.auswahl", key: "problem-testing-too-many" });
   return p;
 }

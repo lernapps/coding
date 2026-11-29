@@ -201,7 +201,11 @@ const verdictText = computed(() => {
   const v = props.state.verdict;
   if (v === null) return "";
   if (v.ok && c.value?.world.type === "html") return t("solved-html");
-  if (v.ok && testing.value) return t("solved-testing", { n: v.test, why: v.why === undefined ? "" : say(v.why) });
+  if (v.ok && testing.value) {
+    const cause = c.value?.testen?.fehler === undefined ? "" : ` ${text(c.value.testen.fehler)}`;
+    const late = props.state.attempts > 1 ? ` ${t("testing-late", { n: props.state.attempts })}` : "";
+    return t("solved-testing", { n: v.test, why: v.why === undefined ? "" : say(v.why) }) + cause + late;
+  }
   if (v.ok && choosing.value)
     return c.value?.vorlage !== undefined
       ? t("solved-choice-template")
@@ -519,7 +523,14 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
               @click="act('testfall', n)"
             >
               {{ t("test-n", { n }) }}
-              <span v-if="state.results[n - 1] === 'ok'"
+              <!-- testing: a puzzle where the program fails is the one that found the mistake -->
+              <span v-if="testing && state.results[n - 1] === 'fail'" class="found"
+                ><span aria-hidden="true">!</span><span class="sr-only">{{ t("test-found") }}</span></span
+              >
+              <span v-else-if="testing && state.results[n - 1] === 'ok'"
+                ><span aria-hidden="true">–</span><span class="sr-only">{{ t("test-works") }}</span></span
+              >
+              <span v-else-if="state.results[n - 1] === 'ok'"
                 ><span aria-hidden="true">✓</span><span class="sr-only">{{ t("test-ok") }}</span></span
               >
               <span v-else-if="state.results[n - 1] === 'fail'"
@@ -552,7 +563,21 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             />
           </div>
           <div v-if="testing" class="testing">
-            <label>
+            <!-- one puzzle: a radio group of all puzzles; several: a checkbox for the puzzle shown -->
+            <fieldset v-if="(c.testen?.auswahl ?? 1) === 1">
+              <legend>{{ t("testing-which") }}</legend>
+              <label v-for="n in tests" :key="n" class="option">
+                <input
+                  type="radio"
+                  name="testfall"
+                  :checked="state.chosen.includes(n)"
+                  :disabled="state.phase === 'running' || state.phase === 'paused'"
+                  @change="act('testen', n)"
+                />
+                {{ t("test-n", { n }) }}
+              </label>
+            </fieldset>
+            <label v-else>
               <input
                 type="checkbox"
                 :checked="state.chosen.includes(state.test)"
@@ -561,7 +586,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
               />
               {{ t("testing-choose") }} ({{ t("test-n", { n: state.test }) }})
             </label>
-            <p>
+            <p aria-live="polite">
               {{
                 state.chosen.length === 0
                   ? t("testing-chosen-none", { max: c.testen?.auswahl ?? 1 })
@@ -737,6 +762,24 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
 .testing label {
   font-weight: 700;
   cursor: pointer;
+}
+.testing fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+.testing legend {
+  font-weight: 700;
+  padding: 0;
+}
+.testing .option {
+  display: inline-block;
+  margin: 0.25rem 1rem 0 0;
+  font-weight: 400;
+}
+.found {
+  color: #b3261e;
+  font-weight: 700;
 }
 .testing input {
   width: 1.2rem;

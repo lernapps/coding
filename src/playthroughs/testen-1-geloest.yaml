@@ -14,4 +14,4 @@ steps:
         chosen: [3],
         verdict: { ok: true, test: 3, why: { "key": "fail-limit", "params": { "steps": 60 } } },
       }
-    announce: "Fehler gefunden! In Rätsel 3 zeigt sich, was falsch ist: Das Programm hört nicht auf: Nach 60 Befehlen ist es noch nicht fertig. Läuft Kiko hin und her oder im Kreis?"
+    announce: "Fehler gefunden! In Rätsel 3 zeigt sich, was falsch ist: Das Programm hört nicht auf: Nach 60 Befehlen ist es noch nicht fertig. Läuft Kiko hin und her oder im Kreis? Die Ursache: Das Programm dreht sich an einer Wand immer nach rechts. Hier hätte Kiko links abbiegen müssen."

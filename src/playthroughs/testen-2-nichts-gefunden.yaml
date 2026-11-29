@@ -1,16 +1,16 @@
 # yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
-# Rätsel 2 hat nur Abzweige, die Längen stimmen: Das Programm löst es, kein Fehler zeigt sich.
+# Rätsel 3 hat nur Abzweige, die Längen stimmen: Das Programm löst es, kein Fehler zeigt sich.
 seed: 1
 route: testen-2
 steps:
-  - inputs: [{ kind: action, name: testen, value: 2 }, { kind: action, name: start }]
+  - inputs: [{ kind: action, name: testen, value: 3 }, { kind: action, name: start }]
     ticks: 8000
     state:
       {
         phase: done,
         solved: false,
         attempts: 1,
-        chosen: [2],
+        chosen: [3],
         verdict: { ok: false, test: 0, why: { "key": "fail-testing-nothing", "params": { "count": 1 } } },
       }
-    announce: "In deinen Testfällen macht das Programm alles richtig. Der Fehler ist noch nicht gefunden. Überleg: In welchem Labyrinth würde das Programm etwas Falsches tun? Wähl dieses Rätsel und teste noch einmal."
+    announce: "In diesem Testfall macht das Programm alles richtig. So findest du den Fehler nicht. Wo müsste Kiko etwas tun, das im Programm fehlt? Wähl dieses Rätsel."
