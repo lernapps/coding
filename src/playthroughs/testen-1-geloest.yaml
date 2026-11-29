@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Gut getestet: Rätsel 3 verlangt an der Wand eine Linksdrehung; das Programm dreht nur rechts und läuft im Kreis,
+# bis die Grenze greift. Der Fehler ist gefunden.
+seed: 1
+route: testen-1
+steps:
+  - inputs: [{ kind: action, name: testen, value: 3 }, { kind: action, name: start }]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: true,
+        attempts: 1,
+        chosen: [3],
+        verdict: { ok: true, test: 3, why: { "key": "fail-limit", "params": { "steps": 30 } } },
+      }
+    announce: "Fehler gefunden! In Rätsel 3 zeigt sich, was falsch ist: Das Programm hört nicht auf: Nach 30 Befehlen ist es noch nicht fertig. Läuft Kiko hin und her oder im Kreis? Die Ursache: Das Programm dreht sich an einer Wand immer nach rechts. Hier hätte Kiko links abbiegen müssen."

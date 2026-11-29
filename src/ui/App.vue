@@ -11,6 +11,7 @@ import type { State } from "../core/index.ts";
 import { currentBlock } from "../core/interpreter.ts";
 import type { Program } from "../core/ir.ts";
 import type { Msg } from "../core/json.ts";
+import { isTesting } from "../core/testing.ts";
 import { isPrediction, isViewChoice, optionsOf, picturesOf, withField } from "../core/prediction.ts";
 import type { LabyrinthConfig } from "../core/worlds/labyrinth.ts";
 import { worldOf } from "../core/worlds/index.ts";
@@ -152,6 +153,8 @@ const pictures = computed(() =>
 );
 /** A view choice: the views to choose from (structogram, flowchart, pseudocode of the given and the wrong programs). */
 const choosing = computed(() => isViewChoice(c.value));
+/** Testing: the program is given, learners choose the puzzles that would show its mistake. */
+const testing = computed(() => isTesting(c.value));
 const options = computed(() => (choosing.value && c.value !== null ? optionsOf(c.value, props.state.seed) : []));
 const chosenPicture = computed(() => {
   const p = props.state.predictions[props.state.test - 1];
@@ -198,6 +201,11 @@ const verdictText = computed(() => {
   const v = props.state.verdict;
   if (v === null) return "";
   if (v.ok && c.value?.world.type === "html") return t("solved-html");
+  if (v.ok && testing.value) {
+    const cause = c.value?.testen?.fehler === undefined ? "" : ` ${text(c.value.testen.fehler)}`;
+    const late = props.state.attempts > 1 ? ` ${t("testing-late", { n: props.state.attempts })}` : "";
+    return t("solved-testing", { n: v.test, why: v.why === undefined ? "" : say(v.why) }) + cause + late;
+  }
   if (v.ok && choosing.value)
     return c.value?.vorlage !== undefined
       ? t("solved-choice-template")
@@ -229,7 +237,12 @@ const explained = computed(() =>
     .filter((b) => `explain-${b}` in de || (c.value?.view === "text" && `explain-text-${b}` in de))
     .map((b) => {
       // the same words in a text task, but without what only blocks have (a number field to click)
-      const own = predicting.value ? `explain-predict-${b}` : c.value?.view === "text" ? `explain-text-${b}` : "";
+      const own =
+        predicting.value || testing.value
+          ? `explain-predict-${b}`
+          : c.value?.view === "text"
+            ? `explain-text-${b}`
+            : "";
       return t((own in de ? own : `explain-${b}`) as Key);
     }),
 );
@@ -254,6 +267,7 @@ const next = computed(() => {
 const statusText = computed(() => {
   const s = props.state;
   if (s.verdict !== null) return "";
+  if (s.phase === "running" && testing.value) return t("running-testing", { n: s.test });
   if (s.phase === "running")
     return tests.value > 1
       ? t("running-test", { n: s.test, count: tests.value })
@@ -264,6 +278,7 @@ const statusText = computed(() => {
       { commands: s.run?.commands ?? 0 },
     );
   if (s.phase !== "edit") return "";
+  if (testing.value) return t("phase-testing", { max: c.value?.testen?.auswahl ?? 1 });
   if (choosing.value) return t(c.value?.vorlage !== undefined ? "phase-choice-template" : "phase-choice");
   if (predicting.value) return t(c.value?.world.type === "turtle" ? "phase-predict-picture" : "phase-predict");
   return t(c.value?.view === "text" ? "phase-edit-text" : "phase-edit");
@@ -353,7 +368,7 @@ watch(
 );
 /** The program the editor starts with: the one saved for this task, else the challenge's own. */
 const editorStart = computed(() => {
-  if (predicting.value) return props.state.program;
+  if (predicting.value || testing.value) return props.state.program;
   const own = saved.value;
   return own !== null && own.key === taskKey.value && own.program !== undefined
     ? own.program
@@ -388,7 +403,9 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
         </h2>
         <p>{{ text(c.task) }}</p>
         <p
-          v-if="!predicting && c.world.type !== 'html' && (c.view !== 'text' || c.limits.blocks !== undefined)"
+          v-if="
+            !predicting && !testing && c.world.type !== 'html' && (c.view !== 'text' || c.limits.blocks !== undefined)
+          "
           class="meta"
         >
           <span>{{
@@ -399,11 +416,20 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
           <span v-if="tests > 1"> · {{ t("test-shown", { count: tests }) }}</span>
         </p>
         <p v-if="tests > 1 && c.world.type !== 'html'">
-          {{ t(predicting ? "tests-explain-predict" : "tests-explain", { count: tests }) }}
+          {{
+            t(testing ? "tests-explain-testing" : predicting ? "tests-explain-predict" : "tests-explain", {
+              count: tests,
+            })
+          }}
         </p>
-        <details v-if="c.world.type !== 'html'" class="help" :open="firstOfWorld || predicting">
+        <details v-if="c.world.type !== 'html'" class="help" :open="firstOfWorld || predicting || testing">
           <summary>{{ t("help") }}</summary>
-          <ul v-if="choosing && c.vorlage !== undefined">
+          <ul v-if="testing">
+            <li>{{ t("help-testing-read") }}</li>
+            <li>{{ t("help-testing-choose", { max: c.testen?.auswahl ?? 1 }) }}</li>
+            <li>{{ t("help-testing-run") }}</li>
+          </ul>
+          <ul v-else-if="choosing && c.vorlage !== undefined">
             <li>{{ t("help-choice-template") }}</li>
             <li>{{ t("help-choice-run-template") }}</li>
           </ul>
@@ -504,7 +530,14 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
               @click="act('testfall', n)"
             >
               {{ t("test-n", { n }) }}
-              <span v-if="state.results[n - 1] === 'ok'"
+              <!-- testing: a puzzle where the program fails is the one that found the mistake -->
+              <span v-if="testing && state.results[n - 1] === 'fail'" class="found"
+                ><span aria-hidden="true">!</span><span class="sr-only">{{ t("test-found") }}</span></span
+              >
+              <span v-else-if="testing && state.results[n - 1] === 'ok'"
+                ><span aria-hidden="true">–</span><span class="sr-only">{{ t("test-works") }}</span></span
+              >
+              <span v-else-if="state.results[n - 1] === 'ok'"
                 ><span aria-hidden="true">✓</span><span class="sr-only">{{ t("test-ok") }}</span></span
               >
               <span v-else-if="state.results[n - 1] === 'fail'"
@@ -535,6 +568,45 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
               :wrong="wrongField"
               @field="onField"
             />
+          </div>
+          <div v-if="testing" class="testing">
+            <!-- one puzzle: a radio group of all puzzles; several: a checkbox for the puzzle shown -->
+            <fieldset v-if="(c.testen?.auswahl ?? 1) === 1">
+              <legend>{{ t("testing-which") }}</legend>
+              <label v-for="n in tests" :key="n" class="option">
+                <input
+                  type="radio"
+                  name="testfall"
+                  :checked="state.chosen.includes(n)"
+                  :disabled="state.phase === 'running' || state.phase === 'paused'"
+                  @change="act('testen', n)"
+                />
+                {{ t("test-n", { n }) }}
+              </label>
+            </fieldset>
+            <label v-else>
+              <input
+                type="checkbox"
+                :checked="state.chosen.includes(state.test)"
+                :disabled="state.phase === 'running' || state.phase === 'paused'"
+                @change="act('testen', state.test)"
+              />
+              {{ t("testing-choose") }} ({{ t("test-n", { n: state.test }) }})
+            </label>
+            <p aria-live="polite">
+              {{
+                state.chosen.length === 0
+                  ? t("testing-chosen-none", { max: c.testen?.auswahl ?? 1 })
+                  : t("testing-chosen", {
+                      list: [...state.chosen]
+                        .sort((a, b) => a - b)
+                        .map((n) => t("test-n", { n }))
+                        .join(", "),
+                      count: state.chosen.length,
+                      max: c.testen?.auswahl ?? 1,
+                    })
+              }}
+            </p>
           </div>
           <Variables v-if="c.toolbox.includes('setze')" :vars="state.run?.vars ?? null" :lang="lang" />
           <PredictWay
@@ -619,7 +691,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             </button>
           </div>
         </div>
-        <p v-if="!predicting && c.view !== 'text'" class="scroll-hint">{{ t("scroll-hint") }}</p>
+        <p v-if="!predicting && !testing && c.view !== 'text'" class="scroll-hint">{{ t("scroll-hint") }}</p>
         <!-- a choice between two views of the program: the blocks would give the answer away -->
         <div v-show="!(choosing && c.vorlage !== undefined)" class="workbench">
           <TextEditor
@@ -641,9 +713,9 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             :lang="lang"
             :toolbox="c.toolbox"
             :start="editorStart"
-            :restored="!predicting && editorStart !== c.start"
+            :restored="!predicting && !testing && editorStart !== c.start"
             :highlight="highlight"
-            :read-only="predicting"
+            :read-only="predicting || testing"
             @program="onProgram"
           />
           <details v-if="choosing" class="help">
@@ -686,6 +758,43 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
 }
 .meta {
   color: var(--muted, #555);
+}
+.testing {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid #1f5fbf;
+  border-radius: 0.4rem;
+  background: #f3f7ff;
+}
+.testing label {
+  font-weight: 700;
+  cursor: pointer;
+}
+.testing fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+.testing legend {
+  font-weight: 700;
+  padding: 0;
+}
+.testing .option {
+  display: inline-block;
+  margin: 0.25rem 1rem 0 0;
+  font-weight: 400;
+}
+.found {
+  color: #b3261e;
+  font-weight: 700;
+}
+.testing input {
+  width: 1.2rem;
+  height: 1.2rem;
+  vertical-align: middle;
+}
+.testing p {
+  margin: 0.25rem 0 0;
 }
 .template {
   margin-bottom: 0.75rem;

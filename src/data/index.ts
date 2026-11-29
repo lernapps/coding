@@ -56,6 +56,8 @@ import var1S from "./solutions/variable-1.json" with { type: "json" };
 import var2S from "./solutions/variable-2.json" with { type: "json" };
 import var3 from "./challenges/variable-3.json" with { type: "json" };
 import var3S from "./solutions/variable-3.json" with { type: "json" };
+import test1 from "./challenges/testen-1.json" with { type: "json" };
+import test2 from "./challenges/testen-2.json" with { type: "json" };
 import s1 from "./solutions/labyrinth-1.json" with { type: "json" };
 import s2 from "./solutions/labyrinth-2.json" with { type: "json" };
 import s3 from "./solutions/labyrinth-3.json" with { type: "json" };
@@ -77,7 +79,7 @@ import p1 from "./solutions/vorhersage-1.json" with { type: "json" };
 import p2 from "./solutions/vorhersage-2.json" with { type: "json" };
 import p3 from "./solutions/vorhersage-3.json" with { type: "json" };
 
-/** In the order of the routes: sequence, count loop, conditional loop, selection, both, then predictions, then the views (structogram, flowchart, pseudocode), then text (Python), then variables. */
+/** In the order of the routes: sequence, count loop, conditional loop, selection, both, then predictions, then the views (structogram, flowchart, pseudocode), then text (Python), then variables, then testing. */
 const list = [
   l1,
   t1,
@@ -106,6 +108,8 @@ const list = [
   var1,
   var2,
   var3,
+  test1,
+  test2,
   h1,
   h2,
   h3,

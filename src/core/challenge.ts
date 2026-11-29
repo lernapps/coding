@@ -6,6 +6,7 @@ import { blocksOf, emptySlot, programProblems, changedLines, countOf, difference
 import { runToEnd, type Run } from "./interpreter.ts";
 import { isInt, isObject, type Json, type Msg, type Problem } from "./json.ts";
 import { predictionProblems } from "./prediction.ts";
+import { testingProblems } from "./testing.ts";
 import { newestVersion, worldOf, WORLDS } from "./worlds/index.ts";
 import type { World } from "./worlds/types.ts";
 
@@ -32,6 +33,8 @@ export interface Challenge {
   vorhersage?: { bilder?: Program[]; ansicht?: ViewName; programme?: Program[] };
   /** A program shown fixed in a view (structogram, flowchart, pseudocode): learners translate it into another one. */
   vorlage?: { ansicht: ViewName; programm: Program };
+  /** With the check "testfall-findet-fehler": how many puzzles learners may choose to test the given program with. */
+  testen?: { auswahl: number; fehler?: Text };
   /** The views of the learner's program shown as tabs beside the blocks. */
   ansichten?: ViewName[];
 }
@@ -63,8 +66,9 @@ const KEYS = [
   "vorhersage",
   "vorlage",
   "ansichten",
+  "testen",
 ];
-const WORKSHOP_CHECKS = ["hoechstens-bloecke", "vorhersage", "wie-vorlage"];
+const WORKSHOP_CHECKS = ["hoechstens-bloecke", "vorhersage", "wie-vorlage", "testfall-findet-fehler"];
 
 function textProblems(value: unknown, path: string, max: number): Problem[] {
   if (!isObject(value)) return [{ path, key: "problem-text" }];
@@ -224,6 +228,7 @@ export function challengeProblems(value: unknown): Problem[] {
   }
   p.push(...viewProblems(value, world));
   p.push(...predictionProblems(value, world, p.length === 0));
+  p.push(...testingProblems(value, p.length === 0));
   return p;
 }
 

@@ -31,6 +31,7 @@ import {
 import { worldOf } from "./worlds/index.ts";
 import { check as checkDom, MAX_CODE, type HtmlConfig, type Node } from "./worlds/html.ts";
 import { syntaxError } from "./worlds/syntax.ts";
+import { isTesting, toggled } from "./testing.ts";
 import { MAX_TEXT, parse as parseText, print as printText, type TextError } from "./text.ts";
 import { BUILT_IN, ROUTES } from "../data/index.ts";
 
@@ -72,6 +73,8 @@ export interface State {
    * until the learner writes (the program is then the start program, which the UI shows as text).
    */
   text: { source: string; error: TextError | null } | null;
+  /** With the check "testfall-findet-fehler": the puzzles the learner chose to test the program with. */
+  chosen: number[];
   hints: number;
   /** 1 (slow) to 5 (fast). */
   tempo: number;
@@ -108,7 +111,7 @@ function fresh(seed: number, source: State["source"], challenge: Challenge | nul
   // A prediction numbers its program, so the block that ran can be highlighted (a start program has no ids).
   const given = challenge?.start ?? EMPTY;
   const program =
-    challenge !== null && isPrediction(challenge)
+    challenge !== null && (isPrediction(challenge) || isTesting(challenge))
       ? numbered(given)
       : challenge?.view === "text" && challenge.world.type !== "html"
         ? lined(challenge, given)
@@ -137,6 +140,7 @@ function fresh(seed: number, source: State["source"], challenge: Challenge | nul
           }
         : null,
     text: null,
+    chosen: [],
     hints: 0,
     tempo: DEFAULT_TEMPO,
     clock: 0,
@@ -214,6 +218,27 @@ function settle(state: State, c: Challenge): State {
       : judgeRun(c, world, state.test, run));
   const results = Array.from({ length: testCount(c) }, (_, i) => state.results[i] ?? null);
   results[state.test - 1] = result.ok ? "ok" : "fail";
+  if (isTesting(c)) {
+    // the mistake showed: found (solved); else the next chosen puzzle, and after the last one: nothing found
+    if (!result.ok)
+      return {
+        ...state,
+        results,
+        attempts: state.attempts + 1,
+        phase: "done",
+        verdict: { ok: true, test: state.test, ...(result.why === undefined ? {} : { why: result.why }) },
+        solved: true,
+      };
+    const next = [...state.chosen].sort((a, b) => a - b).find((k) => k > state.test);
+    if (next !== undefined) return begun({ ...state, results, test: next }, c);
+    return {
+      ...state,
+      results,
+      attempts: state.attempts + 1,
+      phase: "done",
+      verdict: { ok: false, test: 0, why: { key: "fail-testing-nothing", params: { count: state.chosen.length } } },
+    };
+  }
   if (!result.ok) {
     // a run that fails while the program is built otherwise than its template: the template is the better hint
     const template = isPrediction(c) ? null : templateVerdict(c, state.program, false);
@@ -265,6 +290,13 @@ function launch(state: State, c: Challenge, phase: Phase): State {
   const missing = isPrediction(c) ? missingPrediction(c, state.predictions) : null;
   if (missing !== null)
     return { ...state, test: missing.test, run: null, phase: "done", verdict: { ok: false, ...missing } };
+  // testing: no puzzle chosen yet (no attempt); else the first chosen one begins
+  if (isTesting(c)) {
+    const first = [...state.chosen].sort((a, b) => a - b)[0];
+    if (first === undefined)
+      return { ...state, run: null, phase: "done", verdict: { ok: false, test: 0, why: { key: "fail-testing-none" } } };
+    return { ...begun({ ...state, verdict: null, test: first, results: [] }, c), phase };
+  }
   // a text with an error: no run, the verdict names the line
   if (state.text?.error)
     return {
@@ -392,6 +424,12 @@ export function step(state: State, input: Input): State {
       return state.draft === null || state.challenge === null
         ? state
         : { ...fresh(state.seed, "route", null), draft: state.draft, problems: draftProblems(state.draft) };
+    case "testen": {
+      // choosing a puzzle to test with (not while a run goes on)
+      if (c === null || !isTesting(c) || state.phase === "running" || state.phase === "paused") return state;
+      const chosen = toggled(c, state.chosen, Number(input.value));
+      return { ...state, chosen, run: null, phase: "edit", verdict: null, results: [] };
+    }
     case "text": {
       // the learner's text: parsed at once; the program changes only when the text is valid
       if (c === null || c.view !== "text" || c.world.type === "html" || typeof input.value !== "string") return state;
@@ -418,7 +456,7 @@ export function step(state: State, input: Input): State {
     }
     case "programm": {
       // A prediction keeps the program of the challenge.
-      if (c === null || isPrediction(c) || programProblems(input.value).length > 0) return state;
+      if (c === null || isPrediction(c) || isTesting(c) || programProblems(input.value).length > 0) return state;
       const program = input.value as unknown as Program;
       return {
         ...state,

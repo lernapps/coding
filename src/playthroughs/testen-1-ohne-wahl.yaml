@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# „Start“ ohne gewähltes Rätsel: kein Lauf und kein Versuch, die Werkstatt sagt, was zu tun ist.
+seed: 1
+route: testen-1
+steps:
+  - inputs: [{ kind: action, name: start }]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 0,
+        chosen: [],
+        verdict: { ok: false, test: 0, why: { "key": "fail-testing-none" } },
+      }
+    announce: "Wähl zuerst einen Testfall: das Rätsel, mit dem du das Programm testest."
