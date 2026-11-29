@@ -14,4 +14,4 @@ steps:
       ]
     ticks: 8000
     state: { phase: done, solved: true, attempts: 1, verdict: { ok: true, test: 2 } }
-    announce: "Geschafft! Kiko ist im Ziel."
+    announce: "Geschafft! Dein Programm löst beide Rätsel."
