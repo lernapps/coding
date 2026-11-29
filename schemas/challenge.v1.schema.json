@@ -806,6 +806,10 @@
               "maxLength": 4000
             }
           }
+        },
+        "dokument": {
+          "type": "boolean",
+          "description": "Dokument-Modus: Der HTML-Code ist ein ganzes Dokument (<!DOCTYPE html>, <html lang>, <head> mit genau einem <title>, <body>). Die Syntaxprüfung prüft dieses Gerüst, das DOM beginnt bei <html> (Selektoren wie html, head title, body h1). Nicht mit bearbeiten: css."
         }
       }
     }
