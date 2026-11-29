@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vite-plus/test";
+import { BUILT_IN, SOLUTIONS } from "../data/index.ts";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import { firstDifference, type Program } from "./ir.ts";
+import { parse, print, type Vocabulary } from "./text.ts";
+import { worldOf } from "./worlds/index.ts";
+
+const ALL = [
+  "vorwaerts",
+  "links",
+  "rechts",
+  "wiederhole",
+  "solange",
+  "wenn",
+  "wenn-sonst",
+  "nicht",
+  "wand-voraus",
+  "wand-links",
+  "wand-rechts",
+  "am-ziel",
+  "weg-frei",
+  "gehe",
+  "drehe-links-um",
+  "drehe-rechts-um",
+  "stift-hoch",
+  "stift-runter",
+  "farbe",
+];
+const vocabulary = (type: string, toolbox: readonly string[] = ALL): Vocabulary => {
+  const w = worldOf(type, 1);
+  if (w === undefined) throw new Error(type);
+  return { commands: w.commands, sensors: w.sensors, ...(w.ranges ? { ranges: w.ranges } : {}), toolbox };
+};
+const lab = vocabulary("labyrinth");
+
+describe("text: printed and parsed again", () => {
+  // every program of the collection, in both languages: the text says the same as the blocks
+  const programs: [string, string, Program][] = [];
+  for (const [id, c] of Object.entries(BUILT_IN)) {
+    if (c.world.type === "html") continue;
+    for (const p of [c.start, SOLUTIONS[id], c.vorlage?.programm, ...(c.vorhersage?.programme ?? [])])
+      if (p !== null && p !== undefined) programs.push([id, c.world.type, p]);
+  }
+  for (const lang of ["de", "en"])
+    it(`${lang}: ${programs.length} programs`, () => {
+      for (const [id, type, p] of programs) {
+        const r = parse(print(p, lang), vocabulary(type));
+        expect("program" in r, `${id}: ${JSON.stringify(r)}`).toBe(true);
+        if ("program" in r) expect(firstDifference(r.program, p), id).toBeNull();
+      }
+    });
+});
+
+describe("text: each mistake has its message with the line", () => {
+  const cases: [string, string, number][] = [
+    ["vorwaerts", "fail-text-parens", 1],
+    ["for i in range(3)\n    vorwaerts()", "fail-text-colon", 1],
+    ["for i in range(3):\nvorwaerts()", "fail-text-no-body", 1],
+    ["for i in range(3):\n    vorwaerts()\n  links()", "fail-text-dedent", 3],
+    ["vorwaerts()\n    links()", "fail-text-indent", 2],
+    ["\tvorwaerts()", "fail-text-tab", 1],
+    ["for x in 3:\n    links()", "fail-text-for", 1],
+    ["for i in range(0):\n    links()", "fail-text-times", 1],
+    ["wand_voraus()", "fail-text-question", 1],
+    ["while vorwaerts():\n    links()", "fail-text-not-question", 1],
+    ["while am_ziel:\n    links()", "fail-text-parens", 1],
+    ["while am_ziel() und wand_voraus():\n    links()", "fail-text-condition", 1],
+    ["else:\n    links()", "fail-text-else", 1],
+    ["if am_ziel():\n    links()\nelif wand_voraus():\n    rechts()", "fail-text-elif", 3],
+    ["springe()", "fail-text-unknown", 1],
+    ["links(2)", "fail-text-no-args", 1],
+    ["x = 3", "fail-text-statement", 1],
+  ];
+  for (const [text, key, line] of cases)
+    it(key, () => {
+      const r = parse(text, lab);
+      expect("error" in r ? r.error.why.key : "none", text).toBe(key);
+      if ("error" in r) expect(r.error.line).toBe(line);
+    });
+  it("turtle: numbers in their range", () => {
+    const t = vocabulary("turtle");
+    expect("error" in parse("gehe()", t) && parse("gehe()", t)).toMatchObject({
+      error: { why: { key: "fail-text-args" } },
+    });
+    expect(parse("gehe(500)", t)).toMatchObject({ error: { why: { key: "fail-text-range" } } });
+    expect(parse("gehe(5.5)", t)).toMatchObject({ error: { why: { key: "fail-text-number" } } });
+    expect(parse("move(50)\nturn_left(90)", t)).toMatchObject({
+      program: { main: [{ name: "gehe" }, { name: "drehe-links-um" }] },
+    });
+  });
+  it("only the blocks of the task", () => {
+    const few = vocabulary("labyrinth", ["vorwaerts", "links", "wenn-sonst", "wand-voraus"]);
+    expect(parse("rechts()", few)).toMatchObject({ error: { why: { key: "fail-text-not-here" } } });
+    expect(parse("for i in range(2):\n    links()", few)).toMatchObject({
+      error: { why: { key: "fail-text-not-here" } },
+    });
+    expect(parse("if wand_voraus():\n    links()", few)).toMatchObject({
+      error: { why: { key: "fail-text-if-else" } },
+    });
+  });
+  it("gives each statement its line as id, for the mark of the line that ran", () =>
+    expect(parse("# Start\n\nfor i in range(2):\n    vorwaerts()  # Schritt", lab)).toMatchObject({
+      program: { main: [{ id: "L3", body: [{ id: "L4" }] }] },
+    }));
+  it("has every message in German and English", () => {
+    const keys = cases.map(([, k]) => k);
+    for (const k of keys) {
+      expect(de, k).toHaveProperty(k);
+      expect(en, k).toHaveProperty(k);
+    }
+  });
+});

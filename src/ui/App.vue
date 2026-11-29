@@ -23,6 +23,8 @@ import Authoring from "./Authoring.vue";
 import PredictPicture from "./PredictPicture.vue";
 import PredictWay from "./PredictWay.vue";
 import ProgramText from "./ProgramText.vue";
+import TextEditor from "./editor/TextEditor.vue";
+import { print as printText } from "../core/text.ts";
 import ViewChoice from "./ViewChoice.vue";
 import ProgramView from "./views/ProgramView.vue";
 import ViewTabs from "./views/ViewTabs.vue";
@@ -224,7 +226,11 @@ const verdictText = computed(() => {
 const explained = computed(() =>
   (c.value?.toolbox ?? [])
     .filter((b) => `explain-${b}` in de)
-    .map((b) => t((predicting.value && `explain-predict-${b}` in de ? `explain-predict-${b}` : `explain-${b}`) as Key)),
+    .map((b) => {
+      // the same words in a text task, but without what only blocks have (a number field to click)
+      const own = predicting.value ? `explain-predict-${b}` : c.value?.view === "text" ? `explain-text-${b}` : "";
+      return t((own in de ? own : `explain-${b}`) as Key);
+    }),
 );
 /** The last task of the collection, solved. */
 const lastOfCollection = computed(
@@ -377,11 +383,14 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
           {{ text(c.title) }} <span v-if="solvedBefore" class="solved-before">✓ {{ t("solved-before") }}</span>
         </h2>
         <p>{{ text(c.task) }}</p>
-        <p v-if="!predicting && c.world.type !== 'html'" class="meta">
+        <p
+          v-if="!predicting && c.world.type !== 'html' && (c.view !== 'text' || c.limits.blocks !== undefined)"
+          class="meta"
+        >
           <span>{{
             c.limits.blocks === undefined
-              ? t("blocks-count-free", { used: state.blocks })
-              : t("blocks-count", { used: state.blocks, max: c.limits.blocks })
+              ? t(c.view === "text" ? "text-count-free" : "blocks-count-free", { used: state.blocks })
+              : t(c.view === "text" ? "text-count" : "blocks-count", { used: state.blocks, max: c.limits.blocks })
           }}</span>
           <span v-if="tests > 1"> · {{ t("test-shown", { count: tests }) }}</span>
         </p>
@@ -408,18 +417,18 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             <li v-if="c.world.type === 'labyrinth'">{{ t("help-predict-marks") }}</li>
           </ul>
           <ul v-else>
-            <li>{{ t("help-blocks") }}</li>
+            <li>{{ t(c.view === "text" ? "help-text" : "help-blocks") }}</li>
             <li>{{ t("help-robot") }}</li>
             <li>{{ t(`help-map-${c.world.type}` as Key) }}</li>
             <li v-if="c.vorlage !== undefined">{{ t(`help-template-${c.vorlage.ansicht}` as Key) }}</li>
             <li v-if="(c.ansichten ?? []).length > 0">{{ t("help-views") }}</li>
             <li>{{ t("help-run") }}</li>
-            <li v-if="c.toolbox.length > 6">{{ t("help-categories") }}</li>
-            <li>{{ t("help-keys") }}</li>
+            <li v-if="c.toolbox.length > 6 && c.view !== 'text'">{{ t("help-categories") }}</li>
+            <li v-if="c.view !== 'text'">{{ t("help-keys") }}</li>
           </ul>
         </details>
         <details v-if="explained.length > 0" class="help" open>
-          <summary>{{ t("new-blocks") }}</summary>
+          <summary>{{ t(c.view === "text" ? "new-words" : "new-blocks") }}</summary>
           <ul>
             <li v-for="(line, i) in explained" :key="i">{{ line }}</li>
           </ul>
@@ -605,10 +614,22 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             </button>
           </div>
         </div>
-        <p v-if="!predicting" class="scroll-hint">{{ t("scroll-hint") }}</p>
+        <p v-if="!predicting && c.view !== 'text'" class="scroll-hint">{{ t("scroll-hint") }}</p>
         <!-- a choice between two views of the program: the blocks would give the answer away -->
         <div v-show="!(choosing && c.vorlage !== undefined)" class="workbench">
+          <TextEditor
+            v-if="c.view === 'text' && world !== undefined"
+            :key="`${state.source}:${c.id}`"
+            :text="state.text?.source ?? printText(state.program, lang)"
+            :lang="lang"
+            :toolbox="c.toolbox"
+            :commands="world.commands"
+            :sensors="world.sensors"
+            :highlight="highlight"
+            @text="(text: string) => act('text', text)"
+          />
           <Editor
+            v-else
             :key="`${state.source}:${c.id}:${saved?.key ?? ''}`"
             :lang="lang"
             :toolbox="c.toolbox"

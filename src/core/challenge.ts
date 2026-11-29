@@ -11,7 +11,7 @@ import type { World } from "./worlds/types.ts";
 
 export type Text = { de: string; en?: string };
 /** The views of a program besides the blocks. */
-export const VIEWS = ["struktogramm", "pap", "pseudocode"] as const;
+export const VIEWS = ["struktogramm", "pap", "pseudocode", "text"] as const;
 export type ViewName = (typeof VIEWS)[number];
 export interface Challenge {
   format: 1;
@@ -188,7 +188,11 @@ export function challengeProblems(value: unknown): Problem[] {
   if (!Array.isArray(hints) || hints.length > 3) p.push({ path: "hints", key: "problem-hints" });
   else hints.forEach((h: unknown, i: number) => p.push(...textProblems(h, `hints[${i}]`, 200)));
   const textWorld = isObject(w) && w["type"] === "html";
-  if (value["view"] !== (textWorld ? "text" : "bloecke")) p.push({ path: "view", key: "problem-view" });
+  // html is written as text; the worlds with commands are built in blocks or written as text (not with a prediction,
+  // whose program is given)
+  const checksList = Array.isArray(value["checks"]) ? (value["checks"] as unknown[]) : [];
+  const views = textWorld ? ["text"] : checksList.includes("vorhersage") ? ["bloecke"] : ["bloecke", "text"];
+  if (!views.includes(value["view"] as string)) p.push({ path: "view", key: "problem-view" });
   if (textWorld && value["start"] !== null) p.push({ path: "start", key: "problem-html-start" });
   const back = value["back"];
   if (back !== undefined) {

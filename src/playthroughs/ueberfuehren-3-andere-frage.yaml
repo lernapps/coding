@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Die zweite Schleife fragt nach der Wand statt nach dem Ziel: Kiko kommt ans Ziel, aber Zeile 4 passt nicht
+# zum Struktogramm.
+seed: 1
+route: ueberfuehren-3
+steps:
+  - inputs:
+      [
+        {
+          kind: action,
+          name: text,
+          value: "while not wand_voraus():\n    vorwaerts()\nrechts()\nwhile not wand_voraus():\n    vorwaerts()\n",
+        },
+        { kind: action, name: start },
+      ]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict: { ok: false, test: 0, why: { "key": "fail-not-like-struktogramm", "params": { "at": 4 } } },
+      }
+    announce: "Kiko tut das Richtige. Aber dein Programm ist anders aufgebaut als das Struktogramm: Ab dem 4. Strukturblock (von oben, links vor rechts) ist es anders. Hier soll es genau wie die Vorlage sein."

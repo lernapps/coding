@@ -1,0 +1,45 @@
+{
+  "main": [
+    {
+      "s": "while",
+      "cond": {
+        "e": "not",
+        "a": {
+          "e": "sense",
+          "name": "wand-voraus",
+          "args": []
+        }
+      },
+      "body": [
+        {
+          "s": "cmd",
+          "name": "vorwaerts",
+          "args": []
+        }
+      ]
+    },
+    {
+      "s": "cmd",
+      "name": "rechts",
+      "args": []
+    },
+    {
+      "s": "while",
+      "cond": {
+        "e": "not",
+        "a": {
+          "e": "sense",
+          "name": "am-ziel",
+          "args": []
+        }
+      },
+      "body": [
+        {
+          "s": "cmd",
+          "name": "vorwaerts",
+          "args": []
+        }
+      ]
+    }
+  ]
+}

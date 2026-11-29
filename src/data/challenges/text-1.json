@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "text-1",
+  "title": {
+    "de": "Die Treppe als Text",
+    "en": "The stairs as text"
+  },
+  "task": {
+    "de": "Diesmal schreibst du das Programm als Text, in Python. Kiko steigt eine Treppe hinauf: drei Stufen, jede ist vorwärts, links, vorwärts, rechts. Schreib es mit einer Wiederholung: for i in range(3): und darunter, 4 Leerzeichen eingerückt, die Befehle einer Stufe. Höchstens 5 Befehle.",
+    "en": "This time you write the program as text, in Python. Kiko climbs a staircase: three steps, each is forward, left, forward, right. Write it with a loop: for i in range(3): and below it, indented by 4 spaces, the commands of one step. At most 5 commands."
+  },
+  "world": {
+    "type": "labyrinth",
+    "version": 1,
+    "config": {
+      "map": ["######", "####Z#", "###..#", "##..##", "#S.###", "######"],
+      "facing": "east"
+    }
+  },
+  "toolbox": ["vorwaerts", "links", "rechts", "wiederhole"],
+  "start": null,
+  "limits": {
+    "blocks": 5
+  },
+  "tests": [],
+  "checks": ["ziel-erreicht", "hoechstens-bloecke"],
+  "hints": [
+    {
+      "de": "Eine Stufe: vorwaerts(), links(), vorwaerts(), rechts(). Jeder Befehl steht in einer eigenen Zeile.",
+      "en": "One step: forward(), left(), forward(), right(). Each command is on its own line."
+    },
+    {
+      "de": "So sieht der Anfang aus: for i in range(3): – die Zeilen darunter beginnen mit 4 Leerzeichen.",
+      "en": "This is how it begins: for i in range(3): – the lines below begin with 4 spaces."
+    }
+  ],
+  "view": "text"
+}

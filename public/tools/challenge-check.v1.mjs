@@ -1,4 +1,4 @@
-// source: 4cee03d0fc2cdbf8
+// source: 79357a603348e6cd
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -252,9 +252,11 @@ function children(node) {
 function partsOf(program, by) {
   const out = [];
   const lines = by === "lines";
+  const code = by === "code";
   const boxes = by === "boxes";
   const key = (v) => JSON.stringify(v, (k, x) => (k === "id" || k === "locked" ? void 0 : x));
   const body = (stmts, depth) => {
+    if (code && stmts.length === 0) out.push(`pass-${depth}`);
     for (const s of stmts)
       if (s.s === "repeat" || s.s === "while") {
         out.push(
@@ -275,10 +277,10 @@ function partsOf(program, by) {
           }),
         );
         body(s.then, depth + 1);
-        if (lines) {
-          if (s.else !== void 0) out.push("else");
+        if (lines || code) {
+          if (s.else !== void 0) out.push(`else-${depth}`);
         } else out.push(`-else-${depth}`);
-        body(s.else ?? [], depth + 1);
+        if (!code || s.else !== void 0) body(s.else ?? [], depth + 1);
         if (lines) out.push("end-if");
       } else
         out.push(
@@ -329,7 +331,8 @@ function differenceOf(a, b, by = "lines") {
   return null;
 }
 /** How the view `ansicht` counts its parts. */
-var countOf = (ansicht) => (ansicht === "pseudocode" ? "lines" : ansicht === "pap" ? "boxes" : "blocks");
+var countOf = (ansicht) =>
+  ansicht === "pseudocode" ? "lines" : ansicht === "pap" ? "boxes" : ansicht === "text" ? "code" : "blocks";
 function blocksOf(program) {
   const out = [];
   const walk = (node) => {
@@ -639,7 +642,7 @@ var STYLES = [
 ];
 var MAX_CODE = 4e3;
 /** Colours by name (CSS basic and a few more learners use), as rgb. */
-var NAMES = {
+var NAMES$1 = {
   black: "0,0,0",
   white: "255,255,255",
   red: "255,0,0",
@@ -669,7 +672,7 @@ var NAMES = {
 /** A colour as "r,g,b", from a name, #rgb, #rrggbb or rgb()/rgba(); else the value as it is. */
 function normal(value) {
   const v = value.trim().toLowerCase();
-  if (v in NAMES) return NAMES[v] ?? v;
+  if (v in NAMES$1) return NAMES$1[v] ?? v;
   if (v === "bold" || v === "bolder" || (/^[1-9]00$/.test(v) && Number(v) >= 600)) return "bold";
   if (v === "normal" || v === "lighter" || /^[1-9]00$/.test(v)) return "normal";
   const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(v)?.[1];
@@ -684,7 +687,7 @@ function normal(value) {
 }
 var COMPOUND = /^([a-z][a-z0-9]*|\*)?((?:[#.][a-z_-][a-z0-9_-]*)*)(?::nth-child\((\d+)\))?$/i;
 /** A selector of compounds joined by spaces (descendant); null when it uses anything else. */
-function parse(selector) {
+function parse$1(selector) {
   const parts = selector.trim().split(/\s+/);
   const out = [];
   for (const part of parts) {
@@ -709,7 +712,7 @@ var fits = (n, c, index) =>
   c.classes.every((k) => (n.attrs["class"] ?? "").split(/\s+/).includes(k));
 /** The elements of the tree a selector finds, in document order. */
 function select(root, selector) {
-  const compounds = parse(selector);
+  const compounds = parse$1(selector);
   if (compounds === null || compounds.length === 0) return [];
   const found = [];
   const walk = (n, index, path) => {
@@ -893,7 +896,7 @@ var html = {
       });
     else
       erwartet.forEach((e, i) => {
-        if (!isObject(e) || typeof e["selektor"] !== "string" || parse(e["selektor"]) === null)
+        if (!isObject(e) || typeof e["selektor"] !== "string" || parse$1(e["selektor"]) === null)
           p.push({
             path: `${path}.erwartet[${i}].selektor`,
             key: "problem-html-selector",
@@ -1517,7 +1520,7 @@ function choiceProblems(value, field, world, valid) {
 }
 // src/core/challenge.ts
 /** The views of a program besides the blocks. */
-var VIEWS = ["struktogramm", "pap", "pseudocode"];
+var VIEWS = ["struktogramm", "pap", "pseudocode", "text"];
 var LANGUAGES = ["de", "en"];
 var MAX_LINK = 2e3;
 /** Blocks of the workshop, in every world. */
@@ -1763,7 +1766,12 @@ function challengeProblems(value) {
     });
   else hints.forEach((h, i) => p.push(...textProblems(h, `hints[${i}]`, 200)));
   const textWorld = isObject(w) && w["type"] === "html";
-  if (value["view"] !== (textWorld ? "text" : "bloecke"))
+  const checksList = Array.isArray(value["checks"]) ? value["checks"] : [];
+  if (
+    !(textWorld ? ["text"] : checksList.includes("vorhersage") ? ["bloecke"] : ["bloecke", "text"]).includes(
+      value["view"],
+    )
+  )
     p.push({
       path: "view",
       key: "problem-view",
@@ -1893,6 +1901,308 @@ function templateVerdict(c, program) {
     key: `fail-not-like-${d.nesting ? "nesting-" : ""}${template.ansicht}`,
     params: { at: d.at },
   };
+}
+// src/core/text.ts
+/** The function name of each command and question of the IR, in German and English. */
+var NAMES = {
+  vorwaerts: {
+    de: "vorwaerts",
+    en: "forward",
+  },
+  links: {
+    de: "links",
+    en: "left",
+  },
+  rechts: {
+    de: "rechts",
+    en: "right",
+  },
+  "wand-voraus": {
+    de: "wand_voraus",
+    en: "wall_ahead",
+  },
+  "wand-links": {
+    de: "wand_links",
+    en: "wall_left",
+  },
+  "wand-rechts": {
+    de: "wand_rechts",
+    en: "wall_right",
+  },
+  "am-ziel": {
+    de: "am_ziel",
+    en: "at_goal",
+  },
+  "weg-frei": {
+    de: "weg_frei",
+    en: "way_clear",
+  },
+  gehe: {
+    de: "gehe",
+    en: "move",
+  },
+  "drehe-links-um": {
+    de: "drehe_links",
+    en: "turn_left",
+  },
+  "drehe-rechts-um": {
+    de: "drehe_rechts",
+    en: "turn_right",
+  },
+  "stift-hoch": {
+    de: "stift_hoch",
+    en: "pen_up",
+  },
+  "stift-runter": {
+    de: "stift_runter",
+    en: "pen_down",
+  },
+  farbe: {
+    de: "farbe",
+    en: "colour",
+  },
+};
+/** The longest text the workshop reads. */
+var MAX_TEXT = 4e3;
+/** The most times a counting loop may run (as the number field of the block). */
+var MAX_REPEAT = 100;
+/** The IR name of a function name (German or English). */
+function irOf(name) {
+  for (const [ir, n] of Object.entries(NAMES)) if (n.de === name || n.en === name) return ir;
+}
+var Stop = class extends Error {
+  error;
+  constructor(error) {
+    super(error.why.key);
+    this.error = error;
+  }
+};
+var fail = (n, key, params = {}) => {
+  throw new Stop({
+    line: n,
+    why: {
+      key,
+      params: {
+        line: n,
+        ...params,
+      },
+    },
+  });
+};
+/** The program of a text, or the first error with its line. */
+function parse(text, v) {
+  try {
+    if (text.length > 4e3) fail(1, "fail-text-long", { max: MAX_TEXT });
+    const lines = [];
+    text.split("\n").forEach((raw, i) => {
+      const n = i + 1;
+      const noComment = raw.replace(/#.*$/, "").replace(/\s+$/, "");
+      if (noComment.trim() === "") return;
+      const lead = /^[ \t]*/.exec(noComment)?.[0] ?? "";
+      if (lead.includes("	")) fail(n, "fail-text-tab");
+      lines.push({
+        n,
+        indent: lead.length,
+        text: noComment.trim(),
+      });
+    });
+    let at = 0;
+    const block = (indent) => {
+      const out = [];
+      while (at < lines.length) {
+        const line = lines[at];
+        if (line.indent < indent) break;
+        if (line.indent > indent)
+          fail(line.n, at > 0 && (lines[at - 1]?.indent ?? 0) > line.indent ? "fail-text-dedent" : "fail-text-indent");
+        at++;
+        const s = statement(line, out);
+        if (s !== null) out.push(s);
+      }
+      return out;
+    };
+    const inner = (line) => {
+      const next = lines[at];
+      if (next === void 0 || next.indent <= line.indent) fail(line.n, "fail-text-no-body");
+      return block(next.indent);
+    };
+    const statement = (line, before) => {
+      const t = line.text;
+      const id = `L${line.n}`;
+      const head = (word) => {
+        if (!t.endsWith(":")) fail(line.n, "fail-text-colon", { word });
+        return t.slice(word.length, -1).trim();
+      };
+      if (/^for\b/.test(t)) {
+        allow(line.n, "wiederhole", "for");
+        const m = /^[A-Za-z_]\w*\s+in\s+range\s*\(\s*(\d+)\s*\)$/.exec(head("for"));
+        if (m === null) fail(line.n, "fail-text-for");
+        const times = Number(m?.[1]);
+        if (times < 1 || times > MAX_REPEAT) fail(line.n, "fail-text-times", { max: MAX_REPEAT });
+        return {
+          s: "repeat",
+          times: {
+            e: "num",
+            value: times,
+          },
+          body: inner(line),
+          id,
+        };
+      }
+      if (/^while\b/.test(t)) {
+        allow(line.n, "solange", "while");
+        return {
+          s: "while",
+          cond: condition(head("while"), line.n),
+          body: inner(line),
+          id,
+        };
+      }
+      if (/^if\b/.test(t)) {
+        const cond = condition(head("if"), line.n);
+        const then = inner(line);
+        const next = lines[at];
+        if (next !== void 0 && next.indent === line.indent && /^else\b/.test(next.text)) {
+          allow(line.n, "wenn-sonst", "else");
+          at++;
+          if (next.text.replace(/\s+/g, "") !== "else:") fail(next.n, "fail-text-colon", { word: "else" });
+          return {
+            s: "if",
+            cond,
+            then,
+            else: inner(next),
+            id,
+          };
+        }
+        if (!v.toolbox.includes("wenn") && v.toolbox.includes("wenn-sonst")) fail(line.n, "fail-text-if-else");
+        allow(line.n, "wenn", "if");
+        return {
+          s: "if",
+          cond,
+          then,
+          id,
+        };
+      }
+      if (/^elif\b/.test(t)) fail(line.n, "fail-text-elif");
+      if (/^else\b/.test(t)) fail(line.n, before.at(-1)?.s === "if" ? "fail-text-else-indent" : "fail-text-else");
+      if (t === "pass") return null;
+      return command(t, line.n, id);
+    };
+    const allow = (n, block, word) => {
+      if (!v.toolbox.includes(block)) fail(n, "fail-text-not-here", { name: word });
+    };
+    const command = (t, n, id) => {
+      const m = /^([A-Za-z_]\w*)\s*(\((.*)\))?$/.exec(t);
+      if (m === null) fail(n, "fail-text-statement");
+      const name = m?.[1] ?? "";
+      const ir = irOf(name);
+      if (ir !== void 0 && v.sensors[ir] !== void 0) fail(n, "fail-text-question", { name });
+      if (ir === void 0 || v.commands[ir] === void 0) fail(n, "fail-text-unknown", { name });
+      if (m?.[2] === void 0) fail(n, "fail-text-parens", { name });
+      const ir2 = ir;
+      if (!v.toolbox.includes(ir2)) fail(n, "fail-text-not-here", { name: `${name}()` });
+      const raw = (m?.[3] ?? "").trim();
+      const args = raw === "" ? [] : raw.split(",").map((a) => a.trim());
+      const count = v.commands[ir2] ?? 0;
+      if (args.length !== count)
+        fail(n, count === 0 ? "fail-text-no-args" : "fail-text-args", {
+          name,
+          count,
+        });
+      return {
+        s: "cmd",
+        name: ir2,
+        args: args.map((a, k) => {
+          if (!/^\d+$/.test(a)) fail(n, "fail-text-number", { name });
+          const value = Number(a);
+          const [min, max] = v.ranges?.[ir2]?.[k] ?? [0, 1e3];
+          if (value < min || value > max)
+            fail(n, "fail-text-range", {
+              name,
+              min,
+              max,
+            });
+          return {
+            e: "num",
+            value,
+          };
+        }),
+        id,
+      };
+    };
+    const condition = (src, n) => {
+      const tokens = src.match(/\(|\)|[A-Za-z_]\w*|\S/g) ?? [];
+      let k = 0;
+      const peek = () => tokens[k];
+      const or = () => {
+        let a = and();
+        while (peek() === "or") {
+          k++;
+          a = {
+            e: "or",
+            a,
+            b: and(),
+          };
+        }
+        return a;
+      };
+      const and = () => {
+        let a = not();
+        while (peek() === "and") {
+          k++;
+          a = {
+            e: "and",
+            a,
+            b: not(),
+          };
+        }
+        return a;
+      };
+      const not = () => {
+        if (peek() === "not") {
+          k++;
+          allow(n, "nicht", "not");
+          return {
+            e: "not",
+            a: not(),
+          };
+        }
+        return atom();
+      };
+      const atom = () => {
+        const t = tokens[k++];
+        if (t === "(") {
+          const e = or();
+          if (tokens[k++] !== ")") fail(n, "fail-text-condition");
+          return e;
+        }
+        if (t === void 0 || !/^[A-Za-z_]\w*$/.test(t)) return fail(n, "fail-text-condition");
+        const ir = irOf(t);
+        if (ir === void 0 || v.sensors[ir] === void 0)
+          return fail(n, ir !== void 0 && v.commands[ir] !== void 0 ? "fail-text-not-question" : "fail-text-unknown", {
+            name: t,
+          });
+        if (tokens[k] !== "(" || tokens[k + 1] !== ")") return fail(n, "fail-text-parens", { name: t });
+        k += 2;
+        if (!v.toolbox.includes(ir)) fail(n, "fail-text-not-here", { name: `${t}()` });
+        return {
+          e: "sense",
+          name: ir,
+          args: [],
+        };
+      };
+      if (tokens.length === 0) fail(n, "fail-text-condition");
+      const e = or();
+      if (k < tokens.length) fail(n, "fail-text-condition");
+      return e;
+    };
+    const main = block(lines[0]?.indent ?? 0);
+    if (at < lines.length) fail(lines[at].n, "fail-text-dedent");
+    if ((lines[0]?.indent ?? 0) > 0) fail(lines[0].n, "fail-text-indent");
+    return { program: { main } };
+  } catch (e) {
+    if (e instanceof Stop) return { error: e.error };
+    throw e;
+  }
 }
 var de_default = {
   app: "Programmierwerkstatt",
@@ -2389,6 +2699,81 @@ var de_default = {
   "fail-syntax-doc-text-head":
     "HTML, Zeile {line}: Hier steht Text direkt in <head>. In <head> steht der Titel nur in <title>; Text, den man sieht, gehört in <body>.",
   "fail-syntax-doc-title-twice": "HTML, Zeile {line}: Es gibt nur ein <title>. Lösch das zweite.",
+  "fail-text-long": "Dein Code ist zu lang (höchstens {max} Zeichen).",
+  "fail-text-tab": "Zeile {line}: Hier steht ein Tabulator. Rück mit Leerzeichen ein, 4 je Stufe.",
+  "fail-text-indent":
+    "Zeile {line}: Diese Zeile ist zu weit eingerückt. Eingerückt wird nur unter einer Zeile, die mit „:“ endet.",
+  "fail-text-dedent":
+    "Zeile {line}: Diese Zeile ist nicht so weit eingerückt wie eine Zeile darüber. Rück sie genau so weit ein wie die Zeilen, zu denen sie gehört.",
+  "fail-text-no-body":
+    "Zeile {line}: Nach dem „:“ fehlt der Inhalt. Schreib die Zeilen darunter, 4 Leerzeichen weiter eingerückt.",
+  "fail-text-colon": "Zeile {line}: Hinter {word} … fehlt der Doppelpunkt „:“ am Ende der Zeile.",
+  "fail-text-for": "Zeile {line}: Eine Wiederholung schreibst du so: for i in range(4):",
+  "fail-text-times": "Zeile {line}: In range(…) steht eine Zahl von 1 bis {max}.",
+  "fail-text-elif":
+    "Zeile {line}: elif kennt diese Werkstatt nicht. Schreib else: und darunter, eingerückt, ein neues if.",
+  "fail-text-else":
+    "Zeile {line}: else: steht hier ohne if davor. else gehört direkt unter die Zeilen eines if, genau so weit eingerückt wie das if.",
+  "fail-text-else-indent":
+    "Zeile {line}: else: ist anders eingerückt als sein if. Rück es genau so weit ein wie das if.",
+  "fail-text-not-here":
+    "Zeile {line}: {name} gibt es in dieser Aufgabe nicht. Nimm nur, was unter „Befehle in dieser Aufgabe“ steht.",
+  "fail-text-if-else":
+    "Zeile {line}: In dieser Aufgabe hat jedes if ein else: Schreib darunter else: und was sonst passieren soll.",
+  "fail-text-statement":
+    "Zeile {line}: Diese Zeile versteht die Werkstatt nicht. Eine Zeile ist ein Befehl wie vorwaerts() oder beginnt mit for, while oder if.",
+  "fail-text-question":
+    "Zeile {line}: {name}() ist eine Frage, kein Befehl. Sie steht hinter if oder while, zum Beispiel: while not {name}():",
+  "fail-text-unknown":
+    "Zeile {line}: {name} kennt diese Werkstatt nicht. Ein Tippfehler? Die Befehle stehen unter „Befehle in dieser Aufgabe“.",
+  "fail-text-parens": "Zeile {line}: Hinter {name} fehlen die Klammern: {name}()",
+  "fail-text-no-args": "Zeile {line}: {name}() bekommt keine Zahl. Lass die Klammern leer: {name}()",
+  "fail-text-args": "Zeile {line}: {name}(…) braucht genau eine Zahl in den Klammern, zum Beispiel {name}(90).",
+  "fail-text-number": "Zeile {line}: In {name}(…) steht eine ganze Zahl, ohne Einheit und ohne Komma.",
+  "fail-text-range": "Zeile {line}: Die Zahl in {name}(…) liegt zwischen {min} und {max}.",
+  "fail-text-condition":
+    "Zeile {line}: Diese Bedingung versteht die Werkstatt nicht. Eine Bedingung ist eine Frage wie wand_voraus(), auch mit not, and oder or.",
+  "fail-text-not-question":
+    "Zeile {line}: {name}() ist ein Befehl, keine Frage. Hinter if oder while steht eine Frage wie wand_voraus().",
+  "text-code": "Dein Programm (Python)",
+  "text-ran": "Zuletzt lief Zeile {line}.",
+  "text-words": "Befehle in dieser Aufgabe:",
+  "text-subset":
+    "Du schreibst einen kleinen Teil der Sprache Python: for i in range(4):, while …:, if …: und else:, not, and, or, und # für eine Bemerkung. Was zu einer Zeile mit „:“ gehört, steht darunter, 4 Leerzeichen weiter eingerückt. Kikos Befehle schreibst du klein, mit Klammern: vorwaerts(). Die Eingabetaste rückt von selbst ein.",
+  "view-name-text": "Python",
+  "help-template-text": "Die Vorlage ist ein Programm in Python. Bau mit den Blöcken genau dieses Programm nach.",
+  "choice-name-text": "Programm {letter}",
+  "choice-legend-text": "Welches Python-Programm passt zu den Blöcken?",
+  "solved-choice-text": "Richtig! Dieses Programm sagt genau dasselbe wie die Blöcke.",
+  "word-from-text": "zum Programm",
+  "fail-choice-text": "Dieses Programm passt nicht {from}: Zeile {at} ist anders. Vergleiche Zeile für Zeile.",
+  "fail-choice-nesting-text":
+    "Dieses Programm passt nicht {from}: Zeile {at} hat die richtigen Worte, ist aber anders eingerückt: in einer Schleife oder Verzweigung statt danach, oder umgekehrt.",
+  "fail-not-like-text":
+    "Kiko tut das Richtige. Aber dein Programm ist anders aufgebaut als die Vorlage: Ab Zeile {at} ist es anders. Hier soll es genau wie die Vorlage sein.",
+  "fail-not-like-nesting-text":
+    "Kiko tut das Richtige. Aber Zeile {at} ist in der Vorlage anders eingerückt: Sie gehört in eine Schleife oder Verzweigung statt danach, oder umgekehrt.",
+  "help-text":
+    "Schreib dein Programm als Text in das Feld. Unter dem Feld steht, welche Befehle es in dieser Aufgabe gibt und wie du sie schreibst. „Start“ zeigt einen Schreibfehler mit Zeile und Grund, sonst führt Kiko dein Programm aus; die Zeile, die zuletzt lief, ist links markiert.",
+  "new-words": "Was die Befehle bedeuten",
+  "text-count": "Befehle: {used} von höchstens {max}",
+  "text-count-free": "Befehle: {used}",
+  "explain-text-wiederhole":
+    "„for i in range(…):“: Die eingerückten Zeilen darunter laufen so oft, wie die Zahl sagt. Das heißt Schleife (Wiederholung).",
+  "explain-text-solange":
+    "„while …:“: Die eingerückten Zeilen darunter laufen immer wieder, solange die Antwort auf die Frage „ja“ (True) ist.",
+  "explain-text-wenn": "„if …:“: Ist die Antwort „ja“ (True), laufen die eingerückten Zeilen darunter, sonst nicht.",
+  "explain-text-wenn-sonst":
+    "„if …:“ und „else:“: Ist die Antwort „ja“ (True), laufen die Zeilen unter if, sonst die Zeilen unter else.",
+  "explain-text-nicht": "„not“ dreht die Antwort einer Frage um: aus „ja“ wird „nein“.",
+  "explain-text-wand-voraus": "„wand_voraus()“ fragt: Ist direkt vor Kiko eine Wand?",
+  "explain-text-wand-links": "„wand_links()“ fragt: Ist links von Kiko eine Wand?",
+  "explain-text-wand-rechts": "„wand_rechts()“ fragt: Ist rechts von Kiko eine Wand?",
+  "explain-text-am-ziel": "„am_ziel()“ fragt: Steht Kiko auf dem Ziel?",
+  "explain-text-weg-frei": "„weg_frei()“ fragt: Ist vor Kiko frei, also keine Wand?",
+  "explain-text-gehe": "„gehe(…)“: Kiko geht so viele Pixel nach vorn und zeichnet dabei eine Linie.",
+  "explain-text-drehe-rechts-um":
+    "„drehe_rechts(…)“ und „drehe_links(…)“: Kiko dreht sich auf der Stelle um so viele Grad. 90 Grad ist eine Vierteldrehung.",
 };
 var en_default = {
   app: "Coding workshop",
@@ -2880,6 +3265,79 @@ var en_default = {
   "fail-syntax-doc-text-head":
     "HTML, line {line}: There is text right inside <head>. In <head> the title goes only in <title>; text you see belongs in <body>.",
   "fail-syntax-doc-title-twice": "HTML, line {line}: There is only one <title>. Delete the second one.",
+  "fail-text-long": "Your code is too long (at most {max} characters).",
+  "fail-text-tab": "Line {line}: There is a tab here. Indent with spaces, 4 per level.",
+  "fail-text-indent": "Line {line}: This line is indented too far. You only indent below a line that ends with “:”.",
+  "fail-text-dedent":
+    "Line {line}: This line is not indented as far as a line above. Indent it exactly as far as the lines it belongs to.",
+  "fail-text-no-body":
+    "Line {line}: The content after the “:” is missing. Write the lines below it, indented 4 spaces further.",
+  "fail-text-colon": "Line {line}: The colon “:” at the end of the line after {word} … is missing.",
+  "fail-text-for": "Line {line}: You write a loop like this: for i in range(4):",
+  "fail-text-times": "Line {line}: range(…) takes a number from 1 to {max}.",
+  "fail-text-elif": "Line {line}: This workshop does not know elif. Write else: and below it, indented, a new if.",
+  "fail-text-else":
+    "Line {line}: else: stands here without an if before it. else belongs right below the lines of an if, indented exactly as far as the if.",
+  "fail-text-else-indent":
+    "Line {line}: else: is indented differently from its if. Indent it exactly as far as the if.",
+  "fail-text-not-here":
+    "Line {line}: {name} is not part of this task. Use only what is listed under “Commands in this task”.",
+  "fail-text-if-else":
+    "Line {line}: In this task every if has an else: write else: below it and what should happen otherwise.",
+  "fail-text-statement":
+    "Line {line}: The workshop does not understand this line. A line is a command like forward() or begins with for, while or if.",
+  "fail-text-question":
+    "Line {line}: {name}() is a question, not a command. It goes after if or while, for example: while not {name}():",
+  "fail-text-unknown":
+    "Line {line}: The workshop does not know {name}. A typo? The commands are listed under “Commands in this task”.",
+  "fail-text-parens": "Line {line}: The brackets after {name} are missing: {name}()",
+  "fail-text-no-args": "Line {line}: {name}() takes no number. Leave the brackets empty: {name}()",
+  "fail-text-args": "Line {line}: {name}(…) needs exactly one number in the brackets, for example {name}(90).",
+  "fail-text-number": "Line {line}: {name}(…) takes a whole number, without a unit and without a decimal point.",
+  "fail-text-range": "Line {line}: The number in {name}(…) is between {min} and {max}.",
+  "fail-text-condition":
+    "Line {line}: The workshop does not understand this condition. A condition is a question like wall_ahead(), also with not, and or or.",
+  "fail-text-not-question":
+    "Line {line}: {name}() is a command, not a question. After if or while comes a question like wall_ahead().",
+  "text-code": "Your program (Python)",
+  "text-ran": "Line {line} ran last.",
+  "text-words": "Commands in this task:",
+  "text-subset":
+    "You write a small part of the language Python: for i in range(4):, while …:, if …: and else:, not, and, or, and # for a note. What belongs to a line with “:” stands below it, indented 4 spaces further. You write Kiko's commands in small letters, with brackets: forward(). The Enter key indents on its own.",
+  "view-name-text": "Python",
+  "help-template-text": "The template is a program in Python. Build exactly this program with the blocks.",
+  "choice-name-text": "Program {letter}",
+  "choice-legend-text": "Which Python program matches the blocks?",
+  "solved-choice-text": "Right! This program says exactly the same as the blocks.",
+  "word-from-text": "the program",
+  "fail-choice-text": "This program does not match {from}: line {at} is different. Compare line by line.",
+  "fail-choice-nesting-text":
+    "This program does not match {from}: line {at} has the right words but is indented differently: inside a loop or selection instead of after it, or the other way round.",
+  "fail-not-like-text":
+    "Kiko does the right thing. But your program is built differently from the template: from line {at} it is different. Here it should be exactly like the template.",
+  "fail-not-like-nesting-text":
+    "Kiko does the right thing. But line {at} is indented differently in the template: it belongs inside a loop or selection instead of after it, or the other way round.",
+  "help-text":
+    "Write your program as text in the field. Below the field you see which commands this task has and how to write them. “Run” shows a writing mistake with its line and reason; otherwise Kiko runs your program, and the line that ran last is marked on the left.",
+  "new-words": "What the commands mean",
+  "text-count": "Commands: {used} of at most {max}",
+  "text-count-free": "Commands: {used}",
+  "explain-text-wiederhole":
+    "“for i in range(…):”: the indented lines below run as often as the number says. That is called a loop.",
+  "explain-text-solange":
+    "“while …:”: the indented lines below run again and again as long as the answer to the question is “yes” (True).",
+  "explain-text-wenn": "“if …:”: if the answer is “yes” (True), the indented lines below run, otherwise not.",
+  "explain-text-wenn-sonst":
+    "“if …:” and “else:”: if the answer is “yes” (True), the lines below if run, otherwise the lines below else.",
+  "explain-text-nicht": "“not” turns the answer of a question round: “yes” becomes “no”.",
+  "explain-text-wand-voraus": "“wall_ahead()” asks: is there a wall right in front of Kiko?",
+  "explain-text-wand-links": "“wall_left()” asks: is there a wall to the left of Kiko?",
+  "explain-text-wand-rechts": "“wall_right()” asks: is there a wall to the right of Kiko?",
+  "explain-text-am-ziel": "“at_goal()” asks: is Kiko standing on the goal?",
+  "explain-text-weg-frei": "“way_clear()” asks: is the way in front of Kiko clear, with no wall?",
+  "explain-text-gehe": "“move(…)”: Kiko moves forward that many pixels and draws a line.",
+  "explain-text-drehe-rechts-um":
+    "“turn_right(…)” and “turn_left(…)”: Kiko turns on the spot by that many degrees. 90 degrees is a quarter turn.",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";
@@ -2890,7 +3348,9 @@ function main(argv) {
   const say = (m) => t(m.key, m.params ?? {});
   const [challengeFile, solutionFile] = files;
   if (challengeFile === void 0) {
-    process.stderr.write("node challenge-check.v1.mjs <challenge.json> [<solution.json>] [--lang en]\n");
+    process.stderr.write(
+      "node challenge-check.v1.mjs <challenge.json> [<solution.json> | <solution.py>] [--lang en]\n",
+    );
     return 2;
   }
   const read = (file) => JSON.parse(readFileSync(file, "utf8"));
@@ -2923,12 +3383,31 @@ function main(argv) {
   if (packed.length > 2e3) fail(t("problem-too-long", { max: MAX_LINK }));
   if (solutionFile !== void 0) {
     let solution;
-    try {
-      solution = read(solutionFile);
-    } catch {
-      fail(`${solutionFile}: ${t("problem-json")}`);
-      return 1;
-    }
+    if (/\.(py|txt)$/i.test(solutionFile)) {
+      const c = challenge;
+      const world = worldOf(c.world.type, c.world.version);
+      if (world === void 0 || c.world.type === "html") {
+        fail(`${solutionFile}: ${t("problem-view")}`);
+        return 1;
+      }
+      const result = parse(readFileSync(solutionFile, "utf8"), {
+        commands: world.commands,
+        sensors: world.sensors,
+        ...(world.ranges === void 0 ? {} : { ranges: world.ranges }),
+        toolbox: c.toolbox,
+      });
+      if ("error" in result) {
+        fail(`${solutionFile}: ${say(result.error.why)}`);
+        return 1;
+      }
+      solution = result.program;
+    } else
+      try {
+        solution = read(solutionFile);
+      } catch {
+        fail(`${solutionFile}: ${t("problem-json")}`);
+        return 1;
+      }
     const wrong = programProblems(solution);
     for (const p of wrong)
       fail(
@@ -2967,3 +3446,4 @@ function main(argv) {
   return ok ? 0 : 1;
 }
 process.exitCode = main(process.argv.slice(2));
+export {};

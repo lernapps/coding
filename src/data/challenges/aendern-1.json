@@ -1,0 +1,76 @@
+{
+  "format": 1,
+  "id": "aendern-1",
+  "title": {
+    "de": "Ändere das Programm: andersherum",
+    "en": "Change the program: the other way round"
+  },
+  "task": {
+    "de": "Dieses Programm kennst du: Kiko geht geradeaus, und an jeder Wand dreht er sich. Hier biegt der Gang aber immer nach links ab. Drück zuerst „Start“ und schau, was passiert. Dann ändere eine Zeile, sodass Kiko ans Ziel kommt.",
+    "en": "You know this program: Kiko goes straight on and turns at every wall. But here the corridor always bends to the left. First press “Run” and watch what happens. Then change one line so that Kiko reaches the goal."
+  },
+  "world": {
+    "type": "labyrinth",
+    "version": 1,
+    "config": {
+      "map": ["#######", "#Z....#", "#####.#", "#S....#", "#######"],
+      "facing": "east"
+    }
+  },
+  "toolbox": ["vorwaerts", "links", "rechts", "solange", "wenn-sonst", "nicht", "wand-voraus", "am-ziel"],
+  "start": {
+    "main": [
+      {
+        "s": "while",
+        "cond": {
+          "e": "not",
+          "a": {
+            "e": "sense",
+            "name": "am-ziel",
+            "args": []
+          }
+        },
+        "body": [
+          {
+            "s": "if",
+            "cond": {
+              "e": "sense",
+              "name": "wand-voraus",
+              "args": []
+            },
+            "then": [
+              {
+                "s": "cmd",
+                "name": "rechts",
+                "args": []
+              }
+            ],
+            "else": [
+              {
+                "s": "cmd",
+                "name": "vorwaerts",
+                "args": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "steps": 200
+  },
+  "tests": [],
+  "checks": ["ziel-erreicht"],
+  "hints": [
+    {
+      "de": "Wohin dreht sich Kiko an der Wand? Wohin müsste er sich drehen?",
+      "en": "Which way does Kiko turn at the wall? Which way should it turn?"
+    },
+    {
+      "de": "Es reicht, ein Wort zu ändern: in der Zeile unter if.",
+      "en": "Changing one word is enough: in the line below if."
+    }
+  ],
+  "view": "text"
+}

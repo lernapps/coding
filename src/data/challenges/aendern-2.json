@@ -1,0 +1,106 @@
+{
+  "format": 1,
+  "id": "aendern-2",
+  "title": {
+    "de": "Ändere das Programm: vom Quadrat zum Sechseck",
+    "en": "Change the program: from square to hexagon"
+  },
+  "task": {
+    "de": "Das Programm zeichnet ein Quadrat. Ändere die Zahlen, sodass Kiko das graue Sechseck zeichnet: sechs Seiten, jede 50 Pixel lang. Überleg: Um wie viel Grad muss Kiko sich nach jeder Seite drehen, damit er nach sechs Seiten wieder am Anfang ist?",
+    "en": "The program draws a square. Change the numbers so that Kiko draws the grey hexagon: six sides, each 50 pixels long. Think: by how many degrees must Kiko turn after each side to be back at the start after six sides?"
+  },
+  "world": {
+    "type": "turtle",
+    "version": 1,
+    "config": {
+      "ziel": {
+        "main": [
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 6
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "gehe",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 50
+                  }
+                ]
+              },
+              {
+                "s": "cmd",
+                "name": "drehe-rechts-um",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 60
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "start": {
+        "x": 55,
+        "y": 135,
+        "winkel": 0
+      }
+    }
+  },
+  "toolbox": ["gehe", "drehe-links-um", "drehe-rechts-um", "wiederhole"],
+  "start": {
+    "main": [
+      {
+        "s": "repeat",
+        "times": {
+          "e": "num",
+          "value": 4
+        },
+        "body": [
+          {
+            "s": "cmd",
+            "name": "gehe",
+            "args": [
+              {
+                "e": "num",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "drehe-rechts-um",
+            "args": [
+              {
+                "e": "num",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "steps": 200
+  },
+  "tests": [],
+  "checks": ["bild-gleich"],
+  "hints": [
+    {
+      "de": "Drei Zahlen ändern sich: wie oft, wie weit, wie viel Grad.",
+      "en": "Three numbers change: how often, how far, how many degrees."
+    },
+    {
+      "de": "Nach allen Seiten hat Kiko sich einmal ganz gedreht: 360 Grad. Beim Quadrat sind es 4 · 90 Grad.",
+      "en": "After all sides Kiko has turned once all the way round: 360 degrees. For the square that is 4 · 90 degrees."
+    }
+  ],
+  "view": "text"
+}

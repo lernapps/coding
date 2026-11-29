@@ -1,17 +1,26 @@
 <script setup lang="ts">
 // One view of a program: structogram (DIN 66261), flowchart (DIN 66001) or pseudocode, drawn from the IR. The block
 // that runs is marked. The diagrams are SVG; their text alternative is the pseudocode, which says the same in lines.
+// "text" is the program in the workshop's Python, as learners write it.
 import { computed } from "vue";
 import type { Program } from "../../core/ir.ts";
 import { pap } from "./pap.ts";
-import { pseudocode } from "./pseudocode.ts";
+import { print } from "../../core/text.ts";
+import { pseudocode, type Line } from "./pseudocode.ts";
 import { struktogramm } from "./struktogramm.ts";
 import { words } from "./words.ts";
 
-export type ViewKind = "struktogramm" | "pap" | "pseudocode";
+export type ViewKind = "struktogramm" | "pap" | "pseudocode" | "text";
 const props = defineProps<{ program: Program; kind: ViewKind; lang: string; highlight?: string | null | undefined }>();
 const w = words(props.lang);
-const lines = computed(() => pseudocode(props.program, w));
+const lines = computed((): Line[] =>
+  props.kind === "text"
+    ? print(props.program, props.lang)
+        .split("\n")
+        .filter((l) => l.trim() !== "")
+        .map((l) => ({ text: l.trim(), depth: Math.floor((/^ */.exec(l)?.[0].length ?? 0) / 4) }))
+    : pseudocode(props.program, w),
+);
 const nsd = computed(() => (props.kind === "struktogramm" ? struktogramm(props.program, w) : []));
 const flows = computed(() => (props.kind === "pap" ? pap(props.program, w) : []));
 const label = computed(() => w.t(`view-name-${props.kind}`));
@@ -36,7 +45,7 @@ const arrowAt = (points: [number, number][]): string => {
 
 <template>
   <figure class="program-view" :aria-label="label">
-    <ol v-if="kind === 'pseudocode'" class="pseudocode">
+    <ol v-if="kind === 'pseudocode' || kind === 'text'" class="pseudocode" :lang="kind === 'text' ? 'en' : undefined">
       <li
         v-for="(l, i) in lines"
         :key="i"

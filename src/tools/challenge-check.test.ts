@@ -27,6 +27,18 @@ describe("check script", () => {
       expect(result.status, result.stdout).toBe(0);
       expect(result.stdout).toContain("https://lernapps.net/coding/app/?c=");
     });
+  it("reads a solution as Python text, and names the line of a mistake in it", () => {
+    writeFileSync(join(dir, "text-1.json"), JSON.stringify(BUILT_IN["text-1"]));
+    writeFileSync(
+      join(dir, "treppe.py"),
+      "for i in range(3):\n    forward()\n    left()\n    forward()\n    right()\n",
+    );
+    expect(run(join(dir, "text-1.json"), join(dir, "treppe.py")).status).toBe(0);
+    writeFileSync(join(dir, "kaputt.py"), "for i in range(3)\n    vorwaerts()\n");
+    const result = run(join(dir, "text-1.json"), join(dir, "kaputt.py"));
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain("Zeile 1");
+  });
   it("rejects a wrong solution and names the test case", () => {
     writeFileSync(join(dir, "leer.json"), JSON.stringify({ main: [{ s: "cmd", name: "links", args: [] }] }));
     const result = run(join(dir, "labyrinth-1.json"), join(dir, "leer.json"));

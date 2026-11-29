@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Nur die Anzahl geändert (6 statt 4): Kiko zeichnet das Quadrat und darüber hinaus; das Bild stimmt nicht.
+seed: 1
+route: aendern-2
+steps:
+  - inputs:
+      [
+        { kind: action, name: text, value: "for i in range(6):\n    gehe(80)\n    drehe_rechts(90)\n" },
+        { kind: action, name: start },
+      ]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict: { ok: false, test: 1, why: { "key": "fail-picture-missing", "params": { "x": 97, "y": 60 } } },
+      }
+    announce: "Dein Bild ist noch nicht gleich: Bei (97|60) fehlt ein Stück der grauen Linie."

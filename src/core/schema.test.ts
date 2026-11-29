@@ -37,7 +37,7 @@ const broken: [string, Record<string, unknown>][] = [
   ["no checks", { ...base, checks: [] }],
   ["unknown check", { ...base, checks: ["schnell"] }],
   ["four hints", { ...base, hints: Array(4).fill({ de: "Tipp" }) }],
-  ["view text", { ...base, view: "text" }],
+  ["view code", { ...base, view: "code" }],
   ["back without slash", { ...base, back: { url: "informatik/", label: { de: "Zurück" } } }],
   ["back with fragment", { ...base, back: { url: "/informatik/#a", label: { de: "Zurück" } } }],
   ["back without label", { ...base, back: { url: "/informatik/" } }],
