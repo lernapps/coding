@@ -58,7 +58,7 @@
     ]
   },
   "limits": {
-    "steps": 60
+    "steps": 30
   },
   "tests": [
     {

@@ -237,7 +237,12 @@ const explained = computed(() =>
     .filter((b) => `explain-${b}` in de || (c.value?.view === "text" && `explain-text-${b}` in de))
     .map((b) => {
       // the same words in a text task, but without what only blocks have (a number field to click)
-      const own = predicting.value ? `explain-predict-${b}` : c.value?.view === "text" ? `explain-text-${b}` : "";
+      const own =
+        predicting.value || testing.value
+          ? `explain-predict-${b}`
+          : c.value?.view === "text"
+            ? `explain-text-${b}`
+            : "";
       return t((own in de ? own : `explain-${b}`) as Key);
     }),
 );
@@ -273,7 +278,7 @@ const statusText = computed(() => {
       { commands: s.run?.commands ?? 0 },
     );
   if (s.phase !== "edit") return "";
-  if (testing.value) return t("phase-testing");
+  if (testing.value) return t("phase-testing", { max: c.value?.testen?.auswahl ?? 1 });
   if (choosing.value) return t(c.value?.vorlage !== undefined ? "phase-choice-template" : "phase-choice");
   if (predicting.value) return t(c.value?.world.type === "turtle" ? "phase-predict-picture" : "phase-predict");
   return t(c.value?.view === "text" ? "phase-edit-text" : "phase-edit");
@@ -398,7 +403,9 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
         </h2>
         <p>{{ text(c.task) }}</p>
         <p
-          v-if="!predicting && c.world.type !== 'html' && (c.view !== 'text' || c.limits.blocks !== undefined)"
+          v-if="
+            !predicting && !testing && c.world.type !== 'html' && (c.view !== 'text' || c.limits.blocks !== undefined)
+          "
           class="meta"
         >
           <span>{{
@@ -419,7 +426,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
           <summary>{{ t("help") }}</summary>
           <ul v-if="testing">
             <li>{{ t("help-testing-read") }}</li>
-            <li>{{ t("help-testing-choose") }}</li>
+            <li>{{ t("help-testing-choose", { max: c.testen?.auswahl ?? 1 }) }}</li>
             <li>{{ t("help-testing-run") }}</li>
           </ul>
           <ul v-else-if="choosing && c.vorlage !== undefined">
@@ -684,7 +691,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             </button>
           </div>
         </div>
-        <p v-if="!predicting && c.view !== 'text'" class="scroll-hint">{{ t("scroll-hint") }}</p>
+        <p v-if="!predicting && !testing && c.view !== 'text'" class="scroll-hint">{{ t("scroll-hint") }}</p>
         <!-- a choice between two views of the program: the blocks would give the answer away -->
         <div v-show="!(choosing && c.vorlage !== undefined)" class="workbench">
           <TextEditor
