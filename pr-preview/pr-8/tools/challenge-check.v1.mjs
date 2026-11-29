@@ -1,4 +1,4 @@
-// source: fa0a0e99aa0054d7
+// source: a26f58c1d50faa81
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -758,7 +758,7 @@ var html = {
       ];
     const p = [];
     for (const key of Object.keys(config))
-      if (!["html", "css", "erwartet", "bearbeiten"].includes(key))
+      if (!["html", "css", "erwartet", "bearbeiten", "ziel"].includes(key))
         p.push({
           path: `${path}.${key}`,
           key: "problem-unknown-field",
@@ -770,6 +770,22 @@ var html = {
           key: "problem-html-code",
           params: { max: MAX_CODE },
         });
+    const ziel = config["ziel"];
+    if (
+      ziel !== void 0 &&
+      !(
+        isObject(ziel) &&
+        Object.keys(ziel).every((k) => k === "html" || k === "css") &&
+        typeof ziel["html"] === "string" &&
+        typeof ziel["css"] === "string" &&
+        ziel["html"].length <= 4e3 &&
+        ziel["css"].length <= 4e3
+      )
+    )
+      p.push({
+        path: `${path}.ziel`,
+        key: "problem-html-target",
+      });
     if (config["bearbeiten"] !== void 0 && !["beides", "html", "css"].includes(config["bearbeiten"]))
       p.push({
         path: `${path}.bearbeiten`,
@@ -2039,6 +2055,9 @@ var de_default = {
   "fail-syntax-css-quote": "CSS, Zeile {line}: Hier fehlt ein schließendes Anführungszeichen.",
   "fail-syntax-css-bracket": "CSS, Zeile {line}: Zu dieser ( fehlt die ).",
   "fail-syntax-css-stray-semicolon": "CSS, Zeile {line}: Dieses ; steht außerhalb einer Regel. Lass es weg.",
+  "problem-html-target": '„ziel“ ist { "html": …, "css": … } mit höchstens 4000 Zeichen je Teil.',
+  "html-target": "So soll die Seite aussehen",
+  "html-yours": "Deine Seite",
 };
 var en_default = {
   app: "Coding workshop",
@@ -2412,6 +2431,9 @@ var en_default = {
   "fail-syntax-css-quote": "CSS, line {line}: a closing quotation mark is missing here.",
   "fail-syntax-css-bracket": "CSS, line {line}: the ) for this ( is missing.",
   "fail-syntax-css-stray-semicolon": "CSS, line {line}: this ; stands outside a rule. Leave it out.",
+  "problem-html-target": '“ziel” is { "html": …, "css": … } with at most 4000 characters each.',
+  "html-target": "This is how the page should look",
+  "html-yours": "Your page",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";
@@ -2499,3 +2521,4 @@ function main(argv) {
   return ok ? 0 : 1;
 }
 process.exitCode = main(process.argv.slice(2));
+export {};
