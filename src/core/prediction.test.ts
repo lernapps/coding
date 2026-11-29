@@ -10,6 +10,7 @@ import type { Program, Stmt } from "./ir.ts";
 import type { Json } from "./json.ts";
 import {
   isPrediction,
+  emptyTrace,
   isTraceTable,
   missingPrediction,
   traceOf,
@@ -267,6 +268,8 @@ describe("every wrong prediction of the built-in tasks gets its own feedback", (
                   wrong.push({ zellen: right.map((r, k) => (k === i ? r.map((x, m) => (m === j ? v : x)) : r)) });
             }),
           );
+          // one row too few (the loop stops too early) or too many (once more)
+          wrong.push({ zellen: right.slice(0, -1) }, { zellen: [...right, right.at(-1) ?? []] });
         } else if (c.world.type === "labyrinth" && !isViewChoice(c)) {
           const right = (PREDICTIONS[id]?.[n - 1] ?? []) as string[];
           for (let k = 1; k < right.length; k++) wrong.push(right.slice(0, k));
@@ -334,20 +337,50 @@ describe("trace table", () => {
     });
     expect(missingPrediction(c, [null])).toMatchObject({ why: { key: "fail-trace-missing", params: { row: 1 } } });
   });
-  it("changes only a cell of the table", () => {
-    expect(withCell(c, 1, null, { zeile: 1, spalte: 2, wert: "True" })?.zellen).toEqual([
-      ["", "True"],
+  it("names a value Python would not write as a truth value", () =>
+    expect(
+      judge([
+        ["1", "ja"],
+        ["2", "True"],
+        ["3", "False"],
+      ]),
+    ).toMatchObject({ ok: false, why: { key: "fail-trace-truth", params: { row: 1, name: "frei", got: "ja" } } }));
+  it("says when the line runs more often or less often than the table has rows", () => {
+    expect(
+      judge([
+        ["1", "True"],
+        ["2", "True"],
+      ]),
+    ).toMatchObject({ ok: false, why: { key: "fail-trace-fewer", params: { rows: 2 } } });
+    expect(
+      judge([
+        ["1", "True"],
+        ["2", "True"],
+        ["3", "False"],
+        ["4", "False"],
+      ]),
+    ).toMatchObject({ ok: false, why: { key: "fail-trace-more", params: { rows: 3 } } });
+  });
+  it("changes a cell, adds a row at the end and takes the last one away", () => {
+    expect(emptyTrace(c).zellen).toEqual([["", ""]]);
+    expect(withCell(c, null, { zeile: 1, spalte: 2, wert: "True" })?.zellen).toEqual([["", "True"]]);
+    const two = withCell(c, null, "dazu");
+    expect(two?.zellen).toEqual([
       ["", ""],
       ["", ""],
     ]);
+    expect(withCell(c, two ?? null, "weg")?.zellen).toEqual([["", ""]]);
+    expect(withCell(c, null, "weg")).toBeNull();
+    const full = { zellen: Array.from({ length: 12 }, () => ["", ""]) };
+    expect(withCell(c, full, "dazu")).toBeNull();
     for (const bad of [
-      { zeile: 4, spalte: 1, wert: "1" },
+      { zeile: 2, spalte: 1, wert: "1" },
       { zeile: 1, spalte: 3, wert: "1" },
       { zeile: 1, spalte: 1, wert: 1 },
       { zeile: 1, spalte: 1, wert: "x".repeat(13) },
       "1",
     ])
-      expect(withCell(c, 1, null, bad as never)).toBeNull();
+      expect(withCell(c, null, bad as never)).toBeNull();
   });
 });
 

@@ -6,6 +6,7 @@ import { blocksOf, emptySlot, programProblems, changedLines, countOf, difference
 import { runToEnd, type Run } from "./interpreter.ts";
 import { isInt, isObject, type Json, type Msg, type Problem } from "./json.ts";
 import { predictionProblems } from "./prediction.ts";
+import { parse as parseText, print as printText } from "./text.ts";
 import { testingProblems } from "./testing.ts";
 import { newestVersion, worldOf, WORLDS } from "./worlds/index.ts";
 import type { World } from "./worlds/types.ts";
@@ -52,6 +53,8 @@ export const DEFAULT_STEPS = 1000;
 export const CONTROL_BLOCKS = ["wiederhole", "solange", "wenn", "wenn-sonst", "nicht"];
 /** What only the text knows (no block of its own yet): variables, calculating, comparing. */
 export const TEXT_BLOCKS = ["setze", "variable", "rechne", "vergleich"];
+/** The blocks of control, in every world. */
+const CONTROL = ["wiederhole", "solange", "wenn", "wenn-sonst", "nicht"];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** A path on lernapps.net, with an optional query; no fragment (the workshop adds #werkstatt=…). */
 export const BACK_URL = /^\/[a-z0-9/-]*\/(\?[a-z0-9=&-]*)?$/;
@@ -168,8 +171,20 @@ export function challengeProblems(value: unknown): Problem[] {
   if (value["start"] !== null && value["start"] !== undefined) {
     const syntax = programProblems(value["start"], "start");
     p.push(...syntax);
-    if (syntax.length === 0 && world !== undefined)
-      p.push(...fitProblems(value["start"] as Program, world, "start", value["view"] === "text"));
+    if (syntax.length === 0 && world !== undefined) {
+      const fit = fitProblems(value["start"] as Program, world, "start", value["view"] === "text");
+      p.push(...fit);
+      // a text task shows its start program as text: it must read back (kinds of variables, conditions)
+      if (fit.length === 0 && value["view"] === "text") {
+        const r = parseText(printText(value["start"] as Program, "de"), {
+          commands: world.commands,
+          sensors: world.sensors,
+          ...(world.ranges === undefined ? {} : { ranges: world.ranges }),
+          toolbox: [...Object.keys(world.commands), ...Object.keys(world.sensors), ...CONTROL, ...TEXT_BLOCKS],
+        });
+        if ("error" in r) p.push({ path: "start", key: "problem-text-start", params: { line: r.error.line } });
+      }
+    }
   }
   const limits = value["limits"];
   if (!isObject(limits)) p.push({ path: "limits", key: "problem-limits" });

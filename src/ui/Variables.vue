@@ -5,10 +5,15 @@
 import { computed } from "vue";
 import { texts } from "./texts.ts";
 
-const props = defineProps<{ vars: Readonly<Record<string, number | boolean>> | null; lang: string }>();
+const props = defineProps<{
+  vars: Readonly<Record<string, number | boolean>> | null;
+  lang: string;
+  /** The program has a truth value: explain ✓ and ✗ from the start. */
+  truth?: boolean;
+}>();
 const { t } = texts(props.lang);
 const list = computed(() => Object.entries(props.vars ?? {}));
-const truth = computed(() => list.value.some(([, v]) => typeof v === "boolean"));
+const truth = computed(() => props.truth === true || list.value.some(([, v]) => typeof v === "boolean"));
 const shown = (v: number | boolean): string => (typeof v === "boolean" ? (v ? "True" : "False") : String(v));
 const kind = (v: number | boolean): string => t(typeof v === "boolean" ? "variables-truth" : "variables-number");
 </script>

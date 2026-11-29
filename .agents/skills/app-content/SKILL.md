@@ -86,7 +86,8 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
     Befehlen und in `range(…)`. Toolbox-Einträge nur für Text: `setze`, `variable`, `rechne`, `vergleich`.
     Wahrheitswerte: `frei = not wand_voraus()` oder `x = a < b` gibt eine Variable mit True/False, die in `while`/`if`
     als Bedingung stehen darf; eine Variable bleibt bei ihrer Art (`fail-text-variable-type`). `True`/`False` als
-    Wort im Code gibt es noch nicht (`fail-text-true`).
+    Wort im Code gibt es noch nicht (`fail-text-true`, nach `=`: `fail-text-true-assign`). Ein Startprogramm einer
+    Text-Aufgabe muss sich als Text lesen lassen (`problem-text-start`).
   - Anzeige: jede Variable als Kiste mit `#` in Blau (#2f5fb3, Datentyp-Farbe „Zahl“ der anderen Apps), ein
     Wahrheitswert mit ✓/✗ in Grün (#23704a) und True/False, Name und Wert, unter der Welt (`src/ui/Variables.vue`).
 
@@ -229,10 +230,15 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
 
 - **Ablaufverfolgung-Muster** (`vorhersage: { tabelle: { zeile, variablen } }`, `view: "text"`, Prüfung nur
   `vorhersage`, ein Testfall): Programm fest (Text nur zum Lesen), nach jedem Lauf der Zeile (sie setzt eine Variable)
-  tragen Lernende 1–3 Werte ein; die Zeile läuft 1- bis 12-mal (so viele Reihen zeigt die Tabelle). Angenommen werden
-  Leerzeichen, `+3`, true/wahr, false/falsch; „-“ heißt „noch kein Wert“. Kiko hält in der ersten Reihe mit falscher
-  Zelle an; `fail-trace-cell(-first)` nennt Reihe, Variable, Wert des Laufs und Eingabe. Falsche Vorhersagen im
-  Test: jede Zelle ±1, Wert der Reihe davor/danach, anderer Wahrheitswert, leer. Modellvorhersage
+  tragen Lernende 1–3 Werte ein; die Zeile läuft 1- bis 12-mal. Die Tabelle beginnt mit einer Reihe, Lernende fügen
+  Reihen an („Reihe dazu“, Aktion `reihe` mit `dazu`/`weg`): So verrät sie nicht, wie oft die Schleife läuft.
+  Angenommen werden Leerzeichen, `+3`, true/wahr, false/falsch; „-“ heißt „noch kein Wert“. Kiko hält in der ersten
+  Reihe mit falscher Zelle an (oder dort, wo die Zeile öfter läuft, als die Tabelle Reihen hat); `fail-trace-cell(-first)`
+  nennt Reihe, Variable, Wert des Laufs und Eingabe, `fail-trace-truth` sagt bei ja/1, dass Python True/False schreibt,
+  `fail-trace-fewer`/`-more` sagen, dass eine Reihe fehlt oder zu viel ist. Der Wert des Laufs steht in der
+  Rückmeldung, weil die Kisten ihn beim Anhalten ohnehin zeigen (entschieden nach Prüfer-Hinweis). Falsche Vorhersagen
+  im Test: jede Zelle ±1, Wert der Reihe davor/danach, anderer Wahrheitswert, leer, eine Reihe zu wenig oder zu viel.
+  Auf schmalen Bildschirmen steht das Programm über Welt und Tabelle; die gelaufene Zeile ist ganz hinterlegt. Modellvorhersage
   `src/data/solutions/tabelle-<n>.json` (`[{ "zellen": [[…]] }]`). Beispiel `tabelle-2.json`, Playthroughs
   `tabelle-2-*.yaml` (Aktion `zelle` mit `{ zeile, spalte, wert }`).
 - **Variablen-Muster** (Text, Toolbox mit `setze`): Startcode mit der Variablen, Lernende ergänzen die Zeile, die

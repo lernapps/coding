@@ -9,7 +9,7 @@ import { configAt, testCount, type Challenge } from "../core/challenge.ts";
 import type { HtmlConfig } from "../core/worlds/html.ts";
 import type { State } from "../core/index.ts";
 import { currentBlock } from "../core/interpreter.ts";
-import type { Program } from "../core/ir.ts";
+import type { Program, Stmt } from "../core/ir.ts";
 import type { Msg } from "../core/json.ts";
 import { isTesting } from "../core/testing.ts";
 import {
@@ -168,9 +168,19 @@ const tracing = computed(() => isTraceTable(c.value));
 const traceCells = computed((): string[][] => {
   if (!tracing.value || c.value === null) return [];
   const p = props.state.predictions[props.state.test - 1];
-  return p !== null && typeof p === "object" && !Array.isArray(p)
-    ? (p as Trace).zellen
-    : emptyTrace(c.value, props.state.test).zellen;
+  return p !== null && typeof p === "object" && !Array.isArray(p) ? (p as Trace).zellen : emptyTrace(c.value).zellen;
+});
+/** Whether the program puts a truth value into a variable (the boxes explain ✓ and ✗ before the first run). */
+const holdsTruth = computed(() => {
+  const question = new Set(["sense", "not", "and", "or", "cmp"]);
+  const walk = (body: readonly Stmt[]): boolean =>
+    body.some(
+      (s) =>
+        (s.s === "set" && question.has(s.value.e)) ||
+        ((s.s === "repeat" || s.s === "while") && walk(s.body)) ||
+        (s.s === "if" && (walk(s.then) || walk(s.else ?? []))),
+    );
+  return walk(props.state.program.main);
 });
 /** The cell the verdict names, from 1. */
 const traceWrong = computed(() => {
@@ -299,6 +309,7 @@ const statusText = computed(() => {
     return tests.value > 1
       ? t("running-test", { n: s.test, count: tests.value })
       : t(predicting.value ? "phase-running-predict" : "phase-running");
+  if (s.phase === "paused" && tracing.value) return t("phase-paused-trace");
   if (s.phase === "paused")
     return t(
       predicting.value ? "phase-paused-predict" : c.value?.view === "text" ? "phase-paused-text" : "phase-paused",
@@ -545,7 +556,10 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
       <div
         v-else
         class="columns"
-        :class="{ wide: choosing && c.vorlage !== undefined, 'blocks-first': choosing && c.vorlage === undefined }"
+        :class="{
+          wide: choosing && c.vorlage !== undefined,
+          'blocks-first': (choosing && c.vorlage === undefined) || tracing,
+        }"
       >
         <div class="stage">
           <div v-if="tests > 1" class="tabs" role="tablist" :aria-label="t('tests-label')" @keydown="onTabKey">
@@ -649,7 +663,12 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
               }}
             </p>
           </div>
-          <Variables v-if="c.toolbox.includes('setze')" :vars="state.run?.vars ?? null" :lang="lang" />
+          <Variables
+            v-if="c.toolbox.includes('setze')"
+            :vars="state.run?.vars ?? null"
+            :truth="holdsTruth"
+            :lang="lang"
+          />
           <TraceTable
             v-if="tracing && c.vorhersage?.tabelle !== undefined"
             :line="c.vorhersage.tabelle.zeile"

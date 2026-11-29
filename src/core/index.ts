@@ -15,7 +15,7 @@ import {
 } from "./challenge.ts";
 import { advance, begin, type Run } from "./interpreter.ts";
 import { blocksOf, EMPTY, programProblems, type Program } from "./ir.ts";
-import type { Msg, Problem } from "./json.ts";
+import { isObject, type Msg, type Problem } from "./json.ts";
 import {
   isPrediction,
   withCell,
@@ -375,7 +375,8 @@ function predict(state: State, c: Challenge, name: string, value: Json | undefin
   const way = Array.isArray(now) ? now : [];
   let next: Prediction | undefined;
   if (name === "feld" && typeof value === "string") next = withField(c, n, way, value) ?? undefined;
-  else if (name === "zelle") next = withCell(c, n, now, value) ?? undefined;
+  else if (name === "zelle" && isObject(value)) next = withCell(c, now, value) ?? undefined;
+  else if (name === "reihe" && (value === "dazu" || value === "weg")) next = withCell(c, now, value) ?? undefined;
   else if (name === "zurueck" && way.length > 0) next = way.slice(0, -1);
   else if (name === "leeren" && now !== null) next = null;
   else if (name === "bild") {
@@ -473,6 +474,7 @@ export function step(state: State, input: Input): State {
   switch (input.name) {
     case "feld":
     case "zelle":
+    case "reihe":
     case "zurueck":
     case "leeren":
     case "bild":

@@ -274,6 +274,7 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
         if (!/^[a-z_]\w*$/.test(name) || KEYWORDS.has(name) || irOf(name) !== undefined || counters.has(name))
           fail(line.n, "fail-text-variable-name", { fn: name });
         if ((set[3] ?? "") === "") fail(line.n, "fail-text-number-expected");
+        if (/^(not\s+)?(True|False)$/.test((set[3] ?? "").trim())) fail(line.n, "fail-text-true-assign");
         // "=" may give a truth value (frei = not wand_voraus()); +=, -=, *= calculate with numbers
         const value = expression(set[3] ?? "", line.n, set[2] === "=" ? "any" : "number");
         const kind = isQuestion(value) ? "question" : "number";

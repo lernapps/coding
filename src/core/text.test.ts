@@ -84,6 +84,7 @@ describe("text: variables, calculating, comparing", () => {
     expect(key("x = 1\nwhile x:\n    gehe(1)")).toBe("fail-text-condition");
     expect(key("x = 1 < 2")).toBe("none");
     expect(key("x = 1\nx = x < 2")).toBe("fail-text-variable-type");
+    expect(key("frei = True")).toBe("fail-text-true-assign");
     expect(key("x = 1 < 2\nx += 1")).toBe("fail-text-variable-type");
     expect(key("x = 1 < 2\ngehe(x)")).toBe("fail-text-number-expected");
     expect(key("x = 4\ngehe(2*x)")).toBe("none");

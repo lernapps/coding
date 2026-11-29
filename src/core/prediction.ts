@@ -108,18 +108,26 @@ export function traceOf(c: Challenge, n: number): string[][] {
   return traceRows(c, n).map((r) => r.row);
 }
 
-/** An empty trace table of test case `n`, with as many rows as the line runs. */
-export function emptyTrace(c: Challenge, n: number): Trace {
-  return { zellen: traceOf(c, n).map((row) => row.map(() => "")) };
+/** A new trace table: one empty row (learners add a row for each run of the line). */
+export function emptyTrace(c: Challenge): Trace {
+  return { zellen: [(c.vorhersage?.tabelle?.variablen ?? []).map(() => "")] };
 }
 
-/** The trace table with one cell changed; null when the cell is not in the table or the text is too long. */
-export function withCell(c: Challenge, n: number, now: Prediction, value: Json | undefined): Trace | null {
+/**
+ * The trace table after a change: a cell gets a text (`{ zeile, spalte, wert }`), a row is added at the end
+ * ("dazu", up to 12) or the last one taken away ("weg", at least one stays); null when nothing changes.
+ */
+export function withCell(c: Challenge, now: Prediction, value: Json | undefined): Trace | null {
+  const base = isTrace(now) ? now : emptyTrace(c);
+  if (value === "dazu")
+    return base.zellen.length >= MAX_TRACE_ROWS
+      ? null
+      : { zellen: [...base.zellen, (c.vorhersage?.tabelle?.variablen ?? []).map(() => "")] };
+  if (value === "weg") return base.zellen.length <= 1 ? null : { zellen: base.zellen.slice(0, -1) };
   if (!isObject(value)) return null;
   const r = value["zeile"];
   const k = value["spalte"];
   const v = value["wert"];
-  const base = isTrace(now) ? now : emptyTrace(c, n);
   const row = typeof r === "number" ? base.zellen[r - 1] : undefined;
   if (row === undefined || typeof k !== "number" || !Number.isInteger(k) || k < 1 || k > row.length) return null;
   if (typeof v !== "string" || v.length > 12 || row[k - 1] === v) return null;
@@ -129,36 +137,50 @@ export function withCell(c: Challenge, n: number, now: Prediction, value: Json |
 }
 
 /** The first empty cell, as a verdict; null when every cell has a value. */
-function missingCell(c: Challenge, n: number, p: Prediction): Msg | null {
+function missingCell(c: Challenge, p: Prediction): Msg | null {
   const names = c.vorhersage?.tabelle?.variablen ?? [];
-  const cells = isTrace(p) ? p.zellen : emptyTrace(c, n).zellen;
+  const cells = isTrace(p) ? p.zellen : emptyTrace(c).zellen;
   for (const [i, row] of cells.entries())
     for (const [j, cell] of row.entries())
       if (cell.trim() === "") return { key: "fail-trace-missing", params: { row: i + 1, name: names[j] ?? "?" } };
   return null;
 }
 
-/** Compares the trace table with the run (up to `steps` steps of it): the first cell that differs, row by row. */
+/**
+ * Compares the trace table with the run, row by row: the first cell that differs, or a run of the line more or fewer
+ * than the table has rows. While the run goes on (`steps` given), only the rows it has completed.
+ */
 function compareTrace(c: Challenge, n: number, p: Prediction, steps = Infinity): TestResult {
   const names = c.vorhersage?.tabelle?.variablen ?? [];
-  const missing = missingCell(c, n, p);
+  const missing = missingCell(c, p);
   if (missing !== null) return { ok: false, why: missing };
   const cells = isTrace(p) ? p.zellen : [];
   const rows = traceRows(c, n)
     .filter((r) => r.steps <= steps)
     .map((r) => r.row);
-  for (const [i, row] of rows.entries())
+  for (const [i, row] of rows.slice(0, cells.length).entries())
     for (const [j, want] of row.entries()) {
       const got = cells[i]?.[j] ?? "";
-      if (written(got) !== want)
-        return {
-          ok: false,
-          why: {
-            key: want === "" ? "fail-trace-cell-none" : i === 0 ? "fail-trace-cell-first" : "fail-trace-cell",
-            params: { row: i + 1, name: names[j] ?? "?", want, got: got.trim(), col: j + 1, ok: i },
-          },
-        };
+      const mine = written(got);
+      if (mine === want) continue;
+      const params = { row: i + 1, name: names[j] ?? "?", want, got: got.trim(), col: j + 1, ok: i };
+      // a truth value written another way (ja, 1, wahr): how Python writes it
+      const truth = (want === "True" || want === "False") && mine !== "True" && mine !== "False";
+      const key =
+        want === ""
+          ? "fail-trace-cell-none"
+          : truth
+            ? "fail-trace-truth"
+            : i === 0
+              ? "fail-trace-cell-first"
+              : "fail-trace-cell";
+      return { ok: false, why: { key, params } };
     }
+  // the line runs once more than the table has rows (also while the run goes on: it stops there)
+  if (rows.length > cells.length)
+    return { ok: false, why: { key: "fail-trace-fewer", params: { rows: cells.length, ok: cells.length } } };
+  if (steps === Infinity && cells.length > rows.length)
+    return { ok: false, why: { key: "fail-trace-more", params: { rows: rows.length, ok: rows.length } } };
   return { ok: true };
 }
 
@@ -231,7 +253,7 @@ export function missingPrediction(c: Challenge, predictions: readonly Prediction
   for (let n = 1; n <= testCount(c); n++) {
     const p = predictions[n - 1] ?? null;
     if (isTraceTable(c)) {
-      const why = missingCell(c, n, p);
+      const why = missingCell(c, p);
       if (why !== null) return { test: n, why };
       continue;
     }
@@ -499,7 +521,7 @@ function traceProblems(
   if (!valid) return [];
   const c = value as unknown as Challenge;
   const p: Problem[] = [];
-  if (testCount(c) !== 1) p.push({ path: "tests", key: "problem-choice-tests" });
+  if (testCount(c) !== 1) p.push({ path: "tests", key: "problem-trace-tests" });
   const program = withLines(c.start as Program, world);
   const set = new Set<string>();
   let target: Stmt | undefined;

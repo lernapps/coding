@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The learner's trace table: one row per run of the line, one column per variable, a text field in each cell (a number,
-// or True or False). The cell the verdict names is marked, in colour and in words.
+// or True or False). Learners add a row for each run (and take the last one away), so the table does not tell how often
+// the loop runs. The cell the verdict names is marked, in colour, with ✗ and as invalid.
 import { texts } from "./texts.ts";
 
 const props = defineProps<{
@@ -12,7 +13,9 @@ const props = defineProps<{
   /** The cell the verdict names (from 1), or null. */
   wrong: { row: number; col: number } | null;
 }>();
-const emit = defineEmits<{ act: [name: string, value: { zeile: number; spalte: number; wert: string }] }>();
+const emit = defineEmits<{
+  act: [name: string, value: { zeile: number; spalte: number; wert: string } | "dazu" | "weg"];
+}>();
 const { t } = texts(props.lang);
 const isWrong = (r: number, c: number): boolean => props.wrong?.row === r && props.wrong.col === c;
 function changed(r: number, c: number, event: Event): void {
@@ -21,11 +24,10 @@ function changed(r: number, c: number, event: Event): void {
 </script>
 
 <template>
-  <section class="trace" :aria-label="t('trace-label')">
-    <h3>{{ t("trace-label") }}</h3>
-    <p class="caption">{{ t("trace-caption", { line }) }}</p>
+  <section class="trace" aria-labelledby="trace-title">
+    <h3 id="trace-title">{{ t("trace-label") }}</h3>
     <table>
-      <caption class="sr-only">
+      <caption>
         {{
           t("trace-caption", { line })
         }}
@@ -56,12 +58,21 @@ function changed(r: number, c: number, event: Event): void {
               @input="changed(r + 1, c + 1, $event)"
             />
             <span v-if="isWrong(r + 1, c + 1)" class="mark"
-              >✗ <span class="sr-only">{{ t("trace-wrong") }}</span></span
+              ><span aria-hidden="true">✗</span><span class="sr-only">{{ t("trace-wrong") }}</span></span
             >
           </td>
         </tr>
       </tbody>
     </table>
+    <p class="rows">
+      <button type="button" :aria-disabled="busy || cells.length >= 12" @click="emit('act', 'reihe', 'dazu')">
+        + {{ t("trace-add") }}
+      </button>
+      <button type="button" :aria-disabled="busy || cells.length <= 1" @click="emit('act', 'reihe', 'weg')">
+        − {{ t("trace-remove") }}
+      </button>
+      <span aria-live="polite">{{ t("trace-rows", { count: cells.length }) }}</span>
+    </p>
   </section>
 </template>
 
@@ -76,8 +87,11 @@ h3 {
 table {
   border-collapse: collapse;
 }
-.caption {
-  margin: 0 0 0.25rem;
+caption {
+  caption-side: top;
+  text-align: left;
+  white-space: nowrap;
+  padding-bottom: 0.25rem;
   color: #374151;
 }
 th,
@@ -104,6 +118,26 @@ td.wrong input {
 .mark {
   color: #b3261e;
   font-weight: 700;
+}
+.rows {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+}
+.rows button {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #1f2a44;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #1f2a44;
+  font: inherit;
+  cursor: pointer;
+}
+.rows button[aria-disabled="true"] {
+  opacity: 0.55;
 }
 .sr-only {
   position: absolute;

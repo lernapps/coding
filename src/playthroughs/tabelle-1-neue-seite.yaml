@@ -6,6 +6,9 @@ route: tabelle-1
 steps:
   - inputs:
       [
+        { kind: action, name: reihe, value: dazu },
+        { kind: action, name: reihe, value: dazu },
+        { kind: action, name: reihe, value: dazu },
         { kind: action, name: zelle, value: { zeile: 1, spalte: 1, wert: "20" } },
         { kind: action, name: zelle, value: { zeile: 1, spalte: 2, wert: "20" } },
         { kind: action, name: zelle, value: { zeile: 2, spalte: 1, wert: "30" } },

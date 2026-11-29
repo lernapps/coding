@@ -909,7 +909,8 @@ drawn from the seed and the challenge's id, and names the first block or line wh
 validator refuses a prediction it could not judge: a run that does not end, a wrong picture or program that is the
 right one. A trace table (`vorhersage.tabelle`, view text): after each run of one line that sets a variable the learner
 writes down the values of 1 to 3 variables (a number, or True or False); the rows come from the run of the program with
-the lines of its text as ids (`withLines` of the text language), and the run stops at the first row with a wrong cell.
+the lines of its text as ids (`withLines` of the text language); learners add the rows themselves, and the run stops at
+the first row with a wrong cell or where the line runs once more than the table has rows.
 
 ```arc42
 :::building-block
@@ -1038,7 +1039,7 @@ protocol: Vue props and events
 
 Two editors of a program. Blockly, loaded on demand (`dec-editor-on-demand`): the blocks with German and English texts, the toolbox of a challenge (a row above the work area on narrow screens, categories when there are many blocks) and the generator blocks → IR. Only the input; it highlights the block that ran last. A block dropped below the program, or put down by keyboard without a chosen place, goes to the end of the program; a block left loose gets a warning and is counted below the work area (#495).
 
-The parts of the workshop's UI; the root component (`App.vue`, with `texts.ts` and `address.ts`) shows the challenge, the controls and the feedback, and on the route `autoren` the authoring page (`Authoring.vue`: a draft checked as typed, tried out, and its link packed). With a prediction it adds `PredictWay.vue` (the predicted way as a list, buttons for the next field up, right, down or left: the keyboard way), `PredictPicture.vue` (the pictures as radio buttons, each described line by line), `TraceTable.vue` (a trace table: a text field per cell, the wrong one marked) and `ProgramText.vue` (the program as text, in the words of the blocks); `Variables.vue` shows the variables of the run as boxes (a number # in blue, a truth value ✓ or ✗ in green):
+The parts of the workshop's UI; the root component (`App.vue`, with `texts.ts` and `address.ts`) shows the challenge, the controls and the feedback, and on the route `autoren` the authoring page (`Authoring.vue`: a draft checked as typed, tried out, and its link packed). With a prediction it adds `PredictWay.vue` (the predicted way as a list, buttons for the next field up, right, down or left: the keyboard way), `PredictPicture.vue` (the pictures as radio buttons, each described line by line), `TraceTable.vue` (a trace table: a text field per cell, rows added by the learner, the wrong cell marked) and `ProgramText.vue` (the program as text, in the words of the blocks); `Variables.vue` shows the variables of the run as boxes (a number # in blue, a truth value ✓ or ✗ in green):
 
 ```arc42
 :::diagram
