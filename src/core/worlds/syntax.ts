@@ -299,5 +299,73 @@ const COLOURS = new Set(
   ).split(" "),
 );
 
-/** The first syntax error of both parts, HTML first. */
-export const syntaxError = (html: string, css: string): SyntaxError | null => htmlError(html) ?? cssError(css);
+/** What may stand in <head>; everything else belongs into <body>. */
+const HEAD = new Set(["title", "meta", "style", "link", "base"]);
+
+/**
+ * In the document mode, after `htmlError` found none: the frame of a whole document. First <!DOCTYPE html>, then
+ * <html> around everything, in it <head> and then <body> and nothing else, the title and the meta data in <head>, the
+ * content in <body>. Browsers add what is missing on their own, so only the text shows it.
+ */
+export function documentError(text: string): SyntaxError | null {
+  const err = (index: number, key: string, params: Record<string, string | number> = {}): SyntaxError => {
+    const line = lineAt(text, Math.max(0, index));
+    return { part: "html", line, why: { key, params: { line, ...params } } };
+  };
+  // the text without comments (each replaced by spaces, so that the lines stay)
+  const plain = text.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, " "));
+  const first = plain.search(/\S/);
+  if (first < 0 || !/^<!doctype\s+html\s*>/i.test(plain.slice(first))) return err(first, "fail-syntax-doc-doctype");
+  const tags = [...plain.matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)[^>]*>/g)];
+  const afterDoctype = plain.indexOf(">", first) + 1;
+  const htmlTag = tags[0];
+  if (htmlTag === undefined || htmlTag[2]?.toLowerCase() !== "html" || htmlTag[1] === "/")
+    return err(htmlTag?.index ?? afterDoctype, "fail-syntax-doc-html");
+  // nothing but white space between doctype and <html>, and after </html>
+  if (/\S/.test(plain.slice(afterDoctype, htmlTag.index))) return err(afterDoctype, "fail-syntax-doc-html");
+  const closeAt = tags.findLastIndex((t) => t[1] === "/" && t[2]?.toLowerCase() === "html");
+  const close = tags[closeAt];
+  if (close === undefined) return err(tags.at(-1)?.index ?? text.length, "fail-syntax-doc-html-end");
+  if (/\S/.test(plain.slice((close.index ?? 0) + close[0].length)))
+    return err(close.index ?? 0, "fail-syntax-doc-after");
+  // the children of <html>: <head>, then <body>; text or other tags there are out of place
+  let depth = 0;
+  let part: "" | "head" | "body" = "";
+  let seenHead = false;
+  let seenBody = false;
+  let titles = 0;
+  let last = (htmlTag.index ?? 0) + htmlTag[0].length;
+  for (const t of tags.slice(1, closeAt)) {
+    const at = t.index ?? 0;
+    const tag = (t[2] ?? "").toLowerCase();
+    const closing = t[1] === "/";
+    if (depth === 0 && /\S/.test(plain.slice(last, at))) return err(last, "fail-syntax-doc-outside", { tag: "Text" });
+    last = at + t[0].length;
+    if (tag === "html") return err(at, "fail-syntax-doc-html-twice");
+    if (depth === 0 && !closing) {
+      if (tag === "head" && !seenHead && !seenBody) [part, seenHead] = ["head", true];
+      else if (tag === "body" && !seenBody) {
+        if (!seenHead) return err(at, "fail-syntax-doc-head");
+        [part, seenBody] = ["body", true];
+      } else if (tag === "head" || tag === "body") return err(at, "fail-syntax-doc-twice", { tag });
+      else return err(at, "fail-syntax-doc-outside", { tag });
+    } else if (depth === 1 && !closing) {
+      if (part === "head" && !HEAD.has(tag)) return err(at, "fail-syntax-doc-in-head", { tag });
+      if (part === "body" && (tag === "title" || tag === "meta" || tag === "base"))
+        return err(at, "fail-syntax-doc-in-body", { tag });
+    }
+    if (tag === "title" && !closing) titles++;
+    if (!VOID.has(tag) && !/\/\s*>$/.test(t[0])) depth += closing ? -1 : 1;
+    // the content of <style> is CSS (already checked by htmlError to end)
+  }
+  if (depth === 0 && /\S/.test(plain.slice(last, close.index)))
+    return err(last, "fail-syntax-doc-outside", { tag: "Text" });
+  if (!seenHead) return err(htmlTag.index ?? 0, "fail-syntax-doc-head");
+  if (!seenBody) return err(htmlTag.index ?? 0, "fail-syntax-doc-body");
+  if (titles !== 1) return err(htmlTag.index ?? 0, "fail-syntax-doc-title", { count: titles });
+  return null;
+}
+
+/** The first syntax error of both parts, HTML first; in the document mode the frame of the document too. */
+export const syntaxError = (html: string, css: string, dokument = false): SyntaxError | null =>
+  htmlError(html) ?? (dokument ? documentError(html) : null) ?? cssError(css);

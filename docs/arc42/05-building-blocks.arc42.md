@@ -866,7 +866,7 @@ path: src/core/prediction.ts
 
 ### Worlds
 
-The kinds of task, each a pure module by type and version (labyrinth 1, turtle 1, html 1: learners write HTML and CSS, the core checks their syntax on the text (`syntax.ts`, line and reason), then the UI sends a snapshot of the preview's DOM (and of hidden test pages) and the world checks it by selectors and computed styles; the turtle compares pictures on a grid with a tolerance of 2 units, its target pictures at most 200 lines). Old versions stay so that old links keep working; the views are in the UI (`dec-world-view-apart`).
+The kinds of task, each a pure module by type and version (labyrinth 1, turtle 1, html 1: learners write HTML and CSS, the core checks their syntax on the text (`syntax.ts`, line and reason; in the document mode `dokument` also the frame of a whole document: doctype, `<html>`, `<head>` with one `<title>`, `<body>`), then the UI sends a snapshot of the preview's DOM (and of hidden test pages) and the world checks it by selectors and computed styles; the turtle compares pictures on a grid with a tolerance of 2 units, its target pictures at most 200 lines). Old versions stay so that old links keep working; the views are in the UI (`dec-world-view-apart`).
 
 ```arc42
 :::building-block
@@ -1011,7 +1011,7 @@ path: src/ui/editor/Editor.vue
 
 ### World views
 
-One SVG view per world (the labyrinth with column and row numbers) and Kiko, the robot. The world html has a workbench instead (`html/Workbench.vue`): text fields for HTML and CSS and a preview in an iframe with `sandbox="allow-same-origin"` (no scripts) and a Content-Security-Policy in its srcdoc (no requests); it reads the preview's DOM for the check.
+One SVG view per world (the labyrinth with column and row numbers) and Kiko, the robot. The world html has a workbench instead (`html/Workbench.vue`): text fields for HTML and CSS and a preview in an iframe with `sandbox="allow-same-origin"` (no scripts) and a Content-Security-Policy in its srcdoc (no requests); it reads the preview's DOM for the check. In the document mode the learner's document is the preview, with the workshop's policy, base and default style first in its head (marked, so that the snapshot leaves them out), and the snapshot starts at `<html>`.
 
 ```arc42
 :::building-block

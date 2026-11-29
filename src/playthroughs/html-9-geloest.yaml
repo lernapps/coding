@@ -1,0 +1,226 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Das ganze Dokument im Dokument-Modus: Die Prüfung des Grundgerüsts findet nichts, das DOM (ab <html>, von einem
+# Browser berechnet) hat lang, den Titel im Kopf und den Inhalt im Körper.
+seed: 1
+route: html-9
+steps:
+  - inputs:
+      [
+        {
+          "kind": "action",
+          "name": "code",
+          "value":
+            {
+              "html": "<!DOCTYPE html>\n<html lang=\"de\">\n  <head>\n    <meta charset=\"utf-8\">\n    <title>Schulfest</title>\n  </head>\n  <body>\n    <h1>Unser Schulfest</h1>\n    <p>Es gibt Waffeln und Saft.</p>\n    <img src=\"waffel.svg\" alt=\"Eine Waffel\">\n  </body>\n</html>\n",
+              "css": "",
+            },
+        },
+        {
+          "kind": "action",
+          "name": "pruefen",
+          "value":
+            [
+              {
+                "tag": "#document",
+                "attrs": {},
+                "text": "",
+                "style": {},
+                "children":
+                  [
+                    {
+                      "tag": "html",
+                      "attrs": { "lang": "de" },
+                      "text": "",
+                      "style":
+                        {
+                          "color": "rgb(0, 0, 0)",
+                          "background-color": "rgba(0, 0, 0, 0)",
+                          "font-size": "16px",
+                          "font-weight": "400",
+                          "font-style": "normal",
+                          "text-align": "start",
+                          "text-decoration-line": "none",
+                          "display": "block",
+                          "border-style": "none",
+                          "border-width": "0px",
+                          "border-color": "rgb(0, 0, 0)",
+                          "width": "1116px",
+                          "margin": "0px",
+                          "padding": "0px",
+                        },
+                      "children":
+                        [
+                          {
+                            "tag": "head",
+                            "attrs": {},
+                            "text": "",
+                            "style":
+                              {
+                                "color": "rgb(0, 0, 0)",
+                                "background-color": "rgba(0, 0, 0, 0)",
+                                "font-size": "16px",
+                                "font-weight": "400",
+                                "font-style": "normal",
+                                "text-align": "start",
+                                "text-decoration-line": "none",
+                                "display": "none",
+                                "border-style": "none",
+                                "border-width": "0px",
+                                "border-color": "rgb(0, 0, 0)",
+                                "width": "auto",
+                                "margin": "0px",
+                                "padding": "0px",
+                              },
+                            "children":
+                              [
+                                {
+                                  "tag": "meta",
+                                  "attrs": { "charset": "utf-8" },
+                                  "text": "",
+                                  "style":
+                                    {
+                                      "color": "rgb(0, 0, 0)",
+                                      "background-color": "rgba(0, 0, 0, 0)",
+                                      "font-size": "16px",
+                                      "font-weight": "400",
+                                      "font-style": "normal",
+                                      "text-align": "start",
+                                      "text-decoration-line": "none",
+                                      "display": "none",
+                                      "border-style": "none",
+                                      "border-width": "0px",
+                                      "border-color": "rgb(0, 0, 0)",
+                                      "width": "auto",
+                                      "margin": "0px",
+                                      "padding": "0px",
+                                    },
+                                  "children": [],
+                                },
+                                {
+                                  "tag": "title",
+                                  "attrs": {},
+                                  "text": "Schulfest",
+                                  "style":
+                                    {
+                                      "color": "rgb(0, 0, 0)",
+                                      "background-color": "rgba(0, 0, 0, 0)",
+                                      "font-size": "16px",
+                                      "font-weight": "400",
+                                      "font-style": "normal",
+                                      "text-align": "start",
+                                      "text-decoration-line": "none",
+                                      "display": "none",
+                                      "border-style": "none",
+                                      "border-width": "0px",
+                                      "border-color": "rgb(0, 0, 0)",
+                                      "width": "auto",
+                                      "margin": "0px",
+                                      "padding": "0px",
+                                    },
+                                  "children": [],
+                                },
+                              ],
+                          },
+                          {
+                            "tag": "body",
+                            "attrs": {},
+                            "text": "",
+                            "style":
+                              {
+                                "color": "rgb(0, 0, 0)",
+                                "background-color": "rgba(0, 0, 0, 0)",
+                                "font-size": "16px",
+                                "font-weight": "400",
+                                "font-style": "normal",
+                                "text-align": "start",
+                                "text-decoration-line": "none",
+                                "display": "block",
+                                "border-style": "none",
+                                "border-width": "0px",
+                                "border-color": "rgb(0, 0, 0)",
+                                "width": "1100px",
+                                "margin": "8px",
+                                "padding": "0px",
+                              },
+                            "children":
+                              [
+                                {
+                                  "tag": "h1",
+                                  "attrs": {},
+                                  "text": "Unser Schulfest",
+                                  "style":
+                                    {
+                                      "color": "rgb(0, 0, 0)",
+                                      "background-color": "rgba(0, 0, 0, 0)",
+                                      "font-size": "32px",
+                                      "font-weight": "700",
+                                      "font-style": "normal",
+                                      "text-align": "start",
+                                      "text-decoration-line": "none",
+                                      "display": "block",
+                                      "border-style": "none",
+                                      "border-width": "0px",
+                                      "border-color": "rgb(0, 0, 0)",
+                                      "width": "1100px",
+                                      "margin": "21.44px",
+                                      "padding": "0px",
+                                    },
+                                  "children": [],
+                                },
+                                {
+                                  "tag": "p",
+                                  "attrs": {},
+                                  "text": "Es gibt Waffeln und Saft.",
+                                  "style":
+                                    {
+                                      "color": "rgb(0, 0, 0)",
+                                      "background-color": "rgba(0, 0, 0, 0)",
+                                      "font-size": "16px",
+                                      "font-weight": "400",
+                                      "font-style": "normal",
+                                      "text-align": "start",
+                                      "text-decoration-line": "none",
+                                      "display": "block",
+                                      "border-style": "none",
+                                      "border-width": "0px",
+                                      "border-color": "rgb(0, 0, 0)",
+                                      "width": "1100px",
+                                      "margin": "16px",
+                                      "padding": "0px",
+                                    },
+                                  "children": [],
+                                },
+                                {
+                                  "tag": "img",
+                                  "attrs": { "src": "waffel.svg", "alt": "Eine Waffel" },
+                                  "text": "",
+                                  "style":
+                                    {
+                                      "color": "rgb(0, 0, 0)",
+                                      "background-color": "rgba(0, 0, 0, 0)",
+                                      "font-size": "16px",
+                                      "font-weight": "400",
+                                      "font-style": "normal",
+                                      "text-align": "start",
+                                      "text-decoration-line": "none",
+                                      "display": "inline",
+                                      "border-style": "none",
+                                      "border-width": "0px",
+                                      "border-color": "rgb(0, 0, 0)",
+                                      "width": "128px",
+                                      "margin": "0px",
+                                      "padding": "0px",
+                                    },
+                                  "children": [],
+                                },
+                              ],
+                          },
+                        ],
+                    },
+                  ],
+              },
+            ],
+        },
+      ]
+    state: { "solved": true, "attempts": 1, "verdict": { "ok": true, "test": 1 } }
+    announce: "Geschafft! Deine Seite passt."

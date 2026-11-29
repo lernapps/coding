@@ -392,5 +392,18 @@
   "fail-choice-nesting-struktogramm": "Dieses Struktogramm passt nicht {from}: Der {at}. Strukturblock (von oben, links vor rechts) hat die richtigen Worte, steht aber an einer anderen Stelle: in einer Schleife statt danach, oder umgekehrt. Achte darauf, was rechts vom Balken eingerückt ist.",
   "fail-choice-nesting-pap": "Dieser Programmablaufplan passt nicht {from}: Der {at}. Kasten von oben („Start“ ist der 1.) hat die richtigen Worte, steht aber an einer anderen Stelle: in einer Schleife statt danach, oder umgekehrt. Folge den Pfeilen: Wohin geht es nach diesem Kasten?",
   "fail-choice-nesting-pseudocode": "Dieser Pseudocode passt nicht {from}: Zeile {at} hat die richtigen Worte, ist aber anders eingerückt: in einer Schleife oder Verzweigung statt danach, oder umgekehrt.",
-  "help-choice-run-template": "Drück „Start“: Kiko führt das Programm der Vorlage aus. Danach siehst du, ob deine Wahl passt."
+  "help-choice-run-template": "Drück „Start“: Kiko führt das Programm der Vorlage aus. Danach siehst du, ob deine Wahl passt.",
+  "fail-syntax-doc-doctype": "HTML, Zeile {line}: Ein ganzes Dokument beginnt mit <!DOCTYPE html>. Schreib es in die erste Zeile.",
+  "fail-syntax-doc-html": "HTML, Zeile {line}: Nach <!DOCTYPE html> kommt <html …>. Es umschließt das ganze Dokument.",
+  "fail-syntax-doc-html-end": "HTML, Zeile {line}: Das Dokument endet mit </html>.",
+  "fail-syntax-doc-after": "HTML, Zeile {line}: Nach </html> steht noch etwas. Alles gehört zwischen <html> und </html>.",
+  "fail-syntax-doc-html-twice": "HTML, Zeile {line}: <html> gibt es nur einmal, ganz außen.",
+  "fail-syntax-doc-head": "HTML, Zeile {line}: Es fehlt <head>. Direkt nach <html …> kommt <head> mit dem Titel, dann <body>.",
+  "fail-syntax-doc-body": "HTML, Zeile {line}: Es fehlt <body>. Nach </head> kommt <body> mit dem Inhalt der Seite.",
+  "fail-syntax-doc-twice": "HTML, Zeile {line}: <{tag}> gibt es nur einmal.",
+  "fail-syntax-doc-outside": "HTML, Zeile {line}: <{tag}> steht direkt in <html>. Dort stehen nur <head> und <body>; der Inhalt gehört in <body>.",
+  "fail-syntax-doc-in-head": "HTML, Zeile {line}: <{tag}> steht in <head>. In <head> stehen nur Angaben über die Seite wie <title>; was man sieht, gehört in <body>.",
+  "fail-syntax-doc-in-body": "HTML, Zeile {line}: <{tag}> steht in <body>. Es ist eine Angabe über die Seite und gehört in <head>.",
+  "fail-syntax-doc-title": "HTML, Zeile {line}: In <head> steht genau ein <title>, du hast {count}.",
+  "problem-html-document": "„dokument“ ist true oder false; ein ganzes Dokument geht nicht mit „bearbeiten“: \"css\" (verdeckte Seiten sind Teile von <body>)."
 }

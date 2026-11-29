@@ -1,6 +1,6 @@
 // The syntax check of the world html: each kind of error with its line, and correct code without error.
 import { describe, expect, it } from "vite-plus/test";
-import { cssError, htmlError } from "./syntax.ts";
+import { cssError, htmlError, syntaxError } from "./syntax.ts";
 
 const key = (e: ReturnType<typeof htmlError>): [string, number] | null => (e === null ? null : [e.why.key, e.line]);
 
@@ -85,4 +85,33 @@ describe("CSS syntax", () => {
     expect(key(cssError("h1 {\n  color: ;\n}"))).toEqual(["fail-syntax-css-value", 2]);
     expect(key(cssError("/* offen\nh1 { }"))).toEqual(["fail-syntax-css-comment", 1]);
   });
+});
+
+describe("document mode", () => {
+  const doc = (head: string, body: string, before = "<!DOCTYPE html>\n"): string =>
+    `${before}<html lang="de">\n<head>\n${head}\n</head>\n<body>\n${body}\n</body>\n</html>\n`;
+  const key = (text: string): string | undefined => syntaxError(text, "", true)?.why.key;
+  it("accepts a whole document, with comments, meta and style in the head", () =>
+    expect(
+      key(
+        `<!-- Start -->\n${doc('<meta charset="utf-8">\n<title>T</title>\n<style>p > b { color: red; }</style>', "<h1>A</h1>")}`,
+      ),
+    ).toBeUndefined());
+  it("names each part of the frame that is missing or out of place", () => {
+    expect(key("<h1>A</h1>")).toBe("fail-syntax-doc-doctype");
+    expect(key("<!DOCTYPE html>\n<h1>A</h1>")).toBe("fail-syntax-doc-html");
+    expect(key('<!DOCTYPE html>\n<html lang="de">\n<body>\n<h1>A</h1>\n</body>\n</html>')).toBe("fail-syntax-doc-head");
+    expect(key('<!DOCTYPE html>\n<html lang="de">\n<head><title>T</title></head>\n</html>')).toBe(
+      "fail-syntax-doc-body",
+    );
+    expect(key(doc("<title>T</title>\n<h1>A</h1>", "<p>x</p>"))).toBe("fail-syntax-doc-in-head");
+    expect(key(doc("<title>T</title>", "<title>U</title>"))).toBe("fail-syntax-doc-in-body");
+    expect(key(doc("", "<p>x</p>"))).toBe("fail-syntax-doc-title");
+    expect(key(doc("<title>T</title><title>U</title>", "<p>x</p>"))).toBe("fail-syntax-doc-title");
+    expect(key(`${doc("<title>T</title>", "<p>x</p>")}<p>y</p>`)).toBe("fail-syntax-doc-after");
+    expect(key(doc("<title>T</title>", "<p>x</p>").replace("</head>", "</head>\n<p>z</p>"))).toBe(
+      "fail-syntax-doc-outside",
+    );
+  });
+  it("does not ask for a frame outside the document mode", () => expect(syntaxError("<h1>A</h1>", "")).toBeNull());
 });

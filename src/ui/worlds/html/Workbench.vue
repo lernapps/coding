@@ -20,6 +20,8 @@ const props = defineProps<{
   pages: readonly string[];
   /** The target picture: the page as it should look, shown beside the preview. */
   target?: Code | undefined;
+  /** The document mode: the HTML is a whole document; the snapshot starts at <html>. */
+  dokument?: boolean | undefined;
 }>();
 const emit = defineEmits<{ code: [code: Code]; check: [doms: Node[]] }>();
 const { t } = texts(props.lang);
@@ -31,13 +33,16 @@ const css = ref(props.code.css);
 const busy = ref(false);
 
 const POLICY = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:";
-const DROP = "script, meta, base, link, iframe, frame, frameset, object, embed, form, noscript, template";
+// <meta charset> and <meta name> say something about the page and stay; <meta http-equiv> could set a policy or reload
+const DROP = "script, meta[http-equiv], base, link, iframe, frame, frameset, object, embed, form, noscript, template";
+/** Marks what the workshop puts into a document itself (policy, base, default style): the snapshot leaves it out. */
+const OWN = "data-werkstatt";
 
-/** The learner's HTML without what could run, load or navigate. */
-function clean(source: string): string {
-  const doc = new DOMParser().parseFromString(`<body>${source}</body>`, "text/html");
+/** The learner's HTML (a piece of a body, or with `whole` a document) without what could run, load or navigate. */
+function cleaned(source: string, whole: boolean): Document {
+  const doc = new DOMParser().parseFromString(whole ? source : `<body>${source}</body>`, "text/html");
   for (const el of doc.querySelectorAll(DROP)) el.remove();
-  for (const el of doc.body.querySelectorAll("*"))
+  for (const el of doc.querySelectorAll("*"))
     for (const attr of [...el.attributes])
       if (/^on/i.test(attr.name) || /^\s*javascript:/i.test(attr.value)) el.removeAttribute(attr.name);
   // A link must not open (also not with Ctrl-click into a new, unsandboxed tab): its address moves to data-href, which
@@ -47,22 +52,38 @@ function clean(source: string): string {
     el.removeAttribute("href");
     el.removeAttribute("xlink:href");
   }
-  // Serialized node by node; it goes only into the sandboxed srcdoc, never into this page.
-  const out = new XMLSerializer();
-  // (the serializer names the namespace on each top element; HTML does not need it)
-  return [...doc.body.childNodes]
-    .map((n) => out.serializeToString(n).replace(/ xmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/g, ""))
-    .join("");
+  return doc;
+}
+// Serialized node by node; it goes only into the sandboxed srcdoc, never into this page.
+// (the serializer names the namespace on each top element; HTML does not need it)
+const serialized = (n: globalThis.Node): string =>
+  new XMLSerializer().serializeToString(n).replace(/ xmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/g, "");
+function clean(source: string): string {
+  return [...cleaned(source, false).body.childNodes].map(serialized).join("");
 }
 /** The app's own images: learners write src="kiko.svg". */
 const IMAGES = new URL("../bilder/", import.meta.url).href;
-const page = (body: string, style: string): string =>
-  `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${POLICY}">` +
-  `<base href="${IMAGES}">` +
-  `<style>body{font-family:sans-serif;margin:8px}:where(a[data-href]){color:#0645ad;text-decoration:underline}</style><style>${style.replace(/<\/style/gi, "<\\/style")}</style>` +
-  `</head><body>${clean(body)}</body></html>`;
+const ownHead = (style: string): string =>
+  `<meta ${OWN} http-equiv="Content-Security-Policy" content="${POLICY}"><base ${OWN} href="${IMAGES}">` +
+  `<style ${OWN}>body{font-family:sans-serif;margin:8px}:where(a[data-href]){color:#0645ad;text-decoration:underline}</style>` +
+  `<style ${OWN}>${style.replace(/<\/style/gi, "<\\/style")}</style>`;
+/** A piece of a body in the workshop's frame; in the document mode the learner's document with the workshop's head. */
+function page(body: string, style: string): string {
+  if (!props.dokument) return `<!doctype html><html><head>${ownHead(style)}</head><body>${clean(body)}</body></html>`;
+  const doc = cleaned(body, true);
+  // <style> of the learner's document as raw text (the serializer would escape the ">" of "ul > li")
+  const styles = [...doc.querySelectorAll("style")].map((el) => {
+    el.remove();
+    return `<style>${(el.textContent ?? "").replace(/<\/style/gi, "<\\/style")}</style>`;
+  });
+  const html = serialized(doc.documentElement);
+  // the workshop's part first in <head> (the policy holds before anything else); a document without <!DOCTYPE html>
+  // stays without it (the browser shows it in quirks mode, as it would)
+  const withOwn = html.replace(/<head(\s[^>]*)?>/i, (h) => `${h}${ownHead(style)}${styles.join("")}`);
+  return `${doc.doctype === null ? "" : "<!doctype html>"}${withOwn}`;
+}
 
-/** The preview's body as a tree: tag, attributes, own text, the computed styles the checks know. */
+/** The preview's body (in the document mode: its document from <html>) as a tree: tag, attributes, own text, styles. */
 function snapshot(el: Element, view: Window): Node {
   const style = view.getComputedStyle(el);
   const own = [...el.childNodes]
@@ -75,7 +96,10 @@ function snapshot(el: Element, view: Window): Node {
     attrs: Object.fromEntries([...el.attributes].map((a) => [a.name === "data-href" ? "href" : a.name, a.value])),
     text: own.slice(0, 200),
     style: Object.fromEntries(STYLES.map((p) => [p.replace("-top", ""), style.getPropertyValue(p)])),
-    children: [...el.children].slice(0, 200).map((c) => snapshot(c, view)),
+    children: [...el.children]
+      .filter((c) => !c.hasAttribute(OWN))
+      .slice(0, 200)
+      .map((c) => snapshot(c, view)),
   };
 }
 
@@ -87,7 +111,13 @@ function render(f: HTMLIFrameElement, doc: string): Promise<Node | null> {
     const read = (): void => {
       const d = f.contentDocument;
       const v = f.contentWindow;
-      resolve(d?.body && v ? snapshot(d.body, v) : null);
+      if (!d?.body || !v) return resolve(null);
+      // the document mode: a root above <html>, so that the selector "html" finds it
+      resolve(
+        props.dokument
+          ? { tag: "#document", attrs: {}, text: "", style: {}, children: [snapshot(d.documentElement, v)] }
+          : snapshot(d.body, v),
+      );
     };
     if (shown.get(f) === doc && f.contentDocument?.readyState === "complete") {
       read();
