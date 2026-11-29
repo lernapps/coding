@@ -1,4 +1,4 @@
-// source: c703dd3da960e0c9
+// source: a26f58c1d50faa81
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -533,6 +533,301 @@ function runToEnd(program, world, config, limit) {
   while (run.status === "running") run = advance(run, program, world, config, limit);
   return run;
 }
+// src/core/worlds/html.ts
+/** The computed styles the UI reads: what tasks of grades 7-8 ask for. */
+var STYLES = [
+  "color",
+  "background-color",
+  "font-size",
+  "font-weight",
+  "font-style",
+  "text-align",
+  "text-decoration-line",
+  "display",
+  "border-top-style",
+  "border-top-width",
+  "border-top-color",
+  "width",
+  "margin-top",
+  "padding-top",
+];
+var MAX_CODE = 4e3;
+/** Colours by name (CSS basic and a few more learners use), as rgb. */
+var NAMES = {
+  black: "0,0,0",
+  white: "255,255,255",
+  red: "255,0,0",
+  green: "0,128,0",
+  lime: "0,255,0",
+  blue: "0,0,255",
+  yellow: "255,255,0",
+  orange: "255,165,0",
+  purple: "128,0,128",
+  pink: "255,192,203",
+  gray: "128,128,128",
+  grey: "128,128,128",
+  brown: "165,42,42",
+  navy: "0,0,128",
+  teal: "0,128,128",
+  silver: "192,192,192",
+  maroon: "128,0,0",
+  darkred: "139,0,0",
+  darkgreen: "0,100,0",
+  lightblue: "173,216,230",
+  lightyellow: "255,255,224",
+  lightgreen: "144,238,144",
+  olive: "128,128,0",
+  aqua: "0,255,255",
+  fuchsia: "255,0,255",
+};
+/** A colour as "r,g,b", from a name, #rgb, #rrggbb or rgb()/rgba(); else the value as it is. */
+function normal(value) {
+  const v = value.trim().toLowerCase();
+  if (v in NAMES) return NAMES[v] ?? v;
+  if (v === "bold" || v === "bolder" || (/^[1-9]00$/.test(v) && Number(v) >= 600)) return "bold";
+  if (v === "normal" || v === "lighter" || /^[1-9]00$/.test(v)) return "normal";
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(v)?.[1];
+  if (hex !== void 0) {
+    const full = hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex;
+    return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)).join(",");
+  }
+  if (v === "transparent" || /^rgba\([^)]*[\s,/]0(\.0*)?\)$/.test(v)) return "transparent";
+  const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/.exec(v);
+  if (rgb !== null) return `${rgb[1]},${rgb[2]},${rgb[3]}`;
+  return v.replace(/\s+/g, " ");
+}
+var COMPOUND = /^([a-z][a-z0-9]*|\*)?((?:[#.][a-z_-][a-z0-9_-]*)*)(?::nth-child\((\d+)\))?$/i;
+/** A selector of compounds joined by spaces (descendant); null when it uses anything else. */
+function parse(selector) {
+  const parts = selector.trim().split(/\s+/);
+  const out = [];
+  for (const part of parts) {
+    const m = COMPOUND.exec(part);
+    if (m === null || part === "") return null;
+    const rest = m[2] ?? "";
+    const id = /#([a-z_-][a-z0-9_-]*)/i.exec(rest)?.[1];
+    const classes = [...rest.matchAll(/\.([a-z_-][a-z0-9_-]*)/gi)].map((c) => c[1] ?? "");
+    out.push({
+      ...(m[1] && m[1] !== "*" ? { tag: m[1].toLowerCase() } : {}),
+      ...(id ? { id } : {}),
+      ...(m[3] ? { nth: Number(m[3]) } : {}),
+      classes,
+    });
+  }
+  return out;
+}
+var fits = (n, c, index) =>
+  (c.nth === void 0 || c.nth === index) &&
+  (c.tag === void 0 || n.tag === c.tag) &&
+  (c.id === void 0 || n.attrs["id"] === c.id) &&
+  c.classes.every((k) => (n.attrs["class"] ?? "").split(/\s+/).includes(k));
+/** The elements of the tree a selector finds, in document order. */
+function select(root, selector) {
+  const compounds = parse(selector);
+  if (compounds === null || compounds.length === 0) return [];
+  const found = [];
+  const walk = (n, index, path) => {
+    const last = compounds[compounds.length - 1];
+    if (last !== void 0 && fits(n, last, index)) {
+      let i = compounds.length - 2;
+      for (let a = path.length - 1; a >= 0 && i >= 0; a--) {
+        const c = compounds[i];
+        const anc = path[a];
+        if (c !== void 0 && anc !== void 0 && fits(anc[0], c, anc[1])) i--;
+      }
+      if (i < 0) found.push(n);
+    }
+    n.children.forEach((child, k) => walk(child, k + 1, [...path, [n, index]]));
+  };
+  root.children.forEach((child, k) => walk(child, k + 1, []));
+  return found;
+}
+/** The first expectation the DOM does not meet, as a message for the learner. */
+function check(dom, erwartet) {
+  for (const e of erwartet) {
+    const v = meets(dom, e);
+    if (!v.ok)
+      return e.meldung === void 0
+        ? v
+        : {
+            ok: false,
+            why: {
+              key: "fail-html-hint",
+              params: {
+                de: e.meldung.de,
+                en: e.meldung.en ?? e.meldung.de,
+              },
+            },
+          };
+  }
+  return { ok: true };
+}
+/** A link with or without "/" at the end of the address is the same link. */
+var same = (name, have, want) => {
+  const h = (have ?? "").trim();
+  if (name === "href") return h.replace(/\/$/, "") === want.replace(/\/$/, "");
+  if (name === "src") return h.replace(/^\.\//, "") === want.replace(/^\.\//, "");
+  return have === want;
+};
+/** The text of an element with the text of its children (<h1><em>Kiko</em></h1> says "Kiko"). */
+var deepText = (n) => [n.text, ...n.children.map(deepText)].filter((t) => t.trim() !== "").join(" ");
+/** Whether the DOM meets one expectation; if not, why (naming the selector). */
+function meets(dom, e) {
+  {
+    const nodes = select(dom, e.selektor);
+    const want = e.anzahl ?? 1;
+    if (want === 0)
+      return nodes.length > 0
+        ? {
+            ok: false,
+            why: {
+              key: "fail-html-none",
+              params: { selektor: e.selektor },
+            },
+          }
+        : { ok: true };
+    if (nodes.length < want)
+      return {
+        ok: false,
+        why: {
+          key: "fail-html-count",
+          params: {
+            selektor: e.selektor,
+            want,
+            found: nodes.length,
+          },
+        },
+      };
+    for (const n of nodes) {
+      const said = deepText(n).replace(/\s+/g, " ").trim();
+      if (e.text !== void 0 && (e.text === "*" ? said === "" : said !== e.text.trim()))
+        return {
+          ok: false,
+          why: {
+            key: "fail-html-text",
+            params: {
+              selektor: e.selektor,
+              text: e.text,
+            },
+          },
+        };
+      for (const [name, value] of Object.entries(e.attribut ?? {}))
+        if (value === "*" ? (n.attrs[name] ?? "").trim() === "" : !same(name, n.attrs[name], value))
+          return {
+            ok: false,
+            why: {
+              key: value === "*" ? "fail-html-attr-any" : "fail-html-attr",
+              params: {
+                selektor: e.selektor,
+                name,
+                value,
+              },
+            },
+          };
+      for (const [prop, value] of Object.entries(e.stil ?? {}))
+        if (normal(n.style[prop] ?? "") !== normal(value))
+          return {
+            ok: false,
+            why: {
+              key: "fail-html-style",
+              params: {
+                selektor: e.selektor,
+                prop,
+                value,
+                found: n.style[prop] ?? "",
+              },
+            },
+          };
+    }
+  }
+  return { ok: true };
+}
+/** The vocabulary of a challenge's toolbox: elements and properties it names (a reference, not blocks). */
+var ELEMENTS = ["h1", "h2", "h3", "p", "strong", "em", "ul", "ol", "li", "a", "img", "div", "span"];
+var PROPERTIES = STYLES.map((s) => s.replace(/-top/, "")).filter((v, i, a) => a.indexOf(v) === i);
+var html = {
+  id: "html",
+  version: 1,
+  configProblems(config, path) {
+    if (!isObject(config))
+      return [
+        {
+          path,
+          key: "problem-config",
+        },
+      ];
+    const p = [];
+    for (const key of Object.keys(config))
+      if (!["html", "css", "erwartet", "bearbeiten", "ziel"].includes(key))
+        p.push({
+          path: `${path}.${key}`,
+          key: "problem-unknown-field",
+        });
+    for (const key of ["html", "css"])
+      if (typeof config[key] !== "string" || config[key].length > 4e3)
+        p.push({
+          path: `${path}.${key}`,
+          key: "problem-html-code",
+          params: { max: MAX_CODE },
+        });
+    const ziel = config["ziel"];
+    if (
+      ziel !== void 0 &&
+      !(
+        isObject(ziel) &&
+        Object.keys(ziel).every((k) => k === "html" || k === "css") &&
+        typeof ziel["html"] === "string" &&
+        typeof ziel["css"] === "string" &&
+        ziel["html"].length <= 4e3 &&
+        ziel["css"].length <= 4e3
+      )
+    )
+      p.push({
+        path: `${path}.ziel`,
+        key: "problem-html-target",
+      });
+    if (config["bearbeiten"] !== void 0 && !["beides", "html", "css"].includes(config["bearbeiten"]))
+      p.push({
+        path: `${path}.bearbeiten`,
+        key: "problem-html-edit",
+      });
+    const erwartet = config["erwartet"];
+    if (!Array.isArray(erwartet) || erwartet.length < 1 || erwartet.length > 20)
+      p.push({
+        path: `${path}.erwartet`,
+        key: "problem-html-expect",
+      });
+    else
+      erwartet.forEach((e, i) => {
+        if (!isObject(e) || typeof e["selektor"] !== "string" || parse(e["selektor"]) === null)
+          p.push({
+            path: `${path}.erwartet[${i}].selektor`,
+            key: "problem-html-selector",
+          });
+      });
+    return p;
+  },
+  commands: Object.fromEntries([...ELEMENTS, ...PROPERTIES].map((w) => [w, 0])),
+  sensors: {},
+  checks: {
+    "syntax-ok": () => ({ ok: true }),
+    "dom-passt": (s, c) =>
+      s.dom === null
+        ? {
+            ok: false,
+            why: { key: "fail-html-unchecked" },
+          }
+        : check(s.dom, c.erwartet),
+  },
+  start: () => ({ dom: null }),
+  command: (s) => s,
+  sense: () => false,
+  describe: (s) => ({
+    key: "describe-html",
+    params: { elements: s.dom === null ? 0 : count(s.dom) - 1 },
+  }),
+};
+var count = (n) => 1 + n.children.reduce((sum, c) => sum + count(c), 0);
 // src/core/worlds/labyrinth.ts
 var FACINGS = ["north", "east", "south", "west"];
 var DELTA = {
@@ -671,7 +966,12 @@ var labyrinth = {
     if (wall(s, c, 0))
       return {
         fail: {
-          key: "fail-wall",
+          key: s.trail.some((k) => {
+            const [x, y] = k.split(",").map(Number);
+            return at(c, x ?? -1, y ?? -1) === "Z";
+          })
+            ? "fail-wall-after-goal"
+            : "fail-wall",
           params: field(s),
         },
       };
@@ -911,6 +1211,7 @@ var as = (world) => world;
 var WORLDS = {
   labyrinth: { 1: as(labyrinth) },
   turtle: { 1: as(turtle) },
+  html: { 1: as(html) },
 };
 function worldOf(type, version) {
   return WORLDS[type]?.[version];
@@ -1268,10 +1569,16 @@ function challengeProblems(value) {
       key: "problem-hints",
     });
   else hints.forEach((h, i) => p.push(...textProblems(h, `hints[${i}]`, 200)));
-  if (value["view"] !== "bloecke")
+  const textWorld = isObject(w) && w["type"] === "html";
+  if (value["view"] !== (textWorld ? "text" : "bloecke"))
     p.push({
       path: "view",
       key: "problem-view",
+    });
+  if (textWorld && value["start"] !== null)
+    p.push({
+      path: "start",
+      key: "problem-html-start",
     });
   const back = value["back"];
   if (back !== void 0) {
@@ -1450,7 +1757,7 @@ var de_default = {
   "problem-checks": "Es braucht mindestens eine Prüfung.",
   "problem-check": "Die Prüfung „{name}“ gibt es nicht.",
   "problem-hints": "Höchstens 3 Hinweise.",
-  "problem-view": "Die Ansicht ist „bloecke“.",
+  "problem-view": "Die Ansicht ist „bloecke“, in der Welt html „text“.",
   "problem-back-url": "Der Rückweg ist ein Pfad auf lernapps.net, z. B. /informatik/schleifen/.",
   world: "Welt",
   editor: "Programm",
@@ -1483,7 +1790,7 @@ var de_default = {
   "help-run":
     "„Start“ führt dein Programm aus. „Ein Schritt“ führt nur einen Block aus. In der Arbeitsfläche ist der Block markiert, der gerade dran war.",
   "help-keys":
-    "Mit der Tastatur: Drück Tab, bis du in der Liste der Blöcke bist. Mit den Pfeiltasten gehst du durch die Liste (in einer Reihe mit Pfeil nach rechts). Enter nimmt einen Block. Mit den Pfeiltasten wählst du seinen Platz; ein Screenreader sagt dir, wohin er kommt. Enter legt ihn ab; ohne gewählten Platz kommt er ans Ende des Programms. Mit T kommst du zurück zur Liste. Eine Zahl in einem Block änderst du so: Pfeil nach rechts bis zur Zahl, Enter, Zahl tippen, Enter.",
+    "Mit der Tastatur: Drück Tab, bis du in der Arbeitsfläche bist (ein Screenreader sagt „Stapel von Blöcken“). Drück T: Jetzt bist du in der Liste der Blöcke. Mit den Pfeiltasten gehst du durch die Liste (in einer Reihe mit Pfeil nach rechts). Enter nimmt einen Block. Mit den Pfeiltasten wählst du seinen Platz; ein Screenreader sagt dir, wohin er kommt. Enter legt ihn ab; ohne gewählten Platz kommt er ans Ende des Programms. Mit T kommst du zurück zur Liste. Eine Zahl in einem Block änderst du so: Pfeil nach rechts bis zur Zahl, Enter, Zahl tippen, Enter.",
   "new-blocks": "Blöcke in dieser Aufgabe",
   "explain-wiederhole":
     "„wiederhole … mal“: Die Blöcke darin laufen so oft, wie die Zahl sagt. Ein Block, der andere Blöcke wiederholt, heißt Schleife. Die Zahl änderst du mit einem Klick darauf oder mit der Tastatur.",
@@ -1669,6 +1976,88 @@ var de_default = {
   "explain-predict-wiederhole":
     "„wiederhole … mal“: Die Blöcke darin laufen so oft, wie die Zahl sagt. Ein Block, der andere Blöcke wiederholt, heißt Schleife.",
   "explain-predict-gehe": "„gehe … Pixel“: Kiko geht so viele Pixel nach vorn und zeichnet dabei eine Linie.",
+  "problem-html-start": "In der Welt html steht der Startcode in world.config (html, css); „start“ ist null.",
+  "problem-html-code": "html und css sind Text, höchstens {max} Zeichen.",
+  "problem-html-expect": "„erwartet“ ist eine Liste von 1 bis 20 Erwartungen.",
+  "problem-html-selector": "Der Selektor kennt nur Element, #id, .klasse und Leerzeichen (darin).",
+  "fail-html-none": "„{selektor}“ darf es nicht geben.",
+  "fail-html-count": "Es braucht mindestens {want}× „{selektor}“. Gefunden: {found}.",
+  "fail-html-text": "In „{selektor}“ soll stehen: {text}",
+  "fail-html-attr": '„{selektor}“ braucht {name}="{value}".',
+  "fail-html-style": "„{selektor}“: {prop} soll {value} sein. Jetzt: {found}.",
+  "fail-html-unchecked": "Drück „Prüfen“.",
+  "describe-html": "Vorschau mit {elements} Elementen.",
+  "html-code": "HTML",
+  "css-code": "CSS",
+  "html-preview": "Vorschau",
+  "html-check": "Prüfen",
+  "solved-html": "Geschafft! Deine Seite passt.",
+  "html-reset": "Code zurücksetzen",
+  "fail-syntax-html-comment": "HTML, Zeile {line}: Der Kommentar <!-- wird nicht mit --> geschlossen.",
+  "fail-syntax-html-no-gt": "HTML, Zeile {line}: Dem Tag <{tag} fehlt das >.",
+  "fail-syntax-html-quote": "HTML, Zeile {line}: Im Tag <{tag}> fehlt ein schließendes Anführungszeichen.",
+  "fail-syntax-html-unknown": "HTML, Zeile {line}: Das Tag <{tag}> kennt diese Werkstatt nicht. Ein Tippfehler?",
+  "fail-syntax-html-void-close": "HTML, Zeile {line}: <{tag}> hat kein End-Tag. Lass </{tag}> weg.",
+  "fail-syntax-html-stray": "HTML, Zeile {line}: Zu </{tag}> gibt es kein offenes <{tag}>.",
+  "fail-syntax-html-nesting":
+    "HTML, Zeile {line}: </{tag}> kommt zu früh. Erst muss <{open}> aus Zeile {openLine} mit </{open}> geschlossen werden.",
+  "fail-syntax-html-unclosed": "HTML, Zeile {line}: <{tag}> wird nicht geschlossen. Es fehlt </{tag}>.",
+  "fail-syntax-css-comment": "CSS, Zeile {line}: Der Kommentar /* wird nicht mit */ geschlossen.",
+  "fail-syntax-css-unclosed":
+    "CSS, Zeile {line}: Die Regel, die hier beginnt, wird nicht mit } geschlossen. Setz } hinter ihre letzte Eigenschaft.",
+  "fail-syntax-css-selector": "CSS, Zeile {line}: Vor { fehlt der Selektor, zum Beispiel h1.",
+  "fail-syntax-css-stray": "CSS, Zeile {line}: Zu dieser } gibt es keine {.",
+  "fail-syntax-css-brace":
+    "CSS, Zeile {line}: Hier fehlen die geschweiften Klammern: Eigenschaften stehen in { … } hinter dem Selektor.",
+  "fail-syntax-css-colon": "CSS, Zeile {line}: In „{decl}“ fehlt der Doppelpunkt zwischen Eigenschaft und Wert.",
+  "fail-syntax-css-property": "CSS, Zeile {line}: „{property}“ ist kein Name einer Eigenschaft.",
+  "fail-syntax-css-semicolon": "CSS, Zeile {line}: Hinter dem Wert von {property} fehlt ein Semikolon (;).",
+  "fail-syntax-css-value": "CSS, Zeile {line}: {property} hat keinen Wert.",
+  "problem-html-edit": "„bearbeiten“ ist beides, html oder css.",
+  "failed-hidden": "Auf einer anderen Seite mit deinem CSS passt es nicht: {why}",
+  "html-locked": "nur lesen",
+  "help-html": "So funktioniert die Welt HTML und CSS",
+  "help-html-write":
+    "Schreib HTML (was auf der Seite steht) und CSS (wie es aussieht) in die Felder. Die Vorschau zeigt sofort deine Seite. Die Zahlen links sind die Zeilen.",
+  "help-html-check":
+    "„Prüfen“ schaut zuerst, ob dein Code richtig geschrieben ist. Dann schaut es auf die Seite: Was ist da, und wie sieht es aus? Es vergleicht nicht Buchstabe für Buchstabe.",
+  "help-html-syntax":
+    "Findet „Prüfen“ einen Schreibfehler (einen Syntaxfehler), nennt es die Zeile und den Grund. Manchmal liegt der Fehler eine Zeile davor. Browser zeigen eine Seite oft trotz Fehlern; hier schließt du jedes Element, das du öffnest, und setzt jeden Wert in Anführungszeichen. Nur leere Elemente wie <img> und <br> haben kein End-Tag.",
+  "help-html-safe":
+    "In der Vorschau läuft kein JavaScript, und sie lädt nichts aus dem Internet. Links öffnen sich hier nicht.",
+  "help-html-keys":
+    "Mit der Tastatur: Tab springt von einem Feld zum nächsten und zu „Prüfen“. Einrücken geht mit Leerzeichen.",
+  "fail-html-attr-any": "„{selektor}“ braucht das Attribut {name} mit einem Wert.",
+  "fail-syntax-html-mismatch":
+    "HTML, Zeile {line}: </{tag}> passt nicht zu <{open}> aus Zeile {openLine}. Start-Tag und End-Tag brauchen denselben Namen.",
+  "fail-wall-after-goal":
+    "Kiko war schon im Ziel, aber das Programm lief weiter: Jetzt steht er in Feld ({x}|{y}) vor einer Wand. Das Ziel beendet das Programm nicht. Lass ihn so oft gehen, wie es bis zum Ziel braucht, oder nimm „solange nicht am Ziel?“.",
+  "help-categories":
+    "Hat eine Aufgabe viele Blöcke, stehen sie links in Gruppen („Bewegen“, „Steuerung“, „Fragen“). Klick auf eine Gruppe, dann siehst du ihre Blöcke.",
+  "fail-syntax-html-backslash": "HTML, Zeile {line}: Ein End-Tag schreibt man mit /, nicht mit \\, zum Beispiel </p>.",
+  "fail-syntax-html-unquoted":
+    'HTML, Zeile {line}: Im Tag <{tag}> steht der Wert von {name} ohne Anführungszeichen. Schreib {name}="…".',
+  "fail-syntax-html-self-closing": "HTML, Zeile {line}: <{tag}/> geht nicht: <{tag}> braucht ein End-Tag </{tag}>.",
+  "fail-syntax-css-unknown-property":
+    "CSS, Zeile {line}: Die Eigenschaft „{property}“ gibt es in CSS nicht. Ein Tippfehler?",
+  "fail-syntax-css-colour":
+    "CSS, Zeile {line}: „{value}“ ist keine Farbe, die CSS kennt. CSS kennt englische Namen wie red, green, blue.",
+  "fail-syntax-css-unit": "CSS, Zeile {line}: Bei {property} fehlt hinter der Zahl die Einheit, zum Beispiel 18px.",
+  "help-html-words":
+    'Die Wörter: Ein Element besteht aus Start-Tag <p>, Inhalt und End-Tag </p>. Ein Attribut steht im Start-Tag und hat einen Wert in Anführungszeichen: <a href="…">. In CSS wählt der Selektor aus, was gestaltet wird (h1, p, .klasse für alle mit class="klasse"); in geschweiften Klammern stehen Eigenschaften mit ihren Werten: color: green;',
+  "fail-html-hint": "{text}",
+  "fail-syntax-html-equals": "HTML, Zeile {line}: Im Tag <{tag}> fehlt das = zwischen {name} und seinem Wert.",
+  "fail-syntax-html-in-p":
+    "HTML, Zeile {line}: <{tag}> darf nicht in einem Absatz <p> (Zeile {openLine}) stehen. Schließ den Absatz vorher mit </p>.",
+  "fail-syntax-html-li": "HTML, Zeile {line}: Ein Listenpunkt <li> steht nur direkt in einer Liste <ul> oder <ol>.",
+  "fail-syntax-html-a-in-a":
+    "HTML, Zeile {line}: Ein Link <a> darf nicht in einem anderen Link stehen. Schließ den ersten vorher mit </a>.",
+  "fail-syntax-css-quote": "CSS, Zeile {line}: Hier fehlt ein schließendes Anführungszeichen.",
+  "fail-syntax-css-bracket": "CSS, Zeile {line}: Zu dieser ( fehlt die ).",
+  "fail-syntax-css-stray-semicolon": "CSS, Zeile {line}: Dieses ; steht außerhalb einer Regel. Lass es weg.",
+  "problem-html-target": '„ziel“ ist { "html": …, "css": … } mit höchstens 4000 Zeichen je Teil.',
+  "html-target": "So soll die Seite aussehen",
+  "html-yours": "Deine Seite",
 };
 var en_default = {
   app: "Coding workshop",
@@ -1747,7 +2136,7 @@ var en_default = {
   "problem-checks": "At least one check is needed.",
   "problem-check": "There is no check “{name}”.",
   "problem-hints": "At most 3 hints.",
-  "problem-view": "The view is “bloecke”.",
+  "problem-view": "The view is “bloecke”, in the world html “text”.",
   "problem-back-url": "The way back is a path on lernapps.net, e.g. /informatik/schleifen/.",
   world: "World",
   editor: "Program",
@@ -1780,7 +2169,7 @@ var en_default = {
   "help-run":
     "“Run” runs your program. “One step” runs just one block. The block that just ran is marked in the work area.",
   "help-keys":
-    "With the keyboard: press Tab until you are in the list of blocks. Use the arrow keys to go through the list (in a row, the right arrow). Enter picks a block. Use the arrow keys to choose its place; a screen reader tells you where it goes. Enter puts it down; without a chosen place it goes to the end of the program. Press T to go back to the list. To change a number in a block: arrow right to the number, Enter, type the number, Enter.",
+    "With the keyboard: press Tab until you are in the work area (a screen reader says “stack of blocks”). Press T: now you are in the list of blocks. Use the arrow keys to go through the list (in a row, the right arrow). Enter picks a block. Use the arrow keys to choose its place; a screen reader tells you where it goes. Enter puts it down; without a chosen place it goes to the end of the program. Press T to go back to the list. To change a number in a block: arrow right to the number, Enter, type the number, Enter.",
   "new-blocks": "Blocks in this task",
   "explain-wiederhole":
     "“repeat … times”: the blocks inside run as many times as the number says. A block that repeats other blocks is called a loop. Change the number by clicking it or with the keyboard.",
@@ -1965,6 +2354,86 @@ var en_default = {
   "explain-predict-wiederhole":
     "“repeat … times”: the blocks inside run as often as the number says. A block that repeats other blocks is called a loop.",
   "explain-predict-gehe": "“move … pixels”: Kiko moves forward that many pixels and draws a line.",
+  "problem-html-start": "In the world html the start code is in world.config (html, css); “start” is null.",
+  "problem-html-code": "html and css are text, at most {max} characters.",
+  "problem-html-expect": "“erwartet” is a list of 1 to 20 expectations.",
+  "problem-html-selector": "The selector knows only element, #id, .class and spaces (inside).",
+  "fail-html-none": "There must be no “{selektor}”.",
+  "fail-html-count": "It needs at least {want}× “{selektor}”. Found: {found}.",
+  "fail-html-text": "“{selektor}” should say: {text}",
+  "fail-html-attr": '“{selektor}” needs {name}="{value}".',
+  "fail-html-style": "“{selektor}”: {prop} should be {value}. Now: {found}.",
+  "fail-html-unchecked": "Press “Check”.",
+  "describe-html": "Preview with {elements} elements.",
+  "html-code": "HTML",
+  "css-code": "CSS",
+  "html-preview": "Preview",
+  "html-check": "Check",
+  "solved-html": "Done! Your page fits.",
+  "html-reset": "Reset code",
+  "fail-syntax-html-comment": "HTML, line {line}: the comment <!-- is not closed with -->.",
+  "fail-syntax-html-no-gt": "HTML, line {line}: the tag <{tag} is missing its >.",
+  "fail-syntax-html-quote": "HTML, line {line}: in the tag <{tag}> a closing quotation mark is missing.",
+  "fail-syntax-html-unknown": "HTML, line {line}: this workshop does not know the tag <{tag}>. A typo?",
+  "fail-syntax-html-void-close": "HTML, line {line}: <{tag}> has no end tag. Leave out </{tag}>.",
+  "fail-syntax-html-stray": "HTML, line {line}: there is no open <{tag}> for </{tag}>.",
+  "fail-syntax-html-nesting":
+    "HTML, line {line}: </{tag}> comes too early. First <{open}> from line {openLine} must be closed with </{open}>.",
+  "fail-syntax-html-unclosed": "HTML, line {line}: <{tag}> is not closed. </{tag}> is missing.",
+  "fail-syntax-css-comment": "CSS, line {line}: the comment /* is not closed with */.",
+  "fail-syntax-css-unclosed":
+    "CSS, line {line}: the rule that starts here is not closed with }. Put } after its last property.",
+  "fail-syntax-css-selector": "CSS, line {line}: the selector is missing before {, for example h1.",
+  "fail-syntax-css-stray": "CSS, line {line}: there is no { for this }.",
+  "fail-syntax-css-brace":
+    "CSS, line {line}: the curly brackets are missing: properties go in { … } after the selector.",
+  "fail-syntax-css-colon": "CSS, line {line}: in “{decl}” the colon between property and value is missing.",
+  "fail-syntax-css-property": "CSS, line {line}: “{property}” is not the name of a property.",
+  "fail-syntax-css-semicolon": "CSS, line {line}: a semicolon (;) is missing after the value of {property}.",
+  "fail-syntax-css-value": "CSS, line {line}: {property} has no value.",
+  "problem-html-edit": "“bearbeiten” is beides, html or css.",
+  "failed-hidden": "On another page with your CSS it does not fit: {why}",
+  "html-locked": "read only",
+  "help-html": "How the world HTML and CSS works",
+  "help-html-write":
+    "Write HTML (what is on the page) and CSS (what it looks like) in the fields. The preview shows your page at once. The numbers on the left are the lines.",
+  "help-html-check":
+    "“Check” first looks at whether your code is written correctly. Then it looks at the page: what is there, and what does it look like? It does not compare letter by letter.",
+  "help-html-syntax":
+    "If “Check” finds a writing mistake (a syntax error), it names the line and the reason. Sometimes the mistake is one line earlier. Browsers often show a page despite mistakes; here you close every element you open and put every value in quotation marks. Only empty elements like <img> and <br> have no end tag.",
+  "help-html-safe":
+    "No JavaScript runs in the preview, and it loads nothing from the internet. Links do not open here.",
+  "help-html-keys": "With the keyboard: Tab jumps from one field to the next and to “Check”. Indent with spaces.",
+  "fail-html-attr-any": "“{selektor}” needs the attribute {name} with a value.",
+  "fail-syntax-html-mismatch":
+    "HTML, line {line}: </{tag}> does not match <{open}> from line {openLine}. Start tag and end tag need the same name.",
+  "fail-wall-after-goal":
+    "Kiko was at the goal already, but the program went on: now it stands at square ({x}, {y}) in front of a wall. The goal does not end the program. Let it move as often as it takes to reach the goal, or use “while not at goal?”.",
+  "help-categories":
+    "If a task has many blocks, they are sorted into groups on the left (“Move”, “Control”, “Questions”). Click a group to see its blocks.",
+  "fail-syntax-html-backslash": "HTML, line {line}: an end tag is written with /, not with \\, for example </p>.",
+  "fail-syntax-html-unquoted":
+    'HTML, line {line}: in the tag <{tag}> the value of {name} has no quotation marks. Write {name}="…".',
+  "fail-syntax-html-self-closing": "HTML, line {line}: <{tag}/> does not work: <{tag}> needs an end tag </{tag}>.",
+  "fail-syntax-css-unknown-property": "CSS, line {line}: there is no property “{property}” in CSS. A typo?",
+  "fail-syntax-css-colour":
+    "CSS, line {line}: “{value}” is not a colour CSS knows. CSS knows English names like red, green, blue.",
+  "fail-syntax-css-unit": "CSS, line {line}: {property} needs a unit after the number, for example 18px.",
+  "help-html-words":
+    'The words: an element is a start tag <p>, content and an end tag </p>. An attribute goes in the start tag and has a value in quotation marks: <a href="…">. In CSS the selector chooses what is styled (h1, p, .name for all with class="name"); in curly brackets come properties with their values: color: green;',
+  "fail-html-hint": "{text}",
+  "fail-syntax-html-equals": "HTML, line {line}: in the tag <{tag}> the = between {name} and its value is missing.",
+  "fail-syntax-html-in-p":
+    "HTML, line {line}: <{tag}> may not stand inside a paragraph <p> (line {openLine}). Close the paragraph first with </p>.",
+  "fail-syntax-html-li": "HTML, line {line}: a list item <li> only stands directly inside a list <ul> or <ol>.",
+  "fail-syntax-html-a-in-a":
+    "HTML, line {line}: a link <a> may not stand inside another link. Close the first one with </a> first.",
+  "fail-syntax-css-quote": "CSS, line {line}: a closing quotation mark is missing here.",
+  "fail-syntax-css-bracket": "CSS, line {line}: the ) for this ( is missing.",
+  "fail-syntax-css-stray-semicolon": "CSS, line {line}: this ; stands outside a rule. Leave it out.",
+  "problem-html-target": '“ziel” is { "html": …, "css": … } with at most 4000 characters each.',
+  "html-target": "This is how the page should look",
+  "html-yours": "Your page",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";
@@ -2052,3 +2521,4 @@ function main(argv) {
   return ok ? 0 : 1;
 }
 process.exitCode = main(process.argv.slice(2));
+export {};
