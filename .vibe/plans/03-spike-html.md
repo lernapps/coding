@@ -4,7 +4,7 @@
 # Archetype, as in the app's first plan. Allowed values: explainer, interactive, quiz.
 archetype: interactive
 # Current phase. Allowed values: explore, plan, code, commit.
-phase: code
+phase: commit
 # prePushFailures: failed pre-push runs of this increment, written by the hook.
 prePushFailures: 0
 # failedChecks: failed rules and runs, written by lernapps check and the hooks.
@@ -172,12 +172,13 @@ mehr Aufgaben, Playthroughs mit DOM, Autorenseite.
 - [x] css: html-css-1 und html-css-2 (verdeckte Fälle: CSS auf andere Seiten) mit Playthroughs (allein)
 - [x] Autorenseite für die Welt html (Beispiel, Schema-Doku in app.yaml) (allein)
 <!-- tasks: slices (6 added): one per competency, as written in Plan -->
-- [ ] **Checkpoint:** the pattern page, after the first slice. A slice in a pattern the app already has: show it to
+- [x] **Checkpoint:** the pattern page, after the first slice. A slice in a pattern the app already has: show it to
       the creator and go on. A new pattern: load skill `lernapps-learner-check`, do its learner check, fix what it
       finds, then ask the creator whether the others may follow it, and wait.
-- [ ] Update the content guide so that it describes the app as it is now (`app-content-matches`).
-- [ ] Run `npx --no -- lernapps check` until it passes.
-- [ ] Look at every changed screen, at 360 px and on a desktop, as "Look at the app" of skill `lernapps-cli` says.
+      Creator: Lernenden-Check (9. Klasse) und fachliche Prüfung über alle acht Aufgaben, Funde behoben; Person: Reparier-Aufgaben mit Zielbild, sichtbaren Fehlern und Fehlerzahl.
+- [x] Update the content guide so that it describes the app as it is now (`app-content-matches`).
+- [x] Run `npx --no -- lernapps check` until it passes.
+- [x] Look at every changed screen, at 360 px and on a desktop, as "Look at the app" of skill `lernapps-cli` says.
 
 ## Commit
 
@@ -188,22 +189,24 @@ mehr Aufgaben, Playthroughs mit DOM, Autorenseite.
 
 ### Tasks
 
-- [ ] Load skill `lernapps-github`. Push the branch, open the preview pull request and see its checks to green, as it
+- [x] Load skill `lernapps-github`. Push the branch, open the preview pull request and see its checks to green, as it
       says.
-- [ ] **Checkpoint:** publish. Show what the increment adds and the preview link. Ask whether it may go online. Stop
+- [x] **Checkpoint:** publish. Show what the increment adds and the preview link. Ask whether it may go online. Stop
       and wait for the yes.
-- [ ] Load skill `lernapps-commit`. Publish as skill `lernapps-github` says: the pull request squash-merged into
+      Creator: Orchestrator legte den Stand c2612fd zur Freigabe vor; die Person gab frei, PR #8 squash-gemergt (348e2cf).
+- [x] Load skill `lernapps-commit`. Publish as skill `lernapps-github` says: the pull request squash-merged into
       `main`, the run of `Pages` watched to its end.
-- [ ] Open the address the job `deploy` printed and confirm the new content. Never use a derived address.
-- [ ] The app is listed and its entry changes (school years, summary): load skill `lernapps-listing` and write the
+- [x] Open the address the job `deploy` printed and confirm the new content. Never use a derived address.
+- [x] (skipped: Eintrag pflegt der Orchestrator (Variante 1: Strang algorithmen bleibt, HTML 1 als Thema)) The app is listed and its entry changes (school years, summary): load skill `lernapps-listing` and write the
       changed entry. Else skip this task.
-- [ ] Fill the retrospective.
-- [ ] Commit this plan on `main` and push it. A push of only `.vibe/` publishes nothing.
-- [ ] The entry changed: open the pull request to the catalog as skill `lernapps-listing` says, without asking first,
+- [x] Fill the retrospective.
+- [x] (skipped: Kein direkter Push auf main; Plan kommt mit dem nächsten PR) Commit this plan on `main` and push it. A push of only `.vibe/` publishes nothing.
+- [x] (skipped: Eintrag pflegt der Orchestrator) The entry changed: open the pull request to the catalog as skill `lernapps-listing` says, without asking first,
       and see it to "bestanden". Else skip this task: `npx --no -- lernapps plan skip "entry unchanged"`.
-- [ ] **Checkpoint:** list. Tell the creator the result: the pull request and its result, or, when the entry did not
+- [x] **Checkpoint:** list. Tell the creator the result: the pull request and its result, or, when the entry did not
       change, that the catalog takes over the app by itself. Tick it with their reply.
-- [ ] If the plan changed since its last push, commit it on `main` and push again.
+      Creator: Orchestrator: Variante 1, Eintrag coding bleibt bei informatik/algorithmen; HTML 1 als Thema im Katalog.
+- [x] (skipped: Kein direkter Push auf main; Plan auf Branch increment/plan-03) If the plan changed since its last push, commit it on `main` and push again.
 
 ## Retrospective
 
@@ -211,12 +214,27 @@ mehr Aufgaben, Playthroughs mit DOM, Autorenseite.
 
 ### Phases reached
 
-<!-- Last phase completed, checkpoints passed. E.g. "commit; confirmed, published". -->
+commit; Spike (Checkpoint an den Orchestrator), Ausbau bestätigt, Prüfer (Lernende 9. Klasse, fachlich), Wunsch der
+Person (Zielbild), Veröffentlichen; PR #8 squash-gemergt (348e2cf), Pages-Lauf grün, live unter
+https://lernapps.net/coding/app/#html-1 bestätigt.
 
 ### Creator turns after the plan
 
-<!-- Number of creator messages after the confirmation, topic of each. Target: at most 3. -->
+Eine Nachricht der Person: Reparier-Aufgaben mit klarem Zielbild, sichtbaren Fehlern und klarer Fehlerzahl. Dazu
+Nachrichten des Orchestrators: Ausbau freigegeben, drei kleine Funde aus #495, Frage zu Strang und Kompetenzen im
+Katalog, Stopp bis zur Freigabe (vom Wunsch der Person überholt), Freigabe.
 
 ### Where I had to guess
 
-<!-- Each gap in plan, skills, content guide, messages or answers, and your choice. "None" if none. -->
+- Verdeckte Fälle als andere HTML-Seiten für das CSS der Lernenden (guess, im Plan; trägt html-8).
+- Strenger als der Browser: jedes Element geschlossen, Werte in Anführungszeichen; Tippfehler in Eigenschaften, Farben
+  und fehlende Einheiten als Fehler mit Zeile (guess nach dem Lernenden-Check; der fachliche Prüfer nennt es eher
+  Semantik als Syntax, die Meldungen sagen „gibt es nicht“ statt „Syntaxfehler“).
+- #495 „Ziel erreicht im langen Gang“: Programm läuft nach dem Ziel weiter, nur eine klarere Meldung (fachliche
+  Entscheidung, dem Orchestrator begründet).
+- Lücke: Meine erste Fassung der Reparier-Aufgabe hatte Fehler, die der Browser still repariert; erst der Wunsch der
+  Person führte zum Test „jeder Fehler einzeln gegen das Zielbild“. Jetzt im Leitfaden.
+- Lücke: Das Skript, das die Musterlösungs-DOMs erzeugt, musste mehrmals an die Workbench angepasst werden (data-href,
+  Zielbild-iframe). Ein Test, der DOM und Code im Browser abgleicht, wäre robuster.
+- Offen (Orchestrator nimmt es als Inkrement): Grundgerüst, „warum Inhalt und Darstellung trennen“, Fehlermeldungen
+  auf späterer Zeile.
