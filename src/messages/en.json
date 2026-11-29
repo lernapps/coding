@@ -342,10 +342,10 @@
   "kw-end-if": "END IF",
   "kw-command": "COMMAND {name}({params})",
   "kw-end-command": "END COMMAND",
-  "fail-not-like-struktogramm": "Your program does not match the structogram yet: from block {at} from the top it is different. Kiko may still do the right thing – but here your program should be built exactly like the template.",
-  "fail-not-like-pap": "Your program does not match the flowchart yet: from box {at} from the top it is different (“Start” is box 1). Kiko may still do the right thing – but here your program should be built exactly like the template.",
-  "fail-not-like-pseudocode": "Your program does not match the pseudocode yet: from line {at} it is different. Kiko may still do the right thing – but here your program should be built exactly like the template.",
-  "fail-choice-struktogramm": "This structogram does not match {from}: block {at} from the top is different. Compare block by block.",
+  "fail-not-like-struktogramm": "Kiko does the right thing. But your program is built differently from the structogram: from block {at} (from the top, left before right) it is different. Here it should be exactly like the template.",
+  "fail-not-like-pap": "Kiko does the right thing. But your program is built differently from the flowchart: from box {at} from the top it is different (“Start” is box 1). Here it should be exactly like the template.",
+  "fail-not-like-pseudocode": "Kiko does the right thing. But your program is built differently from the pseudocode: from line {at} it is different. Here it should be exactly like the template.",
+  "fail-choice-struktogramm": "This structogram does not match {from}: block {at} (from the top, left before right) is different. Compare box by box.",
   "fail-choice-pap": "This flowchart does not match {from}: box {at} from the top is different (“Start” is box 1). Follow the arrows and compare.",
   "fail-choice-pseudocode": "This pseudocode does not match {from}: line {at} is different. Compare line by line.",
   "fail-predict-no-view": "First choose the view that matches the blocks.",
@@ -385,5 +385,12 @@
   "choice-legend-template": "Which view matches the template?",
   "solved-choice-template": "Right! Both views say exactly the same. So Kiko does the same in both cases.",
   "phase-choice-template": "Choose the view that matches the template. Then press “Run”.",
-  "view-level": "Level {n}:"
+  "view-level": "Level {n}:",
+  "fail-not-like-nesting-struktogramm": "Kiko does the right thing. But in the structogram block {at} (from the top, left before right) stands somewhere else: inside a loop or selection instead of after it, or the other way round. Check which block it is in for you.",
+  "fail-not-like-nesting-pap": "Kiko does the right thing. But in the flowchart box {at} from the top (“Start” is box 1) stands somewhere else: inside a loop instead of after it, or the other way round. Check which block it is in for you.",
+  "fail-not-like-nesting-pseudocode": "Kiko does the right thing. But line {at} is indented differently in the pseudocode: it belongs inside a loop or selection instead of after it, or the other way round. Check which block it is in for you.",
+  "fail-choice-nesting-struktogramm": "This structogram does not match {from}: block {at} (from the top, left before right) has the right words but stands somewhere else: inside a loop instead of after it, or the other way round. Look at what is indented right of the bar.",
+  "fail-choice-nesting-pap": "This flowchart does not match {from}: box {at} from the top (“Start” is box 1) has the right words but stands somewhere else: inside a loop instead of after it, or the other way round. Follow the arrows: where does the path go after this box?",
+  "fail-choice-nesting-pseudocode": "This pseudocode does not match {from}: line {at} has the right words but is indented differently: inside a loop or selection instead of after it, or the other way round.",
+  "help-choice-run-template": "Press “Run”: Kiko runs the program of the template. Then you see whether your choice matches."
 }

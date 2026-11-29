@@ -165,9 +165,9 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   (oder mit `vorlage` eine andere Darstellung, dann ohne Blöcke), Lernende wählen unter 4 Darstellungen; die falschen
   sind typische Fehler (Drehrichtung, Zahl, was in der Schleife steht, DANN/SONST, fehlendes „nicht“). Reihenfolge aus
   Seed und Aufgaben-id. Die Rückmeldung nennt den ersten anderen Strukturblock/Kasten/die erste andere Zeile
-  (`fail-choice-<ansicht>`). Beispiel `struktogramm-1.json`, Playthroughs `struktogramm-1-*.yaml`.
+  (`fail-choice-<ansicht>`); stimmen die Worte und nur die Stelle (in der Schleife oder danach) nicht, sagt sie das (`fail-choice-nesting-<ansicht>`, ebenso `fail-not-like-nesting-<ansicht>`). Jeder Aufgabentext erklärt die Sinnbilder, die die Seite zeigt (Seiten werden einzeln geöffnet). Das graue Zielbild der Turtle ist bei der Auswahl verdeckt (es verriete die Drehrichtung). Beispiel `struktogramm-1.json`, Playthroughs `struktogramm-1-*.yaml`.
 - **Nach-Vorlage-bauen-Muster** (`vorlage`, Prüfung `wie-vorlage` plus die Prüfung der Welt, `ansichten` mit derselben
-  Ansicht): Lernende bauen das Programm der Vorlage in Blöcken; vor dem Lauf prüft die Werkstatt den Aufbau
+  Ansicht): Lernende bauen das Programm der Vorlage in Blöcken; nach dem Lauf (erst sehen, was das Programm tut) prüft die Werkstatt den Aufbau
   (`fail-not-like-<ansicht>`, mit dem Satz, dass Kiko trotzdem das Richtige tun kann: gleichwertige Programme gelten hier nicht). Hinweise fragen, statt die Vorlage vorzulesen. Modelllösung = `vorlage.programm`. Beispiel `struktogramm-2.json`.
 
 ## Figures

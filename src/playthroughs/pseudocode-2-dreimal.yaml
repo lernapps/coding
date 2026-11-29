@@ -1,5 +1,6 @@
 # yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
-# Erst 60, dann 120 Pixel: Das Bild ist ein gedrehtes Rechteck, und Zeile 2 passt nicht zum Pseudocode.
+# „wiederhole 3 mal“ statt 2: Kiko fährt das Rechteck zum Teil zweimal ab, das Bild stimmt. Aber Zeile 1 passt
+# nicht zum Pseudocode.
 seed: 1
 route: pseudocode-2
 steps:
@@ -14,12 +15,12 @@ steps:
                 [
                   {
                     "s": "repeat",
-                    "times": { "e": "num", "value": 2 },
+                    "times": { "e": "num", "value": 3 },
                     "body":
                       [
-                        { "s": "cmd", "name": "gehe", "args": [{ "e": "num", "value": 60 }] },
-                        { "s": "cmd", "name": "drehe-rechts-um", "args": [{ "e": "num", "value": 90 }] },
                         { "s": "cmd", "name": "gehe", "args": [{ "e": "num", "value": 120 }] },
+                        { "s": "cmd", "name": "drehe-rechts-um", "args": [{ "e": "num", "value": 90 }] },
+                        { "s": "cmd", "name": "gehe", "args": [{ "e": "num", "value": 60 }] },
                         { "s": "cmd", "name": "drehe-rechts-um", "args": [{ "e": "num", "value": 90 }] },
                       ],
                   },
@@ -34,6 +35,6 @@ steps:
         phase: done,
         solved: false,
         attempts: 1,
-        verdict: { ok: false, test: 0, why: { "key": "fail-not-like-pseudocode", "params": { "at": 2 } } },
+        verdict: { ok: false, test: 0, why: { "key": "fail-not-like-pseudocode", "params": { "at": 1 } } },
       }
-    announce: "Dein Programm passt noch nicht zum Pseudocode: Ab Zeile 2 ist es anders. Vielleicht tut Kiko trotzdem das Richtige – hier soll dein Programm aber genau wie die Vorlage aufgebaut sein."
+    announce: "Kiko tut das Richtige. Aber dein Programm ist anders aufgebaut als der Pseudocode: Ab Zeile 1 ist es anders. Hier soll es genau wie die Vorlage sein."

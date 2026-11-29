@@ -1,5 +1,6 @@
 # yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
-# In der ersten Schleife fehlt das „nicht“: Die Raute fragt aber „nicht Wand voraus?“.
+# Die zweite Schleife fragt „nicht Wand voraus?“ statt „nicht am Ziel?“: Kiko bleibt am Ziel stehen, weil dahinter eine
+# Wand ist. Der Aufbau ist aber anders als im Plan; die Werkstatt nennt den 5. Kasten.
 seed: 1
 route: pap-2
 steps:
@@ -14,13 +15,13 @@ steps:
                 [
                   {
                     "s": "while",
-                    "cond": { "e": "sense", "name": "wand-voraus", "args": [] },
+                    "cond": { "e": "not", "a": { "e": "sense", "name": "wand-voraus", "args": [] } },
                     "body": [{ "s": "cmd", "name": "vorwaerts", "args": [] }],
                   },
                   { "s": "cmd", "name": "rechts", "args": [] },
                   {
                     "s": "while",
-                    "cond": { "e": "not", "a": { "e": "sense", "name": "am-ziel", "args": [] } },
+                    "cond": { "e": "not", "a": { "e": "sense", "name": "wand-voraus", "args": [] } },
                     "body": [{ "s": "cmd", "name": "vorwaerts", "args": [] }],
                   },
                 ],
@@ -34,6 +35,6 @@ steps:
         phase: done,
         solved: false,
         attempts: 1,
-        verdict: { ok: false, test: 0, why: { "key": "fail-not-like-pap", "params": { "at": 2 } } },
+        verdict: { ok: false, test: 0, why: { "key": "fail-not-like-pap", "params": { "at": 5 } } },
       }
-    announce: "Dein Programm passt noch nicht zum Programmablaufplan: Ab dem 2. Kasten von oben ist es anders („Start“ ist der 1.). Vielleicht tut Kiko trotzdem das Richtige – hier soll dein Programm aber genau wie die Vorlage aufgebaut sein."
+    announce: "Kiko tut das Richtige. Aber dein Programm ist anders aufgebaut als der Programmablaufplan: Ab dem 5. Kasten von oben ist es anders („Start“ ist der 1.). Hier soll es genau wie die Vorlage sein."

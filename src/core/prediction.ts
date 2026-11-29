@@ -8,7 +8,7 @@
 import { configAt, testCount, VIEWS, type Challenge, type TestResult } from "./challenge.ts";
 import { fitProblems } from "./fits.ts";
 import { runToEnd, type Run } from "./interpreter.ts";
-import { blocksOf, countOf, firstDifference, programProblems, type Program, type Stmt } from "./ir.ts";
+import { blocksOf, countOf, differenceOf, firstDifference, programProblems, type Program, type Stmt } from "./ir.ts";
 import { isObject, type Json, type Msg, type Problem } from "./json.ts";
 import { worldOf } from "./worlds/index.ts";
 import type { LabyrinthConfig, LabyrinthState } from "./worlds/labyrinth.ts";
@@ -41,10 +41,12 @@ function judgeChoice(c: Challenge, chosen: number, seed: number): TestResult {
   const option = optionsOf(c, seed)[chosen];
   if (option === undefined || c.start === null) return { ok: false, why: { key: "fail-predict-no-view" } };
   const view = c.vorhersage?.ansicht ?? "pseudocode";
-  const at = firstDifference(option, c.start, countOf(view));
+  const d = differenceOf(option, c.start, countOf(view));
   // compared with the template when there is one (the blocks are hidden then), else with the blocks
   const from = `from-${c.vorlage?.ansicht ?? "bloecke"}`;
-  return at === null ? { ok: true } : { ok: false, why: { key: `fail-choice-${view}`, params: { at, from } } };
+  if (d === null) return { ok: true };
+  const key = `fail-choice-${d.nesting ? "nesting-" : ""}${view}`;
+  return { ok: false, why: { key, params: { at: d.at, from } } };
 }
 
 /** The fields of the run after the start, as "x,y" from 0. */

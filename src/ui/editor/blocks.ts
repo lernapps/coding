@@ -131,7 +131,9 @@ export function toolboxOf(
     [
       "category-move",
       COLOURS.move,
-      blocks.filter((b) => !control.includes(b) && Blockly.Blocks[b]?.["output"] === undefined && !isSensor(b)),
+      blocks.filter(
+        (b) => !control.includes(b) && b !== "nicht" && Blockly.Blocks[b]?.["output"] === undefined && !isSensor(b),
+      ),
     ],
     ["category-control", COLOURS.control, blocks.filter((b) => control.includes(b))],
     ["category-sense", COLOURS.sense, blocks.filter((b) => isSensor(b) || b === "nicht")],

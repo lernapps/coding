@@ -12,6 +12,10 @@ steps:
         solved: false,
         attempts: 1,
         verdict:
-          { ok: false, test: 1, why: { "key": "fail-choice-pap", "params": { "at": 5, "from": "from-struktogramm" } } },
+          {
+            ok: false,
+            test: 1,
+            why: { "key": "fail-choice-nesting-pap", "params": { "at": 5, "from": "from-struktogramm" } },
+          },
       }
-    announce: "Dieser Programmablaufplan passt nicht zum Struktogramm: Der 5. Kasten von oben ist anders („Start“ ist der 1.). Folge den Pfeilen und vergleiche."
+    announce: "Dieser Programmablaufplan passt nicht zum Struktogramm: Der 5. Kasten von oben („Start“ ist der 1.) hat die richtigen Worte, steht aber an einer anderen Stelle: in einer Schleife statt danach, oder umgekehrt. Folge den Pfeilen: Wohin geht es nach diesem Kasten?"

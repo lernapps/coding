@@ -6,8 +6,8 @@
     "en": "Build from the structogram"
   },
   "task": {
-    "de": "Die Vorlage ist ein Struktogramm. Bau mit den Blöcken genau dieses Programm. Der Kasten mit dem Dreieck ist eine Verzweigung: links steht, was bei „ja“ passiert, rechts, was bei „nein“ passiert. Unter den Blöcken siehst du dein eigenes Struktogramm.",
-    "en": "The template is a structogram. Build exactly this program with the blocks. The box with the triangle is a selection: on the left what happens for “yes”, on the right for “no”. Below the blocks you see your own structogram."
+    "de": "Die Vorlage ist ein Struktogramm. Bau mit den Blöcken genau dieses Programm. Eine Schleife mit „solange“ sieht aus wie eine mit „wiederhole“: oben steht die Bedingung, rechts vom Balken, was wiederholt wird. Der Kasten mit dem Dreieck ist eine Verzweigung: links steht, was bei „ja“ passiert, rechts, was bei „nein“ passiert. Unter den Blöcken siehst du dein eigenes Struktogramm.",
+    "en": "The template is a structogram. Build exactly this program with the blocks. A loop with “while” looks like one with “repeat”: the condition is at the top, what is repeated right of the bar. The box with the triangle is a selection: on the left what happens for “yes”, on the right for “no”. Below the blocks you see your own structogram."
   },
   "world": {
     "type": "labyrinth",

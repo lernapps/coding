@@ -147,9 +147,15 @@ describe("template (wie-vorlage)", () => {
     expect(c).toBeDefined();
     if (c === undefined || solution === undefined) return;
     expect(firstFailure(c, solution)).toBeNull();
-    // the same blocks, but "rechts" for "links" in the yes part: block 3 from the top (while, if, then)
-    const other = JSON.parse(JSON.stringify(solution).replace('"links"', '"rechts"'));
-    expect(firstFailure(c, other)?.why).toEqual({ key: "fail-not-like-struktogramm", params: { at: 3 } });
+    // the question turned round ("wenn nicht Wand voraus dann vorwärts sonst links"): Kiko reaches the goal, but the
+    // second block from the top differs
+    const other = JSON.parse(
+      JSON.stringify(solution).replace(
+        '{"e":"sense","name":"wand-voraus","args":[]},"then":[{"s":"cmd","name":"links","args":[]}],"else":[{"s":"cmd","name":"vorwaerts","args":[]}]',
+        '{"e":"not","a":{"e":"sense","name":"wand-voraus","args":[]}},"then":[{"s":"cmd","name":"vorwaerts","args":[]}],"else":[{"s":"cmd","name":"links","args":[]}]',
+      ),
+    );
+    expect(firstFailure(c, other)).toEqual({ test: 0, why: { key: "fail-not-like-struktogramm", params: { at: 2 } } });
   });
   it("counts the lines of the pseudocode with their ends", () => {
     const fw = { s: "cmd", name: "vorwaerts", args: [] };

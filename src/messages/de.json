@@ -342,10 +342,10 @@
   "kw-end-if": "ENDE WENN",
   "kw-command": "BEFEHL {name}({params})",
   "kw-end-command": "ENDE BEFEHL",
-  "fail-not-like-struktogramm": "Dein Programm passt noch nicht zum Struktogramm: Ab dem {at}. Strukturblock von oben ist es anders. Vielleicht tut Kiko trotzdem das Richtige – hier soll dein Programm aber genau wie die Vorlage aufgebaut sein.",
-  "fail-not-like-pap": "Dein Programm passt noch nicht zum Programmablaufplan: Ab dem {at}. Kasten von oben ist es anders („Start“ ist der 1.). Vielleicht tut Kiko trotzdem das Richtige – hier soll dein Programm aber genau wie die Vorlage aufgebaut sein.",
-  "fail-not-like-pseudocode": "Dein Programm passt noch nicht zum Pseudocode: Ab Zeile {at} ist es anders. Vielleicht tut Kiko trotzdem das Richtige – hier soll dein Programm aber genau wie die Vorlage aufgebaut sein.",
-  "fail-choice-struktogramm": "Dieses Struktogramm passt nicht {from}: Der {at}. Strukturblock von oben ist anders. Vergleiche Block für Block.",
+  "fail-not-like-struktogramm": "Kiko tut das Richtige. Aber dein Programm ist anders aufgebaut als das Struktogramm: Ab dem {at}. Strukturblock (von oben, links vor rechts) ist es anders. Hier soll es genau wie die Vorlage sein.",
+  "fail-not-like-pap": "Kiko tut das Richtige. Aber dein Programm ist anders aufgebaut als der Programmablaufplan: Ab dem {at}. Kasten von oben ist es anders („Start“ ist der 1.). Hier soll es genau wie die Vorlage sein.",
+  "fail-not-like-pseudocode": "Kiko tut das Richtige. Aber dein Programm ist anders aufgebaut als der Pseudocode: Ab Zeile {at} ist es anders. Hier soll es genau wie die Vorlage sein.",
+  "fail-choice-struktogramm": "Dieses Struktogramm passt nicht {from}: Der {at}. Strukturblock (von oben, links vor rechts) ist anders. Vergleiche Kasten für Kasten.",
   "fail-choice-pap": "Dieser Programmablaufplan passt nicht {from}: Der {at}. Kasten von oben ist anders („Start“ ist der 1.). Folge den Pfeilen und vergleiche.",
   "fail-choice-pseudocode": "Dieser Pseudocode passt nicht {from}: Zeile {at} ist anders. Vergleiche Zeile für Zeile.",
   "fail-predict-no-view": "Wähl zuerst die Darstellung, die zu den Blöcken passt.",
@@ -385,5 +385,12 @@
   "choice-legend-template": "Welche Darstellung passt zur Vorlage?",
   "solved-choice-template": "Richtig! Beide Darstellungen sagen genau dasselbe. Kiko macht deshalb in beiden Fällen dasselbe.",
   "phase-choice-template": "Wähl die Darstellung, die zur Vorlage passt. Dann drück „Start“.",
-  "view-level": "Ebene {n}:"
+  "view-level": "Ebene {n}:",
+  "fail-not-like-nesting-struktogramm": "Kiko tut das Richtige. Aber im Struktogramm steht der {at}. Strukturblock (von oben, links vor rechts) an einer anderen Stelle: in einer Schleife oder Verzweigung statt danach, oder umgekehrt. Prüf, in welchem Block er bei dir steckt.",
+  "fail-not-like-nesting-pap": "Kiko tut das Richtige. Aber im Programmablaufplan steht der {at}. Kasten von oben („Start“ ist der 1.) an einer anderen Stelle: in einer Schleife statt danach, oder umgekehrt. Prüf, in welchem Block er bei dir steckt.",
+  "fail-not-like-nesting-pseudocode": "Kiko tut das Richtige. Aber Zeile {at} ist im Pseudocode anders eingerückt: Sie gehört in eine Schleife oder Verzweigung statt danach, oder umgekehrt. Prüf, in welchem Block sie bei dir steckt.",
+  "fail-choice-nesting-struktogramm": "Dieses Struktogramm passt nicht {from}: Der {at}. Strukturblock (von oben, links vor rechts) hat die richtigen Worte, steht aber an einer anderen Stelle: in einer Schleife statt danach, oder umgekehrt. Achte darauf, was rechts vom Balken eingerückt ist.",
+  "fail-choice-nesting-pap": "Dieser Programmablaufplan passt nicht {from}: Der {at}. Kasten von oben („Start“ ist der 1.) hat die richtigen Worte, steht aber an einer anderen Stelle: in einer Schleife statt danach, oder umgekehrt. Folge den Pfeilen: Wohin geht es nach diesem Kasten?",
+  "fail-choice-nesting-pseudocode": "Dieser Pseudocode passt nicht {from}: Zeile {at} hat die richtigen Worte, ist aber anders eingerückt: in einer Schleife oder Verzweigung statt danach, oder umgekehrt.",
+  "help-choice-run-template": "Drück „Start“: Kiko führt das Programm der Vorlage aus. Danach siehst du, ob deine Wahl passt."
 }

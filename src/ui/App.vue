@@ -392,7 +392,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
           <summary>{{ t("help") }}</summary>
           <ul v-if="choosing && c.vorlage !== undefined">
             <li>{{ t("help-choice-template") }}</li>
-            <li>{{ t("help-choice-run") }}</li>
+            <li>{{ t("help-choice-run-template") }}</li>
           </ul>
           <ul v-else-if="choosing">
             <li>{{ t("help-choice-read") }}</li>
@@ -468,7 +468,11 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
           </button>
         </div>
       </div>
-      <div v-else class="columns" :class="{ wide: choosing && c.vorlage !== undefined }">
+      <div
+        v-else
+        class="columns"
+        :class="{ wide: choosing && c.vorlage !== undefined, 'blocks-first': choosing && c.vorlage === undefined }"
+      >
         <div class="stage">
           <div v-if="tests > 1" class="tabs" role="tablist" :aria-label="t('tests-label')" @keydown="onTabKey">
             <button
@@ -513,7 +517,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
               :label="description"
               :still="still"
               :predicted="predicting && !choosing && c.world.type === 'labyrinth' ? predictedWay : undefined"
-              :hide-target="predicting && !choosing"
+              :hide-target="predicting"
               :wrong="wrongField"
               @field="onField"
             />
@@ -683,6 +687,12 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
 }
 .columns.wide #raetsel-panel {
   max-width: 30rem;
+}
+/* a choice beside blocks, on a narrow screen: the blocks first, so that they stand above the views to compare */
+@media (max-width: 51.99rem) {
+  .columns.blocks-first .workbench {
+    order: -1;
+  }
 }
 .scroll-hint {
   display: none;

@@ -9,6 +9,7 @@ import {
   MAX_LINK,
   judgeRun,
   programVerdict,
+  templateVerdict,
   testCount,
   type Challenge,
 } from "./challenge.ts";
@@ -190,6 +191,16 @@ function settle(state: State, c: Challenge): State {
     };
   }
   if (state.test < testCount(c)) return begun({ ...state, results, test: state.test + 1 }, c);
+  // Every test case passed: a template's structure is checked last, so that the run showed what the program does.
+  const template = isPrediction(c) ? null : templateVerdict(c, state.program);
+  if (template !== null)
+    return {
+      ...state,
+      results,
+      attempts: state.attempts + 1,
+      phase: "done",
+      verdict: { ok: false, test: 0, why: template },
+    };
   return {
     ...state,
     results,

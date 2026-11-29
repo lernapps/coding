@@ -6,8 +6,8 @@
     "en": "Which structogram matches?"
   },
   "task": {
-    "de": "Ein Struktogramm zeigt ein Programm als Kästen: Jeder Befehl ist ein Kasten, eine Wiederholung umschließt die Kästen, die sie wiederholt. Wähl das Struktogramm, das genau dasselbe sagt wie die Blöcke. Dann drück „Start“.",
-    "en": "A structogram shows a program as boxes: each command is a box, a loop wraps the boxes it repeats. Choose the structogram that says exactly the same as the blocks. Then press “Run”."
+    "de": "Ein Struktogramm zeigt ein Programm als Kästen, die Strukturblöcke. Jeder Befehl ist ein Kasten. Eine Wiederholung ist ein Kasten mit einem Balken links: Was rechts vom Balken eingerückt steht, wird wiederholt. Wähl das Struktogramm, das genau dasselbe sagt wie die Blöcke. Dann drück „Start“.",
+    "en": "A structogram shows a program as boxes, the structure blocks. Each command is a box. A loop is a box with a bar on the left: what is indented right of the bar is repeated. Choose the structogram that says exactly the same as the blocks. Then press “Run”."
   },
   "world": {
     "type": "labyrinth",

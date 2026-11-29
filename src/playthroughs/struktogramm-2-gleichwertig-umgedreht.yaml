@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
-# Bei „ja“ dreht sich Kiko nach rechts statt nach links: Das Programm passt nicht zum Struktogramm.
-# Die Werkstatt prüft das vor dem Lauf und nennt den 3. Strukturblock.
+# Die Frage umgedreht: „wenn nicht Wand voraus dann vorwärts sonst links“. Kiko kommt ans Ziel, aber der Aufbau
+# ist anders als im Struktogramm. Die Werkstatt prüft das nach dem Lauf und nennt den 2. Strukturblock.
 seed: 1
 route: struktogramm-2
 steps:
@@ -20,9 +20,9 @@ steps:
                       [
                         {
                           "s": "if",
-                          "cond": { "e": "sense", "name": "wand-voraus", "args": [] },
-                          "then": [{ "s": "cmd", "name": "rechts", "args": [] }],
-                          "else": [{ "s": "cmd", "name": "vorwaerts", "args": [] }],
+                          "cond": { "e": "not", "a": { "e": "sense", "name": "wand-voraus", "args": [] } },
+                          "then": [{ "s": "cmd", "name": "vorwaerts", "args": [] }],
+                          "else": [{ "s": "cmd", "name": "links", "args": [] }],
                         },
                       ],
                   },
@@ -37,6 +37,6 @@ steps:
         phase: done,
         solved: false,
         attempts: 1,
-        verdict: { ok: false, test: 0, why: { "key": "fail-not-like-struktogramm", "params": { "at": 3 } } },
+        verdict: { ok: false, test: 0, why: { "key": "fail-not-like-struktogramm", "params": { "at": 2 } } },
       }
-    announce: "Dein Programm passt noch nicht zum Struktogramm: Ab dem 3. Strukturblock von oben ist es anders. Vielleicht tut Kiko trotzdem das Richtige – hier soll dein Programm aber genau wie die Vorlage aufgebaut sein."
+    announce: "Kiko tut das Richtige. Aber dein Programm ist anders aufgebaut als das Struktogramm: Ab dem 2. Strukturblock (von oben, links vor rechts) ist es anders. Hier soll es genau wie die Vorlage sein."

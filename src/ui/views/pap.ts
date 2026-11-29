@@ -167,6 +167,16 @@ function lay(stmts: readonly Stmt[], cx: number, y: number, f: Flow, w: Words): 
           ],
           arrow: true,
         });
+        // an arrow head halfway up the way back, so that it reads as a way and not as a frame
+        const back = cx - half - SIDE / 2;
+        const midway = (end + entry) / 2;
+        f.edges.push({
+          points: [
+            [back, midway + 6],
+            [back, midway - 6],
+          ],
+          arrow: true,
+        });
         const out = end + GAP;
         f.edges.push({
           points: [

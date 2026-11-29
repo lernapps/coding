@@ -6,8 +6,8 @@
     "en": "From pseudocode to structogram"
   },
   "task": {
-    "de": "Die Vorlage ist Pseudocode. Welches Struktogramm sagt genau dasselbe? Wähl es aus, dann drück „Start“: Kiko malt, was das Programm sagt.",
-    "en": "The template is pseudocode. Which structogram says exactly the same? Choose it, then press “Run”: Kiko draws what the program says."
+    "de": "Die Vorlage ist Pseudocode. Welches Struktogramm sagt genau dasselbe? Im Struktogramm steht, was wiederholt wird, eingerückt rechts vom Balken der Wiederholung. Wähl es aus, dann drück „Start“: Kiko malt, was die Vorlage sagt.",
+    "en": "The template is pseudocode. Which structogram says exactly the same? In a structogram, what is repeated is indented right of the bar of the loop. Choose it, then press “Run”: Kiko draws what the template says."
   },
   "world": {
     "type": "turtle",
@@ -47,8 +47,8 @@
         ]
       },
       "start": {
-        "x": 50,
-        "y": 80,
+        "x": 88,
+        "y": 150,
         "winkel": 0
       }
     }

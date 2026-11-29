@@ -246,10 +246,23 @@ function partsOf(program: Program, by: Count): string[] {
  * structure.
  */
 export function firstDifference(a: Program, b: Program, by: Count = "lines"): number | null {
+  return differenceOf(a, b, by)?.at ?? null;
+}
+
+/**
+ * Where two programs first differ (as `firstDifference`), and whether the part there says the same and only stands at
+ * another depth: inside a loop or a selection instead of after it, or the reverse.
+ */
+export function differenceOf(a: Program, b: Program, by: Count = "lines"): { at: number; nesting: boolean } | null {
   const x = partsOf(a, by);
   const y = partsOf(b, by);
   const count = (list: string[], i: number): number => list.slice(0, i).filter((k) => !k.startsWith("-")).length;
-  for (let i = 0; i < Math.max(x.length, y.length); i++) if (x[i] !== y[i]) return count(x, i) + 1;
+  const bare = (k: string | undefined): string | undefined => k?.replace(/,?"depth":\d+/, "");
+  for (let i = 0; i < Math.max(x.length, y.length); i++)
+    if (x[i] !== y[i]) {
+      const nesting = x[i]?.startsWith("{") === true && bare(x[i]) === bare(y[i]);
+      return { at: count(x, i) + 1, nesting };
+    }
   return null;
 }
 

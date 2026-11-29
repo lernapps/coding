@@ -6,8 +6,8 @@
     "en": "From structogram to flowchart"
   },
   "task": {
-    "de": "Dasselbe Programm kann man verschieden darstellen. Die Vorlage ist ein Struktogramm. Welcher Programmablaufplan sagt genau dasselbe? Wähl ihn aus, dann drück „Start“: Kiko führt das Programm aus.",
-    "en": "The same program can be shown in different ways. The template is a structogram. Which flowchart says exactly the same? Choose it, then press “Run”: Kiko runs the program."
+    "de": "Dasselbe Programm kann man verschieden darstellen. Die Vorlage ist ein Struktogramm. Welcher Programmablaufplan sagt genau dasselbe? Denk daran: Aus „wiederhole“ werden im Plan zwei Schleifenbegrenzungen, aus „solange“ eine Raute mit einem Weg zurück. Wähl ihn aus, dann drück „Start“: Kiko führt das Programm der Vorlage aus.",
+    "en": "The same program can be shown in different ways. The template is a structogram. Which flowchart says exactly the same? Remember: in the chart, “repeat” becomes two loop limits, and “while” becomes a diamond with a way back. Choose it, then press “Run”: Kiko runs the program of the template."
   },
   "world": {
     "type": "labyrinth",

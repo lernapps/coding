@@ -2,7 +2,7 @@
 // checks. This validator follows the schema and is the one the workshop runs (no schema library: those compile code
 // with `new Function`); src/core/challenge.test.ts keeps both alike.
 import { fitProblems } from "./fits.ts";
-import { blocksOf, emptySlot, programProblems, countOf, firstDifference, type Program } from "./ir.ts";
+import { blocksOf, emptySlot, programProblems, countOf, differenceOf, type Program } from "./ir.ts";
 import { runToEnd, type Run } from "./interpreter.ts";
 import { isInt, isObject, type Json, type Msg, type Problem } from "./json.ts";
 import { predictionProblems } from "./prediction.ts";
@@ -238,11 +238,6 @@ export function programVerdict(c: Challenge, program: Program): Msg | null {
   const max = c.limits.blocks;
   if (max !== undefined && blocks.length > max)
     return { key: "fail-too-many-blocks", params: { used: blocks.length, max } };
-  const template = c.checks.includes("wie-vorlage") ? c.vorlage : undefined;
-  if (template !== undefined) {
-    const at = firstDifference(program, template.programm, countOf(template.ansicht));
-    if (at !== null) return { key: `fail-not-like-${template.ansicht}`, params: { at } };
-  }
   for (const check of c.checks)
     if (check.startsWith("benutzt-block:") && !blocks.includes(check.slice(14)))
       return { key: "fail-missing-block", params: { block: check.slice(14) } };
@@ -260,5 +255,18 @@ export function firstFailure(c: Challenge, program: Program): { test: number; wh
     const result = judgeRun(c, world, n, run);
     if (!result.ok) return { test: n, why: result.why ?? { key: "fail-limit" }, run };
   }
-  return null;
+  const template = templateVerdict(c, program);
+  return template === null ? null : { test: 0, why: template };
+}
+
+/**
+ * The check "wie-vorlage", after every test case passed (so that learners see what their program does first): the
+ * first part where the program is built otherwise than the template, and whether only its place differs.
+ */
+export function templateVerdict(c: Challenge, program: Program): Msg | null {
+  const template = c.checks.includes("wie-vorlage") ? c.vorlage : undefined;
+  if (template === undefined) return null;
+  const d = differenceOf(program, template.programm, countOf(template.ansicht));
+  if (d === null) return null;
+  return { key: `fail-not-like-${d.nesting ? "nesting-" : ""}${template.ansicht}`, params: { at: d.at } };
 }

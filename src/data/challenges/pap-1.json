@@ -6,8 +6,8 @@
     "en": "Which flowchart matches?"
   },
   "task": {
-    "de": "Ein Programmablaufplan zeigt ein Programm als Weg mit Pfeilen: von „Start“ bis „Ende“. Eine Wiederholung steht zwischen zwei Kästen mit abgeschrägten Ecken, den Schleifenbegrenzungen: Der obere sagt, wie oft; der untere schließt die Wiederholung. Was dazwischen steht, wird wiederholt. Wähl den Plan, der genau dasselbe sagt wie die Blöcke. Dann drück „Start“.",
-    "en": "A flowchart shows a program as a path with arrows, from “Start” to “End”. A loop stands between two boxes with cut corners, the loop limits: the top one says how often, the bottom one closes the loop. What is between them is repeated. Choose the chart that says exactly the same as the blocks. Then press “Run”."
+    "de": "Ein Programmablaufplan zeigt ein Programm als Weg mit Pfeilen, vom Oval „Start“ bis zum Oval „Ende“. Jeder Befehl steht in einem Rechteck. Eine Wiederholung steht zwischen zwei Schleifenbegrenzungen (Kästen mit abgeschrägten Ecken): Oben steht, wie oft; nach der unteren geht es wieder nach oben. Wähl den Plan, der dasselbe sagt wie die Blöcke. Dann drück „Start“.",
+    "en": "A flowchart shows a program as a path with arrows, from the oval “Start” to the oval “End”. Each command is in a rectangle. A loop stands between two loop limits (boxes with cut corners): the top one says how often; after the bottom one the path goes back up. Choose the chart that says the same as the blocks. Then press “Run”."
   },
   "world": {
     "type": "turtle",
@@ -47,7 +47,7 @@
         ]
       },
       "start": {
-        "x": 50,
+        "x": 65,
         "y": 150,
         "winkel": 0
       }

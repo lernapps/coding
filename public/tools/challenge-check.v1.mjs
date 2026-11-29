@@ -1,4 +1,4 @@
-// source: f7c69982f572336b
+// source: ad1eb903d509ee7f
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -307,10 +307,25 @@ function partsOf(program, by) {
  * structure.
  */
 function firstDifference(a, b, by = "lines") {
+  return differenceOf(a, b, by)?.at ?? null;
+}
+/**
+ * Where two programs first differ (as `firstDifference`), and whether the part there says the same and only stands at
+ * another depth: inside a loop or a selection instead of after it, or the reverse.
+ */
+function differenceOf(a, b, by = "lines") {
   const x = partsOf(a, by);
   const y = partsOf(b, by);
   const count = (list, i) => list.slice(0, i).filter((k) => !k.startsWith("-")).length;
-  for (let i = 0; i < Math.max(x.length, y.length); i++) if (x[i] !== y[i]) return count(x, i) + 1;
+  const bare = (k) => k?.replace(/,?"depth":\d+/, "");
+  for (let i = 0; i < Math.max(x.length, y.length); i++)
+    if (x[i] !== y[i]) {
+      const nesting = x[i]?.startsWith("{") === true && bare(x[i]) === bare(y[i]);
+      return {
+        at: count(x, i) + 1,
+        nesting,
+      };
+    }
   return null;
 }
 /** How the view `ansicht` counts its parts. */
@@ -1814,15 +1829,6 @@ function programVerdict(c, program) {
         max,
       },
     };
-  const template = c.checks.includes("wie-vorlage") ? c.vorlage : void 0;
-  if (template !== void 0) {
-    const at = firstDifference(program, template.programm, countOf(template.ansicht));
-    if (at !== null)
-      return {
-        key: `fail-not-like-${template.ansicht}`,
-        params: { at },
-      };
-  }
   for (const check of c.checks)
     if (check.startsWith("benutzt-block:") && !blocks.includes(check.slice(14)))
       return {
@@ -1858,7 +1864,27 @@ function firstFailure(c, program) {
         run,
       };
   }
-  return null;
+  const template = templateVerdict(c, program);
+  return template === null
+    ? null
+    : {
+        test: 0,
+        why: template,
+      };
+}
+/**
+ * The check "wie-vorlage", after every test case passed (so that learners see what their program does first): the
+ * first part where the program is built otherwise than the template, and whether only its place differs.
+ */
+function templateVerdict(c, program) {
+  const template = c.checks.includes("wie-vorlage") ? c.vorlage : void 0;
+  if (template === void 0) return null;
+  const d = differenceOf(program, template.programm, countOf(template.ansicht));
+  if (d === null) return null;
+  return {
+    key: `fail-not-like-${d.nesting ? "nesting-" : ""}${template.ansicht}`,
+    params: { at: d.at },
+  };
 }
 var de_default = {
   app: "Programmierwerkstatt",
@@ -2260,13 +2286,13 @@ var de_default = {
   "kw-command": "BEFEHL {name}({params})",
   "kw-end-command": "ENDE BEFEHL",
   "fail-not-like-struktogramm":
-    "Dein Programm passt noch nicht zum Struktogramm: Ab dem {at}. Strukturblock von oben ist es anders. Vielleicht tut Kiko trotzdem das Richtige – hier soll dein Programm aber genau wie die Vorlage aufgebaut sein.",
+    "Kiko tut das Richtige. Aber dein Programm ist anders aufgebaut als das Struktogramm: Ab dem {at}. Strukturblock (von oben, links vor rechts) ist es anders. Hier soll es genau wie die Vorlage sein.",
   "fail-not-like-pap":
-    "Dein Programm passt noch nicht zum Programmablaufplan: Ab dem {at}. Kasten von oben ist es anders („Start“ ist der 1.). Vielleicht tut Kiko trotzdem das Richtige – hier soll dein Programm aber genau wie die Vorlage aufgebaut sein.",
+    "Kiko tut das Richtige. Aber dein Programm ist anders aufgebaut als der Programmablaufplan: Ab dem {at}. Kasten von oben ist es anders („Start“ ist der 1.). Hier soll es genau wie die Vorlage sein.",
   "fail-not-like-pseudocode":
-    "Dein Programm passt noch nicht zum Pseudocode: Ab Zeile {at} ist es anders. Vielleicht tut Kiko trotzdem das Richtige – hier soll dein Programm aber genau wie die Vorlage aufgebaut sein.",
+    "Kiko tut das Richtige. Aber dein Programm ist anders aufgebaut als der Pseudocode: Ab Zeile {at} ist es anders. Hier soll es genau wie die Vorlage sein.",
   "fail-choice-struktogramm":
-    "Dieses Struktogramm passt nicht {from}: Der {at}. Strukturblock von oben ist anders. Vergleiche Block für Block.",
+    "Dieses Struktogramm passt nicht {from}: Der {at}. Strukturblock (von oben, links vor rechts) ist anders. Vergleiche Kasten für Kasten.",
   "fail-choice-pap":
     "Dieser Programmablaufplan passt nicht {from}: Der {at}. Kasten von oben ist anders („Start“ ist der 1.). Folge den Pfeilen und vergleiche.",
   "fail-choice-pseudocode": "Dieser Pseudocode passt nicht {from}: Zeile {at} ist anders. Vergleiche Zeile für Zeile.",
@@ -2315,6 +2341,20 @@ var de_default = {
     "Richtig! Beide Darstellungen sagen genau dasselbe. Kiko macht deshalb in beiden Fällen dasselbe.",
   "phase-choice-template": "Wähl die Darstellung, die zur Vorlage passt. Dann drück „Start“.",
   "view-level": "Ebene {n}:",
+  "fail-not-like-nesting-struktogramm":
+    "Kiko tut das Richtige. Aber im Struktogramm steht der {at}. Strukturblock (von oben, links vor rechts) an einer anderen Stelle: in einer Schleife oder Verzweigung statt danach, oder umgekehrt. Prüf, in welchem Block er bei dir steckt.",
+  "fail-not-like-nesting-pap":
+    "Kiko tut das Richtige. Aber im Programmablaufplan steht der {at}. Kasten von oben („Start“ ist der 1.) an einer anderen Stelle: in einer Schleife statt danach, oder umgekehrt. Prüf, in welchem Block er bei dir steckt.",
+  "fail-not-like-nesting-pseudocode":
+    "Kiko tut das Richtige. Aber Zeile {at} ist im Pseudocode anders eingerückt: Sie gehört in eine Schleife oder Verzweigung statt danach, oder umgekehrt. Prüf, in welchem Block sie bei dir steckt.",
+  "fail-choice-nesting-struktogramm":
+    "Dieses Struktogramm passt nicht {from}: Der {at}. Strukturblock (von oben, links vor rechts) hat die richtigen Worte, steht aber an einer anderen Stelle: in einer Schleife statt danach, oder umgekehrt. Achte darauf, was rechts vom Balken eingerückt ist.",
+  "fail-choice-nesting-pap":
+    "Dieser Programmablaufplan passt nicht {from}: Der {at}. Kasten von oben („Start“ ist der 1.) hat die richtigen Worte, steht aber an einer anderen Stelle: in einer Schleife statt danach, oder umgekehrt. Folge den Pfeilen: Wohin geht es nach diesem Kasten?",
+  "fail-choice-nesting-pseudocode":
+    "Dieser Pseudocode passt nicht {from}: Zeile {at} hat die richtigen Worte, ist aber anders eingerückt: in einer Schleife oder Verzweigung statt danach, oder umgekehrt.",
+  "help-choice-run-template":
+    "Drück „Start“: Kiko führt das Programm der Vorlage aus. Danach siehst du, ob deine Wahl passt.",
 };
 var en_default = {
   app: "Coding workshop",
@@ -2713,13 +2753,13 @@ var en_default = {
   "kw-command": "COMMAND {name}({params})",
   "kw-end-command": "END COMMAND",
   "fail-not-like-struktogramm":
-    "Your program does not match the structogram yet: from block {at} from the top it is different. Kiko may still do the right thing – but here your program should be built exactly like the template.",
+    "Kiko does the right thing. But your program is built differently from the structogram: from block {at} (from the top, left before right) it is different. Here it should be exactly like the template.",
   "fail-not-like-pap":
-    "Your program does not match the flowchart yet: from box {at} from the top it is different (“Start” is box 1). Kiko may still do the right thing – but here your program should be built exactly like the template.",
+    "Kiko does the right thing. But your program is built differently from the flowchart: from box {at} from the top it is different (“Start” is box 1). Here it should be exactly like the template.",
   "fail-not-like-pseudocode":
-    "Your program does not match the pseudocode yet: from line {at} it is different. Kiko may still do the right thing – but here your program should be built exactly like the template.",
+    "Kiko does the right thing. But your program is built differently from the pseudocode: from line {at} it is different. Here it should be exactly like the template.",
   "fail-choice-struktogramm":
-    "This structogram does not match {from}: block {at} from the top is different. Compare block by block.",
+    "This structogram does not match {from}: block {at} (from the top, left before right) is different. Compare box by box.",
   "fail-choice-pap":
     "This flowchart does not match {from}: box {at} from the top is different (“Start” is box 1). Follow the arrows and compare.",
   "fail-choice-pseudocode": "This pseudocode does not match {from}: line {at} is different. Compare line by line.",
@@ -2765,6 +2805,20 @@ var en_default = {
   "solved-choice-template": "Right! Both views say exactly the same. So Kiko does the same in both cases.",
   "phase-choice-template": "Choose the view that matches the template. Then press “Run”.",
   "view-level": "Level {n}:",
+  "fail-not-like-nesting-struktogramm":
+    "Kiko does the right thing. But in the structogram block {at} (from the top, left before right) stands somewhere else: inside a loop or selection instead of after it, or the other way round. Check which block it is in for you.",
+  "fail-not-like-nesting-pap":
+    "Kiko does the right thing. But in the flowchart box {at} from the top (“Start” is box 1) stands somewhere else: inside a loop instead of after it, or the other way round. Check which block it is in for you.",
+  "fail-not-like-nesting-pseudocode":
+    "Kiko does the right thing. But line {at} is indented differently in the pseudocode: it belongs inside a loop or selection instead of after it, or the other way round. Check which block it is in for you.",
+  "fail-choice-nesting-struktogramm":
+    "This structogram does not match {from}: block {at} (from the top, left before right) has the right words but stands somewhere else: inside a loop instead of after it, or the other way round. Look at what is indented right of the bar.",
+  "fail-choice-nesting-pap":
+    "This flowchart does not match {from}: box {at} from the top (“Start” is box 1) has the right words but stands somewhere else: inside a loop instead of after it, or the other way round. Follow the arrows: where does the path go after this box?",
+  "fail-choice-nesting-pseudocode":
+    "This pseudocode does not match {from}: line {at} has the right words but is indented differently: inside a loop or selection instead of after it, or the other way round.",
+  "help-choice-run-template":
+    "Press “Run”: Kiko runs the program of the template. Then you see whether your choice matches.",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";

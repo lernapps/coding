@@ -41,7 +41,7 @@ const arrowAt = (points: [number, number][]): string => {
         v-for="(l, i) in lines"
         :key="i"
         :class="{ current: now(l.id) }"
-        :style="{ paddingLeft: `${l.depth * 1.5}rem` }"
+        :style="{ paddingLeft: `${2 + l.depth * 1.5}rem` }"
       >
         <span v-if="l.depth > 0" class="sr-only">{{ w.t("view-level", { n: l.depth + 1 }) }} </span>{{ l.text }}
       </li>
@@ -171,14 +171,30 @@ text.small {
   font-size: 11px;
   fill: #374151;
 }
+/* numbered lines: the feedback names a line by its number */
 .pseudocode {
   list-style: none;
+  counter-reset: line;
   margin: 0;
   padding: 0.5rem;
   font-family: ui-monospace, monospace;
   background: #fff;
   border: 1px solid #b9b4a5;
   border-radius: 0.4rem;
+}
+.pseudocode li {
+  counter-increment: line;
+}
+.pseudocode li::before {
+  content: counter(line);
+  position: absolute;
+  left: 0;
+  width: 1.4rem;
+  color: #6b7280;
+  text-align: right;
+}
+.pseudocode li {
+  position: relative;
 }
 .pseudocode li.current {
   background: #fff1b8;

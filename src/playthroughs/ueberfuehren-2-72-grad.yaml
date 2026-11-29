@@ -18,4 +18,4 @@ steps:
             why: { "key": "fail-choice-struktogramm", "params": { "at": 3, "from": "from-pseudocode" } },
           },
       }
-    announce: "Dieses Struktogramm passt nicht zum Pseudocode: Der 3. Strukturblock von oben ist anders. Vergleiche Block für Block."
+    announce: "Dieses Struktogramm passt nicht zum Pseudocode: Der 3. Strukturblock (von oben, links vor rechts) ist anders. Vergleiche Kasten für Kasten."

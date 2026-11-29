@@ -77,7 +77,7 @@ function choose(i: number): void {
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr));
   gap: 0.5rem;
   margin-top: 0.25rem;
 }
