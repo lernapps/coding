@@ -1,4 +1,4 @@
-// source: 83c98149ffd4d96f
+// source: bbb2a0fe1caee1ef
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -1025,6 +1025,7 @@ function parse$1(text, v) {
         if (!/^[a-z_]\w*$/.test(name) || KEYWORDS.has(name) || irOf(name) !== void 0 || counters.has(name))
           fail(line.n, "fail-text-variable-name", { fn: name });
         if ((set[3] ?? "") === "") fail(line.n, "fail-text-number-expected");
+        if (/^(not\s+)?(True|False)$/.test((set[3] ?? "").trim())) fail(line.n, "fail-text-true-assign");
         const value = expression(set[3] ?? "", line.n, set[2] === "=" ? "any" : "number");
         const kind = isQuestion(value) ? "question" : "number";
         const before = types.get(name);
@@ -2288,7 +2289,7 @@ function traceProblems(value, field, world, valid) {
   if (testCount(c) !== 1)
     p.push({
       path: "tests",
-      key: "problem-choice-tests",
+      key: "problem-trace-tests",
     });
   const program = withLines(c.start, world);
   const set = /* @__PURE__ */ new Set();
@@ -2422,6 +2423,8 @@ var MAX_LINK = 2e3;
 var CONTROL_BLOCKS = ["wiederhole", "solange", "wenn", "wenn-sonst", "nicht"];
 /** What only the text knows (no block of its own yet): variables, calculating, comparing. */
 var TEXT_BLOCKS = ["setze", "variable", "rechne", "vergleich"];
+/** The blocks of control, in every world. */
+var CONTROL = ["wiederhole", "solange", "wenn", "wenn-sonst", "nicht"];
 var ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** A path on lernapps.net, with an optional query; no fragment (the workshop adds #werkstatt=…). */
 var BACK_URL = /^\/[a-z0-9/-]*\/(\?[a-z0-9=&-]*)?$/;
@@ -2597,8 +2600,24 @@ function challengeProblems(value) {
   if (value["start"] !== null && value["start"] !== void 0) {
     const syntax = programProblems(value["start"], "start");
     p.push(...syntax);
-    if (syntax.length === 0 && world !== void 0)
-      p.push(...fitProblems(value["start"], world, "start", value["view"] === "text"));
+    if (syntax.length === 0 && world !== void 0) {
+      const fit = fitProblems(value["start"], world, "start", value["view"] === "text");
+      p.push(...fit);
+      if (fit.length === 0 && value["view"] === "text") {
+        const r = parse$1(print(value["start"], "de"), {
+          commands: world.commands,
+          sensors: world.sensors,
+          ...(world.ranges === void 0 ? {} : { ranges: world.ranges }),
+          toolbox: [...Object.keys(world.commands), ...Object.keys(world.sensors), ...CONTROL, ...TEXT_BLOCKS],
+        });
+        if ("error" in r)
+          p.push({
+            path: "start",
+            key: "problem-text-start",
+            params: { line: r.error.line },
+          });
+      }
+    }
   }
   const limits = value["limits"];
   if (!isObject(limits))
@@ -3547,9 +3566,9 @@ var de_default = {
   "solved-trace": "Richtig vorhergesagt! Jede Zelle deiner Tabelle stimmt mit dem Lauf überein.",
   "help-trace-read": "Das Programm ist fertig. Du kannst es lesen, aber nicht ändern.",
   "help-trace-table":
-    "Eine Ablaufverfolgung (auch Trace-Tabelle) hält fest, welchen Wert die Variablen haben, während das Programm läuft. Jedes Mal, wenn Zeile {line} gelaufen ist, kommt eine neue Reihe dazu. Schreib in jede Zelle den Wert, den die Variable dann hat.",
+    "Eine Ablaufverfolgung (auch Trace-Tabelle oder Schreibtischtest) hält fest, welchen Wert die Variablen haben, während das Programm läuft. Jedes Mal, wenn Zeile {line} gelaufen ist, gehört eine Reihe in die Tabelle. Füg mit „Reihe dazu“ so viele Reihen an, wie die Zeile läuft, und schreib in jede Zelle den Wert, den die Variable dann hat.",
   "help-trace-values":
-    "Eine Zahl schreibst du als Zahl, zum Beispiel 20. Ein Wahrheitswert ist True (ja, stimmt) oder False (nein, stimmt nicht).",
+    "Eine Zahl schreibst du als Zahl, zum Beispiel 20. Ein Wahrheitswert ist True (ja, stimmt) oder False (nein, stimmt nicht); Python schreibt beide mit großem Anfangsbuchstaben. Hat eine Variable noch keinen Wert, schreib einen Strich: -",
   "help-trace-run":
     "„Start“ lässt das Programm laufen und vergleicht jede Zelle mit dem Lauf. „Ein Schritt“ führt eine Zeile nach der anderen aus: In den Kisten unter „Variablen“ siehst du dann jeden Wert.",
   "trace-label": "Deine Ablaufverfolgung",
@@ -3557,6 +3576,22 @@ var de_default = {
   "trace-row": "Reihe",
   "trace-cell": "Reihe {row}, {name}",
   "trace-wrong": "stimmt nicht",
+  "fail-trace-truth":
+    "In Reihe {row} hat {name} den Wert {want}. {name} ist ein Wahrheitswert: Python schreibt True oder False, mit großem Anfangsbuchstaben. Du hast {got} eingetragen.",
+  "fail-trace-fewer":
+    "Bis Reihe {rows} stimmt deine Tabelle. Aber die Zeile läuft danach noch einmal: Füg mit „Reihe dazu“ eine Reihe an.",
+  "fail-trace-more":
+    "Alle Werte stimmen, aber die Zeile läuft nur {rows}-mal. Deine Tabelle hat mehr Reihen: Nimm die letzte mit „Letzte Reihe weg“ weg.",
+  "problem-trace-tests": "Eine Ablaufverfolgung hat genau einen Testfall.",
+  "problem-text-start":
+    "Das Startprogramm lässt sich als Text nicht lesen (Zeile {line}). In Text-Aufgaben muss jede Variable bei einer Art bleiben, und eine Bedingung muss eine Frage oder ein Wahrheitswert sein.",
+  "phase-paused-trace":
+    "Angehalten. Die markierte Zeile ist gerade gelaufen. Die Kisten unter „Variablen“ zeigen die Werte jetzt.",
+  "fail-text-true-assign":
+    "Zeile {line}: True und False als Wort gibt es in der Werkstatt noch nicht. Ein Wahrheitswert kommt aus einer Frage, zum Beispiel frei = not wand_voraus().",
+  "trace-add": "Reihe dazu",
+  "trace-remove": "Letzte Reihe weg",
+  "trace-rows": "Deine Tabelle hat {count} Reihen.",
 };
 var en_default = {
   app: "Coding workshop",
@@ -4235,9 +4270,9 @@ var en_default = {
   "solved-trace": "Predicted right! Every cell of your table matches the run.",
   "help-trace-read": "The program is ready. You can read it, but not change it.",
   "help-trace-table":
-    "A trace table records which value the variables have while the program runs. Each time line {line} has run, a new row is added. Write into each cell the value the variable has then.",
+    "A trace table (also called a dry run) records which value the variables have while the program runs. Each time line {line} has run, a row belongs in the table. Add as many rows with “Add row” as the line runs, and write into each cell the value the variable has then.",
   "help-trace-values":
-    "Write a number as a number, for example 20. A truth value is True (yes, it holds) or False (no, it does not).",
+    "Write a number as a number, for example 20. A truth value is True (yes, it holds) or False (no, it does not); Python writes both with a capital letter. If a variable has no value yet, write a dash: -",
   "help-trace-run":
     "“Run” runs the program and compares each cell with the run. “One step” carries out one line after the other: in the boxes under “Variables” you then see each value.",
   "trace-label": "Your trace table",
@@ -4245,6 +4280,21 @@ var en_default = {
   "trace-row": "Row",
   "trace-cell": "Row {row}, {name}",
   "trace-wrong": "is not right",
+  "fail-trace-truth":
+    "In row {row} {name} has the value {want}. {name} is a truth value: Python writes True or False, with a capital letter. You wrote {got}.",
+  "fail-trace-fewer":
+    "Your table is right up to row {rows}. But the line runs once more after that: add a row with “Add row”.",
+  "fail-trace-more":
+    "All values are right, but the line runs only {rows} times. Your table has more rows: take the last one away with “Remove last row”.",
+  "problem-trace-tests": "A trace table has exactly one test case.",
+  "problem-text-start":
+    "The start program cannot be read as text (line {line}). In text tasks each variable must keep one kind, and a condition must be a question or a truth value.",
+  "phase-paused-trace": "Paused. The marked line has just run. The boxes under “Variables” show the values now.",
+  "fail-text-true-assign":
+    "Line {line}: True and False as words do not exist in the workshop yet. A truth value comes from a question, for example frei = not wall_ahead().",
+  "trace-add": "Add row",
+  "trace-remove": "Remove last row",
+  "trace-rows": "Your table has {count} rows.",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";
