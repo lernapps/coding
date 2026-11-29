@@ -47,12 +47,11 @@
             {
               "tag": "a",
               "attrs": {
-                "href": "https://lernapps.net/",
-                "target": "_blank"
+                "href": "https://lernapps.net/"
               },
               "text": "lernapps.net",
               "style": {
-                "color": "rgb(0, 0, 238)",
+                "color": "rgb(6, 69, 173)",
                 "background-color": "rgba(0, 0, 0, 0)",
                 "font-size": "16px",
                 "font-weight": "400",
@@ -62,7 +61,7 @@
                 "display": "inline",
                 "border-style": "none",
                 "border-width": "0px",
-                "border-color": "rgb(0, 0, 238)",
+                "border-color": "rgb(6, 69, 173)",
                 "width": "auto",
                 "margin": "0px",
                 "padding": "0px"

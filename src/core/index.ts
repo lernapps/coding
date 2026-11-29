@@ -226,7 +226,7 @@ function launch(state: State, c: Challenge, phase: Phase): State {
 
 /** A snapshot of the preview from the UI: a tree of elements; null when it is not one. */
 function domOf(value: Json | undefined, depth = 0): Node | null {
-  if (depth > 40 || typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  if (depth > 200 || typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const v = value as Record<string, Json>;
   const str = (x: Json | undefined): x is string => typeof x === "string";
   const record = (x: Json | undefined): Record<string, string> | null =>

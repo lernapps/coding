@@ -1,6 +1,6 @@
 {
   "html": "<h1>Wetter</h1>\n<p>Heute scheint die Sonne.</p>\n<p class=\"tipp\">Nimm eine Mütze mit!</p>\n",
-  "css": "h1 {\n  color: darkred;\n  font-size: 32px;\n}\n\np {\n  color: navy;\n}\n\n.tipp {\n  background-color: yellow;\n}\n",
+  "css": "h1 {\n  color: darkred;\n  font-size: 40px;\n}\n\np {\n  color: navy;\n}\n\n.tipp {\n  background-color: yellow;\n}\n",
   "doms": [
     {
       "tag": "body",
@@ -30,7 +30,7 @@
           "style": {
             "color": "rgb(139, 0, 0)",
             "background-color": "rgba(0, 0, 0, 0)",
-            "font-size": "32px",
+            "font-size": "40px",
             "font-weight": "700",
             "font-style": "normal",
             "text-align": "start",
@@ -40,7 +40,7 @@
             "border-width": "0px",
             "border-color": "rgb(139, 0, 0)",
             "width": "1100px",
-            "margin": "21.44px",
+            "margin": "26.8px",
             "padding": "0px"
           },
           "children": []

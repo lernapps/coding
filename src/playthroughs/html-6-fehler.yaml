@@ -97,7 +97,15 @@ steps:
           {
             "ok": false,
             "test": 1,
-            "why": { "key": "fail-html-attr-any", "params": { "selektor": "img", "name": "alt", "value": "*" } },
+            "why":
+              {
+                "key": "fail-html-hint",
+                "params":
+                  {
+                    "de": "Das Bild braucht das Attribut alt mit einer Beschreibung.",
+                    "en": "The picture needs the attribute alt with a description.",
+                  },
+              },
           },
       }
-    announce: "„img“ braucht das Attribut alt mit einem Wert."
+    announce: "Das Bild braucht das Attribut alt mit einer Beschreibung."

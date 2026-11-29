@@ -126,9 +126,13 @@ steps:
             "test": 1,
             "why":
               {
-                "key": "fail-html-style",
-                "params": { "selektor": "h1", "prop": "color", "value": "green", "found": "rgb(0, 0, 0)" },
+                "key": "fail-html-hint",
+                "params":
+                  {
+                    "de": "Die Überschrift soll grün (green) und zentriert (text-align: center) sein.",
+                    "en": "The heading should be green and centred (text-align: center).",
+                  },
               },
           },
       }
-    announce: "„h1“: color soll green sein. Jetzt: rgb(0, 0, 0)."
+    announce: "Die Überschrift soll grün (green) und zentriert (text-align: center) sein."

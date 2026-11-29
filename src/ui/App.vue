@@ -201,7 +201,12 @@ const verdictText = computed(() => {
       : tests.value > 2
         ? t("solved-all", { count: tests.value })
         : t(`solved-${c.value?.world.type ?? "labyrinth"}` as Key);
-  const why = say(v.why ?? ({ key: "fail-limit" } as Msg));
+  // an expectation with its own words, in the page's language
+  const own = v.why?.key === "fail-html-hint" ? v.why.params : undefined;
+  const why =
+    own !== undefined
+      ? text({ de: String(own["de"] ?? ""), en: String(own["en"] ?? own["de"] ?? "") })
+      : say(v.why ?? ({ key: "fail-limit" } as Msg));
   if (c.value?.world.type === "html") return v.test > 1 ? t("failed-hidden", { why }) : why;
   return v.test === 0 || tests.value === 1 ? why : t("failed-test", { n: v.test, why });
 });
@@ -369,7 +374,9 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
           }}</span>
           <span v-if="tests > 1"> · {{ t("test-shown", { count: tests }) }}</span>
         </p>
-        <p v-if="tests > 1">{{ t(predicting ? "tests-explain-predict" : "tests-explain", { count: tests }) }}</p>
+        <p v-if="tests > 1 && c.world.type !== 'html'">
+          {{ t(predicting ? "tests-explain-predict" : "tests-explain", { count: tests }) }}
+        </p>
         <details v-if="c.world.type !== 'html'" class="help" :open="firstOfWorld || predicting">
           <summary>{{ t("help") }}</summary>
           <ul v-if="predicting">
@@ -402,6 +409,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
           <ul>
             <li>{{ t("help-html-write") }}</li>
             <li>{{ t("help-html-check") }}</li>
+            <li>{{ t("help-html-words") }}</li>
             <li>{{ t("help-html-syntax") }}</li>
             <li>{{ t("help-html-safe") }}</li>
             <li>{{ t("help-html-keys") }}</li>
@@ -418,6 +426,15 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
         />
         <div v-if="state.verdict !== null" class="verdict" :class="state.verdict.ok ? 'ok' : 'fail'">
           <p>{{ verdictText }}</p>
+          <p v-if="state.verdict.ok">
+            {{ state.attempts <= 1 ? t("solved-first") : t("solved-attempts", { attempts: state.attempts }) }}
+          </p>
+          <p v-if="next !== null">
+            <a :href="next.href">{{ t("next", { title: next.title }) }} →</a>
+          </p>
+          <p v-else-if="lastOfCollection">
+            {{ t("all-done") }} <a href="#autoren">{{ t("all-done-more") }} →</a>
+          </p>
         </div>
         <div v-if="c.hints.length > 0" class="hints">
           <ol v-if="state.hints > 0" :aria-label="t('hints')">

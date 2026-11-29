@@ -33,6 +33,43 @@ describe("HTML syntax", () => {
   });
 });
 
+describe("HTML syntax, found by the reviews", () => {
+  it("accepts several quoted attributes, boolean attributes and self-closing void elements", () => {
+    expect(
+      htmlError(
+        '<img src="kiko.svg" alt="K">\n<a href="x" title="a > b">y</a>\n<input type="checkbox" checked>\n<br/><img src="a" />',
+      ),
+    ).toBeNull();
+  });
+  it("names an unquoted value, a missing =, a backslash, <p/> and misplaced elements", () => {
+    expect(key(htmlError("<p><a href=https://lernapps.net/>x</a></p>"))).toEqual(["fail-syntax-html-unquoted", 1]);
+    expect(key(htmlError('<a href"x">y</a>'))).toEqual(["fail-syntax-html-equals", 1]);
+    expect(key(htmlError("<p>x<\\p>"))).toEqual(["fail-syntax-html-backslash", 1]);
+    expect(key(htmlError("<p/>"))).toEqual(["fail-syntax-html-self-closing", 1]);
+    expect(key(htmlError("<p>Kiko kann:\n<ul><li>x</li></ul></p>"))).toEqual(["fail-syntax-html-in-p", 2]);
+    expect(key(htmlError("<li>x</li>"))).toEqual(["fail-syntax-html-li", 1]);
+    expect(key(htmlError('<a href="a"><a href="b">x</a></a>'))).toEqual(["fail-syntax-html-a-in-a", 1]);
+  });
+});
+
+describe("CSS syntax, found by the reviews", () => {
+  it("accepts @media, strings with ; and {, data URLs and custom properties", () => {
+    expect(cssError("@media (max-width: 600px) {\n  p { color: red; }\n}\n")).toBeNull();
+    expect(
+      cssError(
+        'p::after { content: "a;b{"; }\n.x { background: url("data:image/svg+xml;utf8,<svg/>"); --farbe: red; }',
+      ),
+    ).toBeNull();
+  });
+  it("names a missing ; on one line, a ; outside a rule, a typo in a property, a colour and a unit", () => {
+    expect(key(cssError("p { color: red font-size: 18px; }"))).toEqual(["fail-syntax-css-semicolon", 1]);
+    expect(key(cssError("p { color: red; };"))).toEqual(["fail-syntax-css-stray-semicolon", 1]);
+    expect(key(cssError("p { colour: red; }"))).toEqual(["fail-syntax-css-unknown-property", 1]);
+    expect(key(cssError("p { color: grün; }"))).toEqual(["fail-syntax-css-colour", 1]);
+    expect(key(cssError("p { font-size: 18; }"))).toEqual(["fail-syntax-css-unit", 1]);
+  });
+});
+
 describe("CSS syntax", () => {
   it("accepts correct rules, comments and empty declarations", () => {
     expect(cssError("h1 {\n  color: red;\n}\n/* x */\np { font-size: 2em }\n.a, #b { }\n")).toBeNull();

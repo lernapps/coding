@@ -712,8 +712,8 @@
             "properties": {
               "selektor": {
                 "type": "string",
-                "pattern": "^\\s*(([a-zA-Z][a-zA-Z0-9]*|\\*)?([#.][a-zA-Z_-][a-zA-Z0-9_-]*)*)(\\s+([a-zA-Z][a-zA-Z0-9]*|\\*)?([#.][a-zA-Z_-][a-zA-Z0-9_-]*)*)*\\s*$",
-                "description": "Element, #id, .klasse; Leerzeichen heißt „darin“."
+                "pattern": "^\\s*(([a-zA-Z][a-zA-Z0-9]*|\\*)?([#.][a-zA-Z_-][a-zA-Z0-9_-]*)*(:nth-child\\([0-9]+\\))?)(\\s+([a-zA-Z][a-zA-Z0-9]*|\\*)?([#.][a-zA-Z_-][a-zA-Z0-9_-]*)*(:nth-child\\([0-9]+\\))?)*\\s*$",
+                "description": "Element, #id, .klasse, :nth-child(n); Leerzeichen heißt „darin“."
               },
               "anzahl": {
                 "type": "integer",
@@ -723,13 +723,15 @@
               },
               "text": {
                 "type": "string",
-                "maxLength": 200
+                "maxLength": 200,
+                "description": "Der Text des Elements mit seinen Kindern; „*“ heißt: irgendein Text."
               },
               "attribut": {
                 "type": "object",
                 "additionalProperties": {
                   "type": "string"
-                }
+                },
+                "description": "Attribute und ihre Werte; „*“ heißt: vorhanden und nicht leer. href mit oder ohne / am Ende, src mit oder ohne ./ am Anfang gelten gleich."
               },
               "stil": {
                 "type": "object",
@@ -737,6 +739,10 @@
                   "type": "string"
                 },
                 "description": "Berechnete Stile: color, background-color, font-size, font-weight, font-style, text-align, text-decoration-line, display, border-style, border-width, border-color, width, margin, padding. Farben als Name, #rgb oder rgb()."
+              },
+              "meldung": {
+                "$ref": "#/$defs/text200",
+                "description": "Was Lernende lesen, wenn diese Erwartung nicht erfüllt ist, in einfacher Sprache; ohne Angabe nennt eine allgemeine Meldung den Selektor."
               }
             }
           }

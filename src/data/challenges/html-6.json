@@ -19,8 +19,28 @@
         {
           "selektor": "img",
           "attribut": {
-            "src": "kiko.svg",
+            "src": "kiko.svg"
+          },
+          "meldung": {
+            "de": "Die Seite braucht ein Bild <img> mit src=\"kiko.svg\".",
+            "en": "The page needs a picture <img> with src=\"kiko.svg\"."
+          }
+        },
+        {
+          "selektor": "img",
+          "attribut": {
             "alt": "*"
+          },
+          "meldung": {
+            "de": "Das Bild braucht das Attribut alt mit einer Beschreibung.",
+            "en": "The picture needs the attribute alt with a description."
+          }
+        },
+        {
+          "selektor": "img:nth-child(2)",
+          "meldung": {
+            "de": "Das Bild soll direkt unter der Überschrift stehen.",
+            "en": "The picture should stand directly below the heading."
           }
         }
       ],

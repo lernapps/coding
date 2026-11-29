@@ -69,7 +69,15 @@ steps:
           {
             "ok": false,
             "test": 1,
-            "why": { "key": "fail-html-count", "params": { "selektor": "p a", "want": 1, "found": 0 } },
+            "why":
+              {
+                "key": "fail-html-hint",
+                "params":
+                  {
+                    "de": 'Im Absatz soll das Wort „lernapps.net“ ein Link <a> sein, mit href="https://lernapps.net/".',
+                    "en": 'In the paragraph the word “lernapps.net” should be a link <a> with href="https://lernapps.net/".',
+                  },
+              },
           },
       }
-    announce: "Es braucht mindestens 1× „p a“. Gefunden: 0."
+    announce: 'Im Absatz soll das Wort „lernapps.net“ ein Link <a> sein, mit href="https://lernapps.net/".'

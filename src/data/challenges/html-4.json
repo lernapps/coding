@@ -6,8 +6,8 @@
     "en": "Step by step"
   },
   "task": {
-    "de": "Schreib eine Anleitung: eine Überschrift <h2> und eine nummerierte Liste <ol> mit drei Schritten. Im zweiten Schritt soll ein wichtiges Wort fett sein: <strong> im Listenpunkt.",
-    "en": "Write instructions: a heading <h2> and a numbered list <ol> with three steps. In the second step one important word should be bold: <strong> inside the list item."
+    "de": "Schreib eine Anleitung: eine Überschrift <h2> und eine nummerierte Liste <ol> mit drei Schritten. Im zweiten Schritt hebst du ein Wort als wichtig hervor: mit <strong> im Listenpunkt (der Browser zeigt es fett).",
+    "en": "Write instructions: a heading <h2> and a numbered list <ol> with three steps. In the second step you mark one word as important: with <strong> inside the list item (the browser shows it in bold)."
   },
   "world": {
     "type": "html",
@@ -17,14 +17,28 @@
       "css": "",
       "erwartet": [
         {
-          "selektor": "h2"
+          "selektor": "h2",
+          "text": "*",
+          "meldung": {
+            "de": "Die Anleitung braucht eine Überschrift <h2>.",
+            "en": "The instructions need a heading <h2>."
+          }
         },
         {
           "selektor": "ol li",
-          "anzahl": 3
+          "anzahl": 3,
+          "text": "*",
+          "meldung": {
+            "de": "Die Anleitung braucht eine nummerierte Liste <ol> mit drei Schritten <li>. (<ul> ist eine Liste ohne Nummern.)",
+            "en": "The instructions need a numbered list <ol> with three steps <li>. (<ul> is a list without numbers.)"
+          }
         },
         {
-          "selektor": "ol li strong"
+          "selektor": "ol li:nth-child(2) strong",
+          "meldung": {
+            "de": "Im zweiten Schritt soll ein Wort in <strong> stehen, innerhalb des Listenpunkts.",
+            "en": "In the second step one word should be inside <strong>, within the list item."
+          }
         }
       ],
       "bearbeiten": "html"

@@ -69,7 +69,15 @@ steps:
           {
             "ok": false,
             "test": 1,
-            "why": { "key": "fail-html-count", "params": { "selektor": "ol li", "want": 3, "found": 0 } },
+            "why":
+              {
+                "key": "fail-html-hint",
+                "params":
+                  {
+                    "de": "Die Anleitung braucht eine nummerierte Liste <ol> mit drei Schritten <li>. (<ul> ist eine Liste ohne Nummern.)",
+                    "en": "The instructions need a numbered list <ol> with three steps <li>. (<ul> is a list without numbers.)",
+                  },
+              },
           },
       }
-    announce: "Es braucht mindestens 3× „ol li“. Gefunden: 0."
+    announce: "Die Anleitung braucht eine nummerierte Liste <ol> mit drei Schritten <li>. (<ul> ist eine Liste ohne Nummern.)"

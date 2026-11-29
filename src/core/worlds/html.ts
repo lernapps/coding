@@ -23,6 +23,8 @@ export interface Expectation {
   text?: string;
   attribut?: Record<string, string>;
   stil?: Record<string, string>;
+  /** What the learner reads when this expectation is not met, in plain words; else a generic message names the selector. */
+  meldung?: { de: string; en?: string };
 }
 export interface HtmlConfig {
   /** The code the learner starts with. */
@@ -89,13 +91,15 @@ const NAMES: Record<string, string> = {
 export function normal(value: string): string {
   const v = value.trim().toLowerCase();
   if (v in NAMES) return NAMES[v] ?? v;
-  if (v === "bold") return "700";
-  if (v === "normal") return "400";
+  // font weights: bold is 600 and more, normal less (800 is bold too)
+  if (v === "bold" || v === "bolder" || (/^[1-9]00$/.test(v) && Number(v) >= 600)) return "bold";
+  if (v === "normal" || v === "lighter" || /^[1-9]00$/.test(v)) return "normal";
   const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(v)?.[1];
   if (hex !== undefined) {
     const full = hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex;
     return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)).join(",");
   }
+  if (v === "transparent" || /^rgba\([^)]*[\s,/]0(\.0*)?\)$/.test(v)) return "transparent";
   const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/.exec(v);
   if (rgb !== null) return `${rgb[1]},${rgb[2]},${rgb[3]}`;
   return v.replace(/\s+/g, " ");
@@ -103,11 +107,13 @@ export function normal(value: string): string {
 
 /** One compound of a selector: tag, #id, .classes. */
 interface Compound {
+  /** :nth-child(n): the n-th child of its parent, from 1. */
+  nth?: number;
   tag?: string;
   id?: string;
   classes: string[];
 }
-const COMPOUND = /^([a-z][a-z0-9]*|\*)?((?:[#.][a-z_-][a-z0-9_-]*)*)$/i;
+const COMPOUND = /^([a-z][a-z0-9]*|\*)?((?:[#.][a-z_-][a-z0-9_-]*)*)(?::nth-child\((\d+)\))?$/i;
 /** A selector of compounds joined by spaces (descendant); null when it uses anything else. */
 export function parse(selector: string): Compound[] | null {
   const parts = selector.trim().split(/\s+/);
@@ -118,12 +124,18 @@ export function parse(selector: string): Compound[] | null {
     const rest = m[2] ?? "";
     const id = /#([a-z_-][a-z0-9_-]*)/i.exec(rest)?.[1];
     const classes = [...rest.matchAll(/\.([a-z_-][a-z0-9_-]*)/gi)].map((c) => c[1] ?? "");
-    out.push({ ...(m[1] && m[1] !== "*" ? { tag: m[1].toLowerCase() } : {}), ...(id ? { id } : {}), classes });
+    out.push({
+      ...(m[1] && m[1] !== "*" ? { tag: m[1].toLowerCase() } : {}),
+      ...(id ? { id } : {}),
+      ...(m[3] ? { nth: Number(m[3]) } : {}),
+      classes,
+    });
   }
   return out;
 }
 
-const fits = (n: Node, c: Compound): boolean =>
+const fits = (n: Node, c: Compound, index: number): boolean =>
+  (c.nth === undefined || c.nth === index) &&
   (c.tag === undefined || n.tag === c.tag) &&
   (c.id === undefined || n.attrs["id"] === c.id) &&
   c.classes.every((k) => (n.attrs["class"] ?? "").split(/\s+/).includes(k));
@@ -133,32 +145,57 @@ export function select(root: Node, selector: string): Node[] {
   const compounds = parse(selector);
   if (compounds === null || compounds.length === 0) return [];
   const found: Node[] = [];
-  const walk = (n: Node, path: Node[]): void => {
+  // path: the ancestors with their place among their siblings (from 1)
+  const walk = (n: Node, index: number, path: [Node, number][]): void => {
     const last = compounds[compounds.length - 1];
-    if (last !== undefined && fits(n, last)) {
+    if (last !== undefined && fits(n, last, index)) {
       // the other compounds, from right to left, each on an ancestor
       let i = compounds.length - 2;
       for (let a = path.length - 1; a >= 0 && i >= 0; a--) {
         const c = compounds[i];
         const anc = path[a];
-        if (c !== undefined && anc !== undefined && fits(anc, c)) i--;
+        if (c !== undefined && anc !== undefined && fits(anc[0], c, anc[1])) i--;
       }
       if (i < 0) found.push(n);
     }
-    for (const child of n.children) walk(child, [...path, n]);
+    n.children.forEach((child, k) => walk(child, k + 1, [...path, [n, index]]));
   };
-  for (const child of root.children) walk(child, []);
+  root.children.forEach((child, k) => walk(child, k + 1, []));
   return found;
 }
 
 /** The first expectation the DOM does not meet, as a message for the learner. */
 export function check(dom: Node, erwartet: readonly Expectation[]): Verdict {
   for (const e of erwartet) {
+    const v = meets(dom, e);
+    if (!v.ok)
+      return e.meldung === undefined
+        ? v
+        : { ok: false, why: { key: "fail-html-hint", params: { de: e.meldung.de, en: e.meldung.en ?? e.meldung.de } } };
+  }
+  return { ok: true };
+}
+
+/** A link with or without "/" at the end of the address is the same link. */
+const same = (name: string, have: string | undefined, want: string): boolean => {
+  const h = (have ?? "").trim();
+  if (name === "href") return h.replace(/\/$/, "") === want.replace(/\/$/, "");
+  // "./kiko.svg" is "kiko.svg"
+  if (name === "src") return h.replace(/^\.\//, "") === want.replace(/^\.\//, "");
+  return have === want;
+};
+/** The text of an element with the text of its children (<h1><em>Kiko</em></h1> says "Kiko"). */
+const deepText = (n: Node): string => [n.text, ...n.children.map(deepText)].filter((t) => t.trim() !== "").join(" ");
+
+/** Whether the DOM meets one expectation; if not, why (naming the selector). */
+function meets(dom: Node, e: Expectation): Verdict {
+  {
     const nodes = select(dom, e.selektor);
     const want = e.anzahl ?? 1;
     if (want === 0) {
-      if (nodes.length > 0) return { ok: false, why: { key: "fail-html-none", params: { selektor: e.selektor } } };
-      continue;
+      return nodes.length > 0
+        ? { ok: false, why: { key: "fail-html-none", params: { selektor: e.selektor } } }
+        : { ok: true };
     }
     if (nodes.length < want)
       return {
@@ -166,11 +203,13 @@ export function check(dom: Node, erwartet: readonly Expectation[]): Verdict {
         why: { key: "fail-html-count", params: { selektor: e.selektor, want, found: nodes.length } },
       };
     for (const n of nodes) {
-      if (e.text !== undefined && n.text.trim() !== e.text.trim())
+      // "*": some text, whatever it says
+      const said = deepText(n).replace(/\s+/g, " ").trim();
+      if (e.text !== undefined && (e.text === "*" ? said === "" : said !== e.text.trim()))
         return { ok: false, why: { key: "fail-html-text", params: { selektor: e.selektor, text: e.text } } };
       for (const [name, value] of Object.entries(e.attribut ?? {}))
         // "*": the attribute is there and not empty (an alt text, whatever it says)
-        if (value === "*" ? (n.attrs[name] ?? "").trim() === "" : n.attrs[name] !== value)
+        if (value === "*" ? (n.attrs[name] ?? "").trim() === "" : !same(name, n.attrs[name], value))
           return {
             ok: false,
             why: {

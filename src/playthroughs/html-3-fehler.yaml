@@ -19,7 +19,15 @@ steps:
           {
             "ok": false,
             "test": 1,
-            "why": { "key": "fail-html-count", "params": { "selektor": "h1", "want": 1, "found": 0 } },
+            "why":
+              {
+                "key": "fail-html-hint",
+                "params":
+                  {
+                    "de": "Die Seite braucht eine Überschrift <h1> mit dem Text „Kiko“.",
+                    "en": "The page needs a heading <h1> with the text “Kiko”.",
+                  },
+              },
           },
       }
-    announce: "Es braucht mindestens 1× „h1“. Gefunden: 0."
+    announce: "Die Seite braucht eine Überschrift <h1> mit dem Text „Kiko“."

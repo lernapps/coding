@@ -18,14 +18,28 @@
       "erwartet": [
         {
           "selektor": "h1",
-          "text": "Kiko"
+          "text": "Kiko",
+          "meldung": {
+            "de": "Die Seite braucht eine Überschrift <h1> mit dem Text „Kiko“.",
+            "en": "The page needs a heading <h1> with the text “Kiko”."
+          }
         },
         {
-          "selektor": "p"
+          "selektor": "p",
+          "text": "*",
+          "meldung": {
+            "de": "Die Seite braucht einen Absatz <p> mit Text.",
+            "en": "The page needs a paragraph <p> with text."
+          }
         },
         {
           "selektor": "ul li",
-          "anzahl": 3
+          "anzahl": 3,
+          "text": "*",
+          "meldung": {
+            "de": "Die Seite braucht eine Liste <ul> mit mindestens drei Punkten <li>, und in jedem Punkt steht etwas.",
+            "en": "The page needs a list <ul> with at least three items <li>, each with some text."
+          }
         }
       ],
       "bearbeiten": "html"

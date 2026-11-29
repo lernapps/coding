@@ -1,4 +1,4 @@
-// source: 9268e09a5825801a
+// source: fa0a0e99aa0054d7
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -584,18 +584,19 @@ var NAMES = {
 function normal(value) {
   const v = value.trim().toLowerCase();
   if (v in NAMES) return NAMES[v] ?? v;
-  if (v === "bold") return "700";
-  if (v === "normal") return "400";
+  if (v === "bold" || v === "bolder" || (/^[1-9]00$/.test(v) && Number(v) >= 600)) return "bold";
+  if (v === "normal" || v === "lighter" || /^[1-9]00$/.test(v)) return "normal";
   const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(v)?.[1];
   if (hex !== void 0) {
     const full = hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex;
     return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)).join(",");
   }
+  if (v === "transparent" || /^rgba\([^)]*[\s,/]0(\.0*)?\)$/.test(v)) return "transparent";
   const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/.exec(v);
   if (rgb !== null) return `${rgb[1]},${rgb[2]},${rgb[3]}`;
   return v.replace(/\s+/g, " ");
 }
-var COMPOUND = /^([a-z][a-z0-9]*|\*)?((?:[#.][a-z_-][a-z0-9_-]*)*)$/i;
+var COMPOUND = /^([a-z][a-z0-9]*|\*)?((?:[#.][a-z_-][a-z0-9_-]*)*)(?::nth-child\((\d+)\))?$/i;
 /** A selector of compounds joined by spaces (descendant); null when it uses anything else. */
 function parse(selector) {
   const parts = selector.trim().split(/\s+/);
@@ -609,12 +610,14 @@ function parse(selector) {
     out.push({
       ...(m[1] && m[1] !== "*" ? { tag: m[1].toLowerCase() } : {}),
       ...(id ? { id } : {}),
+      ...(m[3] ? { nth: Number(m[3]) } : {}),
       classes,
     });
   }
   return out;
 }
-var fits = (n, c) =>
+var fits = (n, c, index) =>
+  (c.nth === void 0 || c.nth === index) &&
   (c.tag === void 0 || n.tag === c.tag) &&
   (c.id === void 0 || n.attrs["id"] === c.id) &&
   c.classes.every((k) => (n.attrs["class"] ?? "").split(/\s+/).includes(k));
@@ -623,38 +626,66 @@ function select(root, selector) {
   const compounds = parse(selector);
   if (compounds === null || compounds.length === 0) return [];
   const found = [];
-  const walk = (n, path) => {
+  const walk = (n, index, path) => {
     const last = compounds[compounds.length - 1];
-    if (last !== void 0 && fits(n, last)) {
+    if (last !== void 0 && fits(n, last, index)) {
       let i = compounds.length - 2;
       for (let a = path.length - 1; a >= 0 && i >= 0; a--) {
         const c = compounds[i];
         const anc = path[a];
-        if (c !== void 0 && anc !== void 0 && fits(anc, c)) i--;
+        if (c !== void 0 && anc !== void 0 && fits(anc[0], c, anc[1])) i--;
       }
       if (i < 0) found.push(n);
     }
-    for (const child of n.children) walk(child, [...path, n]);
+    n.children.forEach((child, k) => walk(child, k + 1, [...path, [n, index]]));
   };
-  for (const child of root.children) walk(child, []);
+  root.children.forEach((child, k) => walk(child, k + 1, []));
   return found;
 }
 /** The first expectation the DOM does not meet, as a message for the learner. */
 function check(dom, erwartet) {
   for (const e of erwartet) {
+    const v = meets(dom, e);
+    if (!v.ok)
+      return e.meldung === void 0
+        ? v
+        : {
+            ok: false,
+            why: {
+              key: "fail-html-hint",
+              params: {
+                de: e.meldung.de,
+                en: e.meldung.en ?? e.meldung.de,
+              },
+            },
+          };
+  }
+  return { ok: true };
+}
+/** A link with or without "/" at the end of the address is the same link. */
+var same = (name, have, want) => {
+  const h = (have ?? "").trim();
+  if (name === "href") return h.replace(/\/$/, "") === want.replace(/\/$/, "");
+  if (name === "src") return h.replace(/^\.\//, "") === want.replace(/^\.\//, "");
+  return have === want;
+};
+/** The text of an element with the text of its children (<h1><em>Kiko</em></h1> says "Kiko"). */
+var deepText = (n) => [n.text, ...n.children.map(deepText)].filter((t) => t.trim() !== "").join(" ");
+/** Whether the DOM meets one expectation; if not, why (naming the selector). */
+function meets(dom, e) {
+  {
     const nodes = select(dom, e.selektor);
     const want = e.anzahl ?? 1;
-    if (want === 0) {
-      if (nodes.length > 0)
-        return {
-          ok: false,
-          why: {
-            key: "fail-html-none",
-            params: { selektor: e.selektor },
-          },
-        };
-      continue;
-    }
+    if (want === 0)
+      return nodes.length > 0
+        ? {
+            ok: false,
+            why: {
+              key: "fail-html-none",
+              params: { selektor: e.selektor },
+            },
+          }
+        : { ok: true };
     if (nodes.length < want)
       return {
         ok: false,
@@ -668,7 +699,8 @@ function check(dom, erwartet) {
         },
       };
     for (const n of nodes) {
-      if (e.text !== void 0 && n.text.trim() !== e.text.trim())
+      const said = deepText(n).replace(/\s+/g, " ").trim();
+      if (e.text !== void 0 && (e.text === "*" ? said === "" : said !== e.text.trim()))
         return {
           ok: false,
           why: {
@@ -680,7 +712,7 @@ function check(dom, erwartet) {
           },
         };
       for (const [name, value] of Object.entries(e.attribut ?? {}))
-        if (value === "*" ? (n.attrs[name] ?? "").trim() === "" : n.attrs[name] !== value)
+        if (value === "*" ? (n.attrs[name] ?? "").trim() === "" : !same(name, n.attrs[name], value))
           return {
             ok: false,
             why: {
@@ -1948,14 +1980,15 @@ var de_default = {
   "fail-syntax-html-comment": "HTML, Zeile {line}: Der Kommentar <!-- wird nicht mit --> geschlossen.",
   "fail-syntax-html-no-gt": "HTML, Zeile {line}: Dem Tag <{tag} fehlt das >.",
   "fail-syntax-html-quote": "HTML, Zeile {line}: Im Tag <{tag}> fehlt ein schließendes Anführungszeichen.",
-  "fail-syntax-html-unknown": "HTML, Zeile {line}: Das Tag <{tag}> gibt es in HTML nicht. Ein Tippfehler?",
+  "fail-syntax-html-unknown": "HTML, Zeile {line}: Das Tag <{tag}> kennt diese Werkstatt nicht. Ein Tippfehler?",
   "fail-syntax-html-void-close": "HTML, Zeile {line}: <{tag}> hat kein End-Tag. Lass </{tag}> weg.",
   "fail-syntax-html-stray": "HTML, Zeile {line}: Zu </{tag}> gibt es kein offenes <{tag}>.",
   "fail-syntax-html-nesting":
     "HTML, Zeile {line}: </{tag}> kommt zu früh. Erst muss <{open}> aus Zeile {openLine} mit </{open}> geschlossen werden.",
   "fail-syntax-html-unclosed": "HTML, Zeile {line}: <{tag}> wird nicht geschlossen. Es fehlt </{tag}>.",
   "fail-syntax-css-comment": "CSS, Zeile {line}: Der Kommentar /* wird nicht mit */ geschlossen.",
-  "fail-syntax-css-unclosed": "CSS, Zeile {line}: Diese Regel wird nicht mit } geschlossen.",
+  "fail-syntax-css-unclosed":
+    "CSS, Zeile {line}: Die Regel, die hier beginnt, wird nicht mit } geschlossen. Setz } hinter ihre letzte Eigenschaft.",
   "fail-syntax-css-selector": "CSS, Zeile {line}: Vor { fehlt der Selektor, zum Beispiel h1.",
   "fail-syntax-css-stray": "CSS, Zeile {line}: Zu dieser } gibt es keine {.",
   "fail-syntax-css-brace":
@@ -1973,7 +2006,7 @@ var de_default = {
   "help-html-check":
     "„Prüfen“ schaut zuerst, ob dein Code richtig geschrieben ist. Dann schaut es auf die Seite: Was ist da, und wie sieht es aus? Es vergleicht nicht Buchstabe für Buchstabe.",
   "help-html-syntax":
-    "Findet „Prüfen“ einen Schreibfehler, nennt es die Zeile und den Grund. Browser zeigen eine Seite oft trotz Fehlern; hier musst du jedes Element, das du öffnest, auch schließen.",
+    "Findet „Prüfen“ einen Schreibfehler (einen Syntaxfehler), nennt es die Zeile und den Grund. Manchmal liegt der Fehler eine Zeile davor. Browser zeigen eine Seite oft trotz Fehlern; hier schließt du jedes Element, das du öffnest, und setzt jeden Wert in Anführungszeichen. Nur leere Elemente wie <img> und <br> haben kein End-Tag.",
   "help-html-safe":
     "In der Vorschau läuft kein JavaScript, und sie lädt nichts aus dem Internet. Links öffnen sich hier nicht.",
   "help-html-keys":
@@ -1985,6 +2018,27 @@ var de_default = {
     "Kiko war schon im Ziel, aber das Programm lief weiter: Jetzt steht er in Feld ({x}|{y}) vor einer Wand. Das Ziel beendet das Programm nicht. Lass ihn so oft gehen, wie es bis zum Ziel braucht, oder nimm „solange nicht am Ziel?“.",
   "help-categories":
     "Hat eine Aufgabe viele Blöcke, stehen sie links in Gruppen („Bewegen“, „Steuerung“, „Fragen“). Klick auf eine Gruppe, dann siehst du ihre Blöcke.",
+  "fail-syntax-html-backslash": "HTML, Zeile {line}: Ein End-Tag schreibt man mit /, nicht mit \\, zum Beispiel </p>.",
+  "fail-syntax-html-unquoted":
+    'HTML, Zeile {line}: Im Tag <{tag}> steht der Wert von {name} ohne Anführungszeichen. Schreib {name}="…".',
+  "fail-syntax-html-self-closing": "HTML, Zeile {line}: <{tag}/> geht nicht: <{tag}> braucht ein End-Tag </{tag}>.",
+  "fail-syntax-css-unknown-property":
+    "CSS, Zeile {line}: Die Eigenschaft „{property}“ gibt es in CSS nicht. Ein Tippfehler?",
+  "fail-syntax-css-colour":
+    "CSS, Zeile {line}: „{value}“ ist keine Farbe, die CSS kennt. CSS kennt englische Namen wie red, green, blue.",
+  "fail-syntax-css-unit": "CSS, Zeile {line}: Bei {property} fehlt hinter der Zahl die Einheit, zum Beispiel 18px.",
+  "help-html-words":
+    'Die Wörter: Ein Element besteht aus Start-Tag <p>, Inhalt und End-Tag </p>. Ein Attribut steht im Start-Tag und hat einen Wert in Anführungszeichen: <a href="…">. In CSS wählt der Selektor aus, was gestaltet wird (h1, p, .klasse für alle mit class="klasse"); in geschweiften Klammern stehen Eigenschaften mit ihren Werten: color: green;',
+  "fail-html-hint": "{text}",
+  "fail-syntax-html-equals": "HTML, Zeile {line}: Im Tag <{tag}> fehlt das = zwischen {name} und seinem Wert.",
+  "fail-syntax-html-in-p":
+    "HTML, Zeile {line}: <{tag}> darf nicht in einem Absatz <p> (Zeile {openLine}) stehen. Schließ den Absatz vorher mit </p>.",
+  "fail-syntax-html-li": "HTML, Zeile {line}: Ein Listenpunkt <li> steht nur direkt in einer Liste <ul> oder <ol>.",
+  "fail-syntax-html-a-in-a":
+    "HTML, Zeile {line}: Ein Link <a> darf nicht in einem anderen Link stehen. Schließ den ersten vorher mit </a>.",
+  "fail-syntax-css-quote": "CSS, Zeile {line}: Hier fehlt ein schließendes Anführungszeichen.",
+  "fail-syntax-css-bracket": "CSS, Zeile {line}: Zu dieser ( fehlt die ).",
+  "fail-syntax-css-stray-semicolon": "CSS, Zeile {line}: Dieses ; steht außerhalb einer Regel. Lass es weg.",
 };
 var en_default = {
   app: "Coding workshop",
@@ -2301,14 +2355,15 @@ var en_default = {
   "fail-syntax-html-comment": "HTML, line {line}: the comment <!-- is not closed with -->.",
   "fail-syntax-html-no-gt": "HTML, line {line}: the tag <{tag} is missing its >.",
   "fail-syntax-html-quote": "HTML, line {line}: in the tag <{tag}> a closing quotation mark is missing.",
-  "fail-syntax-html-unknown": "HTML, line {line}: there is no tag <{tag}> in HTML. A typo?",
+  "fail-syntax-html-unknown": "HTML, line {line}: this workshop does not know the tag <{tag}>. A typo?",
   "fail-syntax-html-void-close": "HTML, line {line}: <{tag}> has no end tag. Leave out </{tag}>.",
   "fail-syntax-html-stray": "HTML, line {line}: there is no open <{tag}> for </{tag}>.",
   "fail-syntax-html-nesting":
     "HTML, line {line}: </{tag}> comes too early. First <{open}> from line {openLine} must be closed with </{open}>.",
   "fail-syntax-html-unclosed": "HTML, line {line}: <{tag}> is not closed. </{tag}> is missing.",
   "fail-syntax-css-comment": "CSS, line {line}: the comment /* is not closed with */.",
-  "fail-syntax-css-unclosed": "CSS, line {line}: this rule is not closed with }.",
+  "fail-syntax-css-unclosed":
+    "CSS, line {line}: the rule that starts here is not closed with }. Put } after its last property.",
   "fail-syntax-css-selector": "CSS, line {line}: the selector is missing before {, for example h1.",
   "fail-syntax-css-stray": "CSS, line {line}: there is no { for this }.",
   "fail-syntax-css-brace":
@@ -2326,7 +2381,7 @@ var en_default = {
   "help-html-check":
     "“Check” first looks at whether your code is written correctly. Then it looks at the page: what is there, and what does it look like? It does not compare letter by letter.",
   "help-html-syntax":
-    "If “Check” finds a writing mistake, it names the line and the reason. Browsers often show a page despite mistakes; here you must close every element you open.",
+    "If “Check” finds a writing mistake (a syntax error), it names the line and the reason. Sometimes the mistake is one line earlier. Browsers often show a page despite mistakes; here you close every element you open and put every value in quotation marks. Only empty elements like <img> and <br> have no end tag.",
   "help-html-safe":
     "No JavaScript runs in the preview, and it loads nothing from the internet. Links do not open here.",
   "help-html-keys": "With the keyboard: Tab jumps from one field to the next and to “Check”. Indent with spaces.",
@@ -2337,6 +2392,26 @@ var en_default = {
     "Kiko was at the goal already, but the program went on: now it stands at square ({x}, {y}) in front of a wall. The goal does not end the program. Let it move as often as it takes to reach the goal, or use “while not at goal?”.",
   "help-categories":
     "If a task has many blocks, they are sorted into groups on the left (“Move”, “Control”, “Questions”). Click a group to see its blocks.",
+  "fail-syntax-html-backslash": "HTML, line {line}: an end tag is written with /, not with \\, for example </p>.",
+  "fail-syntax-html-unquoted":
+    'HTML, line {line}: in the tag <{tag}> the value of {name} has no quotation marks. Write {name}="…".',
+  "fail-syntax-html-self-closing": "HTML, line {line}: <{tag}/> does not work: <{tag}> needs an end tag </{tag}>.",
+  "fail-syntax-css-unknown-property": "CSS, line {line}: there is no property “{property}” in CSS. A typo?",
+  "fail-syntax-css-colour":
+    "CSS, line {line}: “{value}” is not a colour CSS knows. CSS knows English names like red, green, blue.",
+  "fail-syntax-css-unit": "CSS, line {line}: {property} needs a unit after the number, for example 18px.",
+  "help-html-words":
+    'The words: an element is a start tag <p>, content and an end tag </p>. An attribute goes in the start tag and has a value in quotation marks: <a href="…">. In CSS the selector chooses what is styled (h1, p, .name for all with class="name"); in curly brackets come properties with their values: color: green;',
+  "fail-html-hint": "{text}",
+  "fail-syntax-html-equals": "HTML, line {line}: in the tag <{tag}> the = between {name} and its value is missing.",
+  "fail-syntax-html-in-p":
+    "HTML, line {line}: <{tag}> may not stand inside a paragraph <p> (line {openLine}). Close the paragraph first with </p>.",
+  "fail-syntax-html-li": "HTML, line {line}: a list item <li> only stands directly inside a list <ul> or <ol>.",
+  "fail-syntax-html-a-in-a":
+    "HTML, line {line}: a link <a> may not stand inside another link. Close the first one with </a> first.",
+  "fail-syntax-css-quote": "CSS, line {line}: a closing quotation mark is missing here.",
+  "fail-syntax-css-bracket": "CSS, line {line}: the ) for this ( is missing.",
+  "fail-syntax-css-stray-semicolon": "CSS, line {line}: this ; stands outside a rule. Leave it out.",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";

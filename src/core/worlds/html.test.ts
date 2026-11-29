@@ -31,7 +31,10 @@ describe("world html", () => {
   it("normalises colours and weights", () => {
     expect(normal("blue")).toBe(normal("rgb(0, 0, 255)"));
     expect(normal("#00f")).toBe(normal("#0000ff"));
-    expect(normal("bold")).toBe("700");
+    expect(normal("bold")).toBe(normal("700"));
+    expect(normal("800")).toBe("bold");
+    expect(normal("400")).toBe("normal");
+    expect(normal("rgba(0, 0, 0, 0)")).toBe("transparent");
   });
   it("parses and matches simple selectors", () => {
     expect(parse("ul li.neu")).toHaveLength(2);

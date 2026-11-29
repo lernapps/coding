@@ -37,8 +37,13 @@ function clean(source: string): string {
   for (const el of doc.body.querySelectorAll("*"))
     for (const attr of [...el.attributes])
       if (/^on/i.test(attr.name) || /^\s*javascript:/i.test(attr.value)) el.removeAttribute(attr.name);
-  // A link would navigate the preview away (and load a page): it opens a new window instead, which the sandbox forbids.
-  for (const a of doc.body.querySelectorAll("a, area")) a.setAttribute("target", "_blank");
+  // A link must not open (also not with Ctrl-click into a new, unsandboxed tab): its address moves to data-href, which
+  // the snapshot reads as href again.
+  for (const el of doc.body.querySelectorAll("[href], [xlink\\:href]")) {
+    el.setAttribute("data-href", el.getAttribute("href") ?? el.getAttribute("xlink:href") ?? "");
+    el.removeAttribute("href");
+    el.removeAttribute("xlink:href");
+  }
   // Serialized node by node; it goes only into the sandboxed srcdoc, never into this page.
   const out = new XMLSerializer();
   // (the serializer names the namespace on each top element; HTML does not need it)
@@ -51,7 +56,7 @@ const IMAGES = new URL("../bilder/", import.meta.url).href;
 const page = (body: string, style: string): string =>
   `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${POLICY}">` +
   `<base href="${IMAGES}">` +
-  `<style>body{font-family:sans-serif;margin:8px}</style><style>${style.replace(/<\/style/gi, "<\\/style")}</style>` +
+  `<style>body{font-family:sans-serif;margin:8px}:where(a[data-href]){color:#0645ad;text-decoration:underline}</style><style>${style.replace(/<\/style/gi, "<\\/style")}</style>` +
   `</head><body>${clean(body)}</body></html>`;
 
 /** The preview's body as a tree: tag, attributes, own text, the computed styles the checks know. */
@@ -64,7 +69,7 @@ function snapshot(el: Element, view: Window): Node {
     .join(" ");
   return {
     tag: el.tagName.toLowerCase(),
-    attrs: Object.fromEntries([...el.attributes].map((a) => [a.name, a.value])),
+    attrs: Object.fromEntries([...el.attributes].map((a) => [a.name === "data-href" ? "href" : a.name, a.value])),
     text: own.slice(0, 200),
     style: Object.fromEntries(STYLES.map((p) => [p.replace("-top", ""), style.getPropertyValue(p)])),
     children: [...el.children].slice(0, 200).map((c) => snapshot(c, view)),

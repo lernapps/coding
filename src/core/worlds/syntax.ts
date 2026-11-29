@@ -10,11 +10,34 @@ export const KNOWN = new Set(
   (
     "html head body title meta link style h1 h2 h3 h4 h5 h6 p br hr strong em b i u s small mark sub sup q blockquote " +
     "code pre kbd ul ol li dl dt dd a img figure figcaption div span header footer main nav section article aside " +
-    "table caption thead tbody tfoot tr th td label input button textarea select option audio video source abbr time"
+    "table caption thead tbody tfoot tr th td label input button textarea select option audio video source abbr time " +
+    "wbr col colgroup area map details summary del ins cite dfn var samp"
   ).split(" "),
 );
 /** Elements without end tag. */
 export const VOID = new Set("area base br col embed hr img input link meta source track wbr".split(" "));
+
+/** Elements that may not stand inside a paragraph <p>. */
+const BLOCKS = new Set(
+  "p div ul ol li h1 h2 h3 h4 h5 h6 table blockquote pre header footer main nav section article aside figure hr dl".split(
+    " ",
+  ),
+);
+
+/** The first error among the attributes of a tag (the text between its name and ">"), or null. */
+function attributeError(inner: string): { key: string; name: string } | null {
+  const re = /\s*([^\s"'=<>/]+)(\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?|\s*(["'])/gy;
+  let m: RegExpExecArray | null;
+  let last = "";
+  while (re.lastIndex < inner.length && (m = re.exec(inner)) !== null) {
+    if (m[4] !== undefined) return { key: "fail-syntax-html-equals", name: last || "?" };
+    last = (m[1] ?? "").toLowerCase();
+    const value = m[3];
+    if (value !== undefined && !/^["']/.test(value)) return { key: "fail-syntax-html-unquoted", name: last };
+    if (m[0] === "") break;
+  }
+  return null;
+}
 
 export interface SyntaxError {
   part: "html" | "css";
@@ -47,6 +70,8 @@ export function htmlError(text: string): SyntaxError | null {
       i = end + 1;
       continue;
     }
+    // "<\p>": an end tag written with a backslash
+    if (/^<\\[a-zA-Z]/.test(text.slice(lt, lt + 3))) return err(lt, "fail-syntax-html-backslash");
     const m = /^<(\/?)([a-zA-Z][a-zA-Z0-9]*)/.exec(text.slice(lt));
     if (m === null) {
       // "<" in the text (a < b) is no tag
@@ -75,7 +100,13 @@ export function htmlError(text: string): SyntaxError | null {
     if (quote !== null) return err(quoteAt, "fail-syntax-html-quote", { tag });
     if (j >= text.length) return err(lt, "fail-syntax-html-no-gt", { tag });
     if (!KNOWN.has(tag)) return err(lt, "fail-syntax-html-unknown", { tag });
-    const selfClosing = text[j - 1] === "/";
+    // the attributes, one after the other: name, or name="value"; a value without quotation marks (href=x) is valid
+    // HTML, but here every value is quoted; a quote right after the name lacks its "="
+    const attr = attributeError(text.slice(lt + m[0].length, j).replace(/\/\s*$/, ""));
+    if (attr !== null) return err(lt, attr.key, { tag, name: attr.name });
+    // "<br/>" and "<img … />" end themselves; "/" right after a value is part of the value
+    const selfClosing = text[j - 1] === "/" && /[\s"'a-zA-Z0-9]/.test(text[j - 2] ?? "");
+    if (selfClosing && !closing && !VOID.has(tag)) return err(lt, "fail-syntax-html-self-closing", { tag });
     if (closing) {
       if (VOID.has(tag)) return err(lt, "fail-syntax-html-void-close", { tag });
       const top = open.at(-1);
@@ -85,7 +116,14 @@ export function htmlError(text: string): SyntaxError | null {
         return err(lt, "fail-syntax-html-mismatch", { tag, open: top.tag, openLine: top.line });
       if (top.tag !== tag) return err(lt, "fail-syntax-html-nesting", { tag, open: top.tag, openLine: top.line });
       open.pop();
-    } else if (!VOID.has(tag) && !selfClosing) open.push({ tag, line: lineAt(text, lt) });
+    } else {
+      // what may not stand where it stands (the browser moves it and the page is not what the code says)
+      const top = open.at(-1);
+      if (top?.tag === "p" && BLOCKS.has(tag)) return err(lt, "fail-syntax-html-in-p", { tag, openLine: top.line });
+      if (tag === "li" && top?.tag !== "ul" && top?.tag !== "ol") return err(lt, "fail-syntax-html-li");
+      if (tag === "a" && open.some((o) => o.tag === "a")) return err(lt, "fail-syntax-html-a-in-a");
+      if (!VOID.has(tag) && !selfClosing) open.push({ tag, line: lineAt(text, lt) });
+    }
     // the content of <style> is CSS, not HTML
     if (!closing && tag === "style") {
       const end = text.toLowerCase().indexOf("</style", j);
@@ -118,31 +156,49 @@ export function cssError(source: string): SyntaxError | null {
       i = end + 2;
     } else text += source[i++];
   }
-  let depth = 0;
-  let ruleAt = 0;
+  // the blocks open now: a rule (with declarations) or @media (with rules); strings and brackets are skipped
+  const blocks: { kind: "rule" | "media"; at: number }[] = [];
   let declAt = 0;
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
-    if (ch === "{") {
+    if (ch === '"' || ch === "'") {
+      const end = text.indexOf(ch, i + 1);
+      if (end < 0 || text.slice(i, end).includes("\n")) return err(i, "fail-syntax-css-quote");
+      i = end;
+    } else if (ch === "(") {
+      const end = text.indexOf(")", i + 1);
+      if (end < 0) return err(i, "fail-syntax-css-bracket");
+      i = end;
+    } else if (ch === "{") {
+      const top = blocks.at(-1);
+      if (top?.kind === "rule") return err(top.at, "fail-syntax-css-unclosed");
       const selector = text.slice(declAt, i).trim();
-      if (depth > 0 && !/^@media/i.test(text.slice(ruleAt).trim())) return err(ruleAt, "fail-syntax-css-unclosed");
       if (selector === "") return err(i, "fail-syntax-css-selector");
-      depth++;
-      ruleAt = i;
+      const at = declAt + text.slice(declAt, i).search(/\S/);
+      blocks.push({ kind: /^@media/i.test(selector) ? "media" : "rule", at });
       declAt = i + 1;
     } else if (ch === "}") {
-      if (depth === 0) return err(i, "fail-syntax-css-stray");
-      const e = declaration(text, declAt, i, err);
-      if (e !== null) return e;
-      depth--;
+      const top = blocks.pop();
+      if (top === undefined) return err(i, "fail-syntax-css-stray");
+      if (top.kind === "rule") {
+        const e = declaration(text, declAt, i, err);
+        if (e !== null) return e;
+      } else if (text.slice(declAt, i).trim() !== "")
+        return err(declAt + text.slice(declAt, i).search(/\S/), "fail-syntax-css-brace");
       declAt = i + 1;
-    } else if (ch === ";" && depth > 0) {
+    } else if (ch === ";") {
+      if (blocks.at(-1)?.kind !== "rule") {
+        // "p { … };" or "h1;" outside a rule
+        if (text.slice(declAt, i).trim() === "") return err(i, "fail-syntax-css-stray-semicolon");
+        return err(declAt + text.slice(declAt, i).search(/\S/), "fail-syntax-css-brace");
+      }
       const e = declaration(text, declAt, i, err);
       if (e !== null) return e;
       declAt = i + 1;
     }
   }
-  if (depth > 0) return err(ruleAt, "fail-syntax-css-unclosed");
+  const open = blocks.at(-1);
+  if (open !== undefined) return err(open.at, "fail-syntax-css-unclosed");
   if (text.slice(declAt).trim() !== "") return err(declAt + text.slice(declAt).search(/\S/), "fail-syntax-css-brace");
   return null;
 }
@@ -160,15 +216,88 @@ function declaration(
   const colon = raw.indexOf(":");
   if (colon < 0) return err(at, "fail-syntax-css-colon", { decl: raw.trim().slice(0, 40) });
   const property = raw.slice(0, colon).trim();
-  if (!/^-?[a-zA-Z][a-zA-Z-]*$/.test(property))
+  if (!/^(--|-)?[a-zA-Z][a-zA-Z0-9-]*$/.test(property))
     return err(at, "fail-syntax-css-property", { property: property.slice(0, 40) });
   const value = raw.slice(colon + 1);
-  // a second "name:" in the value: the ";" before it is missing
-  const next = /\n\s*-?[a-zA-Z][a-zA-Z-]*\s*:/.exec(value);
-  if (next !== null) return err(from + colon + 1 + next.index, "fail-syntax-css-semicolon", { property });
+  // a second "name:" in the value (strings and brackets aside): the ";" before it is missing
+  const plain = value.replace(/"[^"]*"|'[^']*'|\([^)]*\)/g, (q) => " ".repeat(q.length));
+  const next = /\s-?[a-zA-Z][a-zA-Z-]*\s*:/.exec(plain);
+  // reported at the end of the value that lacks it (on its line, not on the line of the next property)
+  if (next !== null)
+    return err(from + colon + 1 + plain.slice(0, next.index).trimEnd().length, "fail-syntax-css-semicolon", {
+      property,
+    });
   if (value.trim() === "") return err(at, "fail-syntax-css-value", { property });
+  const name = property.toLowerCase();
+  if (!name.startsWith("-") && !PROPERTIES.has(name)) return err(at, "fail-syntax-css-unknown-property", { property });
+  const v = value
+    .trim()
+    .replace(/\s*!important$/i, "")
+    .toLowerCase();
+  // a colour: a name CSS knows, #rgb/#rrggbb, rgb()/hsl(); a typo ("yelow") or a German word ("grün") is none
+  if (COLOUR_PROPERTIES.has(name)) {
+    const word = v.split(/\s+/).find((w) => /^[a-zäöüß]+$/.test(w) && !COLOURS.has(w) && !KEYWORDS.has(w));
+    if (word !== undefined) return err(at, "fail-syntax-css-colour", { property, value: word });
+  }
+  // a length: a number needs its unit (18px), except 0
+  if (LENGTH_PROPERTIES.has(name) && /(^|\s)[1-9][0-9]*(\.[0-9]+)?(\s|$)/.test(v))
+    return err(at, "fail-syntax-css-unit", { property, value: v });
   return null;
 }
+
+/** CSS properties a page of grades 7-10 uses; an unknown one is a typo ("colour", "align"). */
+const PROPERTIES = new Set(
+  (
+    "color background background-color background-image font font-size font-weight font-style font-family " +
+    "line-height letter-spacing text-align text-decoration text-decoration-line text-transform text-indent " +
+    "border border-top border-right border-bottom border-left border-color border-width border-style " +
+    "border-radius width height max-width min-width max-height min-height margin margin-top margin-right " +
+    "margin-bottom margin-left padding padding-top padding-right padding-bottom padding-left display " +
+    "list-style list-style-type float clear position top right bottom left z-index overflow opacity " +
+    "vertical-align white-space box-shadow text-shadow outline cursor gap flex flex-direction " +
+    "justify-content align-items flex-wrap grid-template-columns grid-template-areas grid-area box-sizing visibility " +
+    "content src transition transform"
+  ).split(" "),
+);
+const COLOUR_PROPERTIES = new Set(["color", "background-color", "border-color"]);
+const LENGTH_PROPERTIES = new Set([
+  "font-size",
+  "width",
+  "height",
+  "margin",
+  "margin-top",
+  "margin-right",
+  "margin-bottom",
+  "margin-left",
+  "padding",
+  "padding-top",
+  "padding-right",
+  "padding-bottom",
+  "padding-left",
+  "border-width",
+  "border-radius",
+  "letter-spacing",
+]);
+const KEYWORDS = new Set(["transparent", "currentcolor", "inherit", "initial", "unset"]);
+/** The colour names of CSS. */
+const COLOURS = new Set(
+  (
+    "aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood " +
+    "cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod " +
+    "darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon " +
+    "darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray " +
+    "dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green " +
+    "greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon " +
+    "lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon " +
+    "lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta " +
+    "maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen " +
+    "mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive " +
+    "olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru " +
+    "pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen " +
+    "seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato " +
+    "turquoise violet wheat white whitesmoke yellow yellowgreen"
+  ).split(" "),
+);
 
 /** The first syntax error of both parts, HTML first. */
 export const syntaxError = (html: string, css: string): SyntaxError | null => htmlError(html) ?? cssError(css);

@@ -6,8 +6,8 @@
     "en": "A link"
   },
   "task": {
-    "de": "Mach aus dem Wort „lernapps.net“ im Absatz einen Link zu https://lernapps.net/ . Dafür brauchst du das Element <a> mit dem Attribut href.",
-    "en": "Turn the word “lernapps.net” in the paragraph into a link to https://lernapps.net/ . You need the element <a> with the attribute href."
+    "de": "Mach aus dem Wort „lernapps.net“ im Absatz einen Link zur Adresse https://lernapps.net/. Dafür brauchst du das Element <a> mit dem Attribut href; die Adresse ist sein Wert.",
+    "en": "Turn the word “lernapps.net” in the paragraph into a link to the address https://lernapps.net/. You need the element <a> with the attribute href; the address is its value."
   },
   "world": {
     "type": "html",
@@ -21,7 +21,11 @@
           "attribut": {
             "href": "https://lernapps.net/"
           },
-          "text": "lernapps.net"
+          "text": "lernapps.net",
+          "meldung": {
+            "de": "Im Absatz soll das Wort „lernapps.net“ ein Link <a> sein, mit href=\"https://lernapps.net/\".",
+            "en": "In the paragraph the word “lernapps.net” should be a link <a> with href=\"https://lernapps.net/\"."
+          }
         }
       ],
       "bearbeiten": "html"

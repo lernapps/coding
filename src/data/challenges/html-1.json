@@ -18,15 +18,27 @@
       "erwartet": [
         {
           "selektor": "h1",
-          "text": "Pfannkuchen"
+          "text": "Pfannkuchen",
+          "meldung": {
+            "de": "Die Überschrift soll eine <h1> mit dem Text „Pfannkuchen“ sein.",
+            "en": "The heading should be an <h1> with the text “Pfannkuchen”."
+          }
         },
         {
           "selektor": "p",
-          "anzahl": 2
+          "anzahl": 2,
+          "meldung": {
+            "de": "Die Seite braucht zwei Absätze <p>.",
+            "en": "The page needs two paragraphs <p>."
+          }
         },
         {
           "selektor": "p strong",
-          "text": "Mehl, Milch und Eier"
+          "text": "Mehl, Milch und Eier",
+          "meldung": {
+            "de": "Die Zutaten „Mehl, Milch und Eier“ sollen im Absatz in <strong> stehen.",
+            "en": "The ingredients “Mehl, Milch und Eier” should be inside <strong> in the paragraph."
+          }
         }
       ],
       "bearbeiten": "html"
@@ -39,8 +51,8 @@
   "checks": ["syntax-ok", "dom-passt"],
   "hints": [
     {
-      "de": "Ein Element beginnt mit dem Start-Tag <p> und endet mit dem End-Tag </p>. Beide haben denselben Namen.",
-      "en": "An element starts with the start tag <p> and ends with the end tag </p>. Both have the same name."
+      "de": "Start-Tag und End-Tag eines Elements haben denselben Namen: <h1>…</h1>, <p>…</p>.",
+      "en": "The start tag and end tag of an element have the same name: <h1>…</h1>, <p>…</p>."
     },
     {
       "de": "Was zuletzt geöffnet wurde, wird zuerst geschlossen: <p><strong>…</strong></p>.",

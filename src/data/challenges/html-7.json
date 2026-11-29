@@ -6,8 +6,8 @@
     "en": "Style the page"
   },
   "task": {
-    "de": "Das HTML ist fertig. Schreib CSS: Die Überschrift soll grün und zentriert sein, die Absätze 18px groß, und der Absatz mit der Klasse „hinweis“ bekommt einen gelben Hintergrund.",
-    "en": "The HTML is ready. Write CSS: the heading should be green and centred, the paragraphs 18px large, and the paragraph with the class “hinweis” gets a yellow background."
+    "de": "Das HTML ist fertig. Schreib CSS: Die Überschrift soll grün und zentriert sein (text-align), die Absätze 18px groß (font-size), und nur der Absatz mit der Klasse „hinweis“ bekommt einen gelben Hintergrund (background-color).",
+    "en": "The HTML is ready. Write CSS: the heading should be green and centred (text-align), the paragraphs 18px large (font-size), and only the paragraph with the class “hinweis” gets a yellow background (background-color)."
   },
   "world": {
     "type": "html",
@@ -21,6 +21,10 @@
           "stil": {
             "color": "green",
             "text-align": "center"
+          },
+          "meldung": {
+            "de": "Die Überschrift soll grün (green) und zentriert (text-align: center) sein.",
+            "en": "The heading should be green and centred (text-align: center)."
           }
         },
         {
@@ -28,12 +32,30 @@
           "anzahl": 2,
           "stil": {
             "font-size": "18px"
+          },
+          "meldung": {
+            "de": "Beide Absätze sollen 18px groß sein (font-size: 18px).",
+            "en": "Both paragraphs should be 18px large (font-size: 18px)."
           }
         },
         {
           "selektor": "p.hinweis",
           "stil": {
             "background-color": "yellow"
+          },
+          "meldung": {
+            "de": "Der Absatz mit der Klasse „hinweis“ soll einen gelben Hintergrund haben.",
+            "en": "The paragraph with the class “hinweis” should have a yellow background."
+          }
+        },
+        {
+          "selektor": "p:nth-child(2)",
+          "stil": {
+            "background-color": "transparent"
+          },
+          "meldung": {
+            "de": "Nur der Absatz mit der Klasse „hinweis“ bekommt den gelben Hintergrund, der andere nicht. Wähl ihn mit .hinweis aus.",
+            "en": "Only the paragraph with the class “hinweis” gets the yellow background, not the other one. Select it with .hinweis."
           }
         }
       ],

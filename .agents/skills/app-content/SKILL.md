@@ -94,13 +94,22 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   der markierte Block zeigt, wo im Programm es war. Kikos Weg als orange Linie, das abweichende Feld rot umrandet.
 
 - **Webseite** (Welt html, `view: "text"`, `start: null`): `world.config` = `html`, `css` (Startcode), `erwartet[]`
-  (`selektor` aus Element, #id, .klasse und Leerzeichen; `anzahl` mindestens, 0 = keins; `text`; `attribut`, Wert `*` =
-  vorhanden und nicht leer; `stil` mit berechneten Werten, Farben als Name/#rgb/rgb()), `bearbeiten` (`beides`, `html`,
+  (`selektor` aus Element, #id, .klasse, `:nth-child(n)` und Leerzeichen; `anzahl` mindestens, 0 = keins; `text` mit dem Text
+  der Kinder, `*` = irgendein Text; `attribut`, Wert `*` = vorhanden und nicht leer, href ohne/mit `/`, src mit/ohne `./`;
+  `meldung` {de, en}: was Lernende lesen, in einfachen Worten (jede eingebaute Erwartung hat eine; ohne sie nennt die
+  Meldung den Selektor, den Lernende in HTML-Aufgaben noch nicht kennen); `stil` mit berechneten Werten, Farben als Name/#rgb/rgb()), `bearbeiten` (`beides`, `html`,
   `css`). Prüfungen `syntax-ok` (Kern, `src/core/worlds/syntax.ts`: strenger als Browser, jedes Element wird
   geschlossen; Meldung „HTML, Zeile n: …“) und `dom-passt`. Bei `bearbeiten: "css"` sind `tests[].config.html` verdeckte
   Seiten mit eigenem `erwartet`; das CSS der Lernenden muss dort auch passen. Musterlösung `src/data/solutions/html-N.json`
   = Code und die DOMs, die ein Browser dafür berechnet (Skript: Code in die Felder, „Prüfen“, DOM der Vorschau-iframes
   lesen); `HTML_SOLUTIONS` in `src/data/index.ts`. Playthroughs geben Code und DOM als Aktionen `code` und `pruefen`.
+- Syntaxprüfung (nach den Prüfungen): Werte immer in Anführungszeichen, jedes Element geschlossen, leere Elemente ohne
+  End-Tag, kein `<p/>`; nichts Blockartiges in `<p>`, `<li>` nur in Listen, kein Link im Link; CSS mit `@media`,
+  Zeichenketten, `url()`, eigenen Eigenschaften (`--x`); unbekannte Eigenschaften, Farbnamen und Zahlen ohne Einheit
+  sind Fehler (Tippfehler). Links in der Vorschau öffnen nie (`href` wird zu `data-href`; der Schnappschuss liest es als
+  `href`).
+- Aufgaben mit verdeckten Seiten prüfen auch, was *nicht* gestaltet werden darf (html-8: gleiches Element mit und ohne
+  Klasse), sonst besteht CSS mit Element-Selektoren.
 - Eingebaute Bilder für die Welt html liegen in `public/bilder/` (die Vorschau hat `<base href=…/bilder/>`).
 
 ## Terminology

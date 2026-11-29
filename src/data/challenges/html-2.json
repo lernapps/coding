@@ -14,13 +14,17 @@
     "version": 1,
     "config": {
       "html": "<h1>Wetter</h1>\n<p>Heute scheint die Sonne.</p>\n<p class=\"tipp\">Nimm eine Mütze mit!</p>\n",
-      "css": "h1 {\n  color: darkred\n  font-size: 32px;\n}\n\np {\n  color navy;\n}\n\n.tipp {\n  background-color: yellow;\n",
+      "css": "h1 {\n  color: darkred\n  font-size: 40px;\n}\n\np {\n  color navy;\n}\n\n.tipp {\n  background-color: yellow;\n",
       "erwartet": [
         {
           "selektor": "h1",
           "stil": {
             "color": "darkred",
-            "font-size": "32px"
+            "font-size": "40px"
+          },
+          "meldung": {
+            "de": "Die Überschrift soll dunkelrot (darkred) und 40px groß sein.",
+            "en": "The heading should be dark red (darkred) and 40px large."
           }
         },
         {
@@ -28,12 +32,20 @@
           "anzahl": 2,
           "stil": {
             "color": "navy"
+          },
+          "meldung": {
+            "de": "Die Absätze sollen dunkelblau (navy) sein.",
+            "en": "The paragraphs should be dark blue (navy)."
           }
         },
         {
           "selektor": "p.tipp",
           "stil": {
             "background-color": "yellow"
+          },
+          "meldung": {
+            "de": "Der Absatz mit der Klasse „tipp“ soll einen gelben Hintergrund haben.",
+            "en": "The paragraph with the class “tipp” should have a yellow background."
           }
         }
       ],
@@ -47,8 +59,8 @@
   "checks": ["syntax-ok", "dom-passt"],
   "hints": [
     {
-      "de": "Jede Eigenschaft hat die Form „name: wert;“, mit Doppelpunkt und Semikolon.",
-      "en": "Each property has the form “name: value;”, with a colon and a semicolon."
+      "de": "Eine Angabe hat die Form „Eigenschaft: Wert;“, mit Doppelpunkt und Semikolon.",
+      "en": "A declaration has the form “property: value;”, with a colon and a semicolon."
     },
     {
       "de": "Jede Regel beginnt mit { und endet mit }.",
