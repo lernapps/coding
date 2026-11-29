@@ -70,6 +70,15 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
     werden gelesen). Nur Befehle und Formen der Toolbox; gibt es nur `wenn-sonst`, hat jedes `if` ein `else`.
     Jeder Fehler mit Zeile und Grund (`fail-text-*`, Parameter `fn`/`kw` werden nicht in Blockwörter übersetzt), auch beim Tippen unter dem Feld und rot in der Zeilenleiste; typische Fehler haben eigene Meldungen (Doppelpunkt, Einrückung, besonderes Leerzeichen, Klammern, Großbuchstaben, ä/ö/ü, deutsche Wörter wie „nicht“, Leerzeichen statt „_“, „;“, True/False). Die Seite sagt unter dem Feld, welche Teilmenge es ist. Die Aufgabe verrät die Lösung nicht (Winkel aus 360 : Seiten, Stufe aus der Karte).
 
+- Kapitel Variablen (Routen `variable-1/2`, Text-Aufgaben; Strang `algorithmen`, Band 9-10, für #495 Kap. 5):
+  - `variable` → `variable-1` (Turtle-Spirale: seite = 20, in der Schleife seite = seite + 10 ergänzen; eine Zeile,
+    `hoechstens-geaendert:1`), `variable-2` (Labyrinth: schritte zählt die Felder bis zur Wand, zwei Gänge
+    verschieden lang, Prüfung `zaehlt-felder:schritte`).
+  - Die Sprache kann dafür: `name = …`, `+=`/`-=`, `+ - *`, Vergleiche `== != < > <= >=`, Variablen als Zahl in
+    Befehlen und in `range(…)`. Toolbox-Einträge nur für Text: `setze`, `variable`, `rechne`, `vergleich`.
+  - Anzeige: jede Variable als Kiste mit `#` in Blau (#2f5fb3, Datentyp-Farbe „Zahl“ der anderen Apps), Name und Wert,
+    unter der Welt (`src/ui/Variables.vue`).
+
 - Kapitel Webseiten (Welt html, Routen `html-1` … `html-8`, Daten `src/data/challenges/html-*.json`; Strang
   `sprachen-automaten`, Band 9-10, für den Explainer `informatik-html-css` aus #504):
   - `syntaxfehler-finden` → `html-1` (HTML: falsches End-Tag, falsch verschachtelt, nicht geschlossen), `html-2` (CSS:
@@ -192,6 +201,9 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   Ansicht): Lernende bauen das Programm der Vorlage in Blöcken; nach dem Lauf (erst sehen, was das Programm tut) prüft die Werkstatt den Aufbau
   (`fail-not-like-<ansicht>`, mit dem Satz, dass Kiko trotzdem das Richtige tun kann: gleichwertige Programme gelten hier nicht). Hinweise fragen, statt die Vorlage vorzulesen. Modelllösung = `vorlage.programm`. Beispiel `struktogramm-2.json`.
 
+- **Variablen-Muster** (Text, Toolbox mit `setze`): Startcode mit der Variablen, Lernende ergänzen die Zeile, die
+  sie verändert; geprüft mit dem Bild (Turtle) oder `wert:name=zahl` / `zaehlt-felder:name` (Labyrinth, zwei
+  Rätsel verschieden lang, damit eine feste Zahl nicht reicht). Rückmeldung `fail-variable-*` nennt Soll und Ist.
 - **Text-Muster** (`view: "text"`, Welt Labyrinth oder Turtle, nicht mit `vorhersage`): Lernende schreiben das Programm
   als Text; `start` ist der Startcode (die Seite zeigt ihn als Text in ihrer Sprache), `null` heißt leeres Feld.
   `hoechstens-bloecke` zählt Befehle. Ein Schreibfehler zählt als Versuch und nennt Zeile und Grund; sonst läuft Kiko,

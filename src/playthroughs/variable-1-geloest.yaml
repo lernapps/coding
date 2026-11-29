@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Die Musterlösung als Text (Python, deutsche Befehle): Kiko löst die Aufgabe.
+seed: 1
+route: variable-1
+steps:
+  - inputs:
+      [
+        {
+          kind: action,
+          name: text,
+          value: "seite = 20\nfor i in range(8):\n    gehe(seite)\n    drehe_rechts(90)\n    seite = seite + 10\n",
+        },
+        { kind: action, name: start },
+      ]
+    ticks: 8000
+    state: { phase: done, solved: true, attempts: 1, verdict: { ok: true, test: 1 } }
+    announce: "Geschafft! Dein Bild stimmt."

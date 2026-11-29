@@ -26,6 +26,10 @@ const ALL = [
   "stift-hoch",
   "stift-runter",
   "farbe",
+  "setze",
+  "variable",
+  "rechne",
+  "vergleich",
 ];
 const vocabulary = (type: string, toolbox: readonly string[] = ALL): Vocabulary => {
   const w = worldOf(type, 1);
@@ -52,6 +56,40 @@ describe("text: printed and parsed again", () => {
     });
 });
 
+describe("text: variables, calculating, comparing", () => {
+  const t = vocabulary("turtle", [...ALL, "setze", "variable", "rechne", "vergleich"]);
+  it("reads and prints them as Python does", () => {
+    const text =
+      "seite = 10\nfor i in range(8):\n    gehe(seite * 2 + 1)\n    seite = seite + 10\nwhile seite > (5 - 1) * 3:\n    seite = seite - 1\n";
+    const r = parse(text, t);
+    expect("program" in r && print(r.program, "de")).toBe(text);
+    expect(parse("x = 1\nx += 2", t)).toMatchObject({
+      program: { main: [{ s: "set" }, { s: "set", value: { e: "arith", op: "+" } }] },
+    });
+  });
+  it("names the mistakes", () => {
+    const key = (s: string): string => {
+      const r = parse(s, t);
+      return "error" in r ? r.error.why.key : "none";
+    };
+    expect(key("x = 3\nwhile x = 3:\n    gehe(1)")).toBe("fail-text-equals");
+    expect(key("x = ")).toBe("fail-text-number-expected");
+    expect(key("x = 4\ngehe(x / 2)")).toBe("fail-text-divide");
+    expect(key("Links = 3")).toBe("fail-text-variable-name");
+    expect(key("gehe = 3")).toBe("fail-text-variable-name");
+    expect(key("x = 1\nwhile x:\n    gehe(1)")).toBe("fail-text-condition");
+    expect(key("x = 1 < 2")).toBe("fail-text-number-expected");
+  });
+  it("no variable in a task without them", () =>
+    expect(parse("x = 3", vocabulary("labyrinth", ["vorwaerts"]))).toMatchObject({
+      error: { why: { key: "fail-text-not-here" } },
+    }));
+  it("only with the blocks of the task", () =>
+    expect(parse("x = 1\nx = x + 1", vocabulary("turtle", ["gehe", "setze", "variable"]))).toMatchObject({
+      error: { why: { key: "fail-text-not-here" } },
+    }));
+});
+
 describe("text: each mistake has its message with the line", () => {
   const cases: [string, string, number][] = [
     ["vorwaerts", "fail-text-parens", 1],
@@ -70,9 +108,9 @@ describe("text: each mistake has its message with the line", () => {
     ["if am_ziel():\n    links()\nelif wand_voraus():\n    rechts()", "fail-text-elif", 3],
     ["springe()", "fail-text-unknown", 1],
     ["links(2)", "fail-text-no-args", 1],
-    ["x = 3", "fail-text-statement", 1],
+    ["vorwaerts() links()", "fail-text-statement", 1],
     ["for i in range(3):\n    vorwaerts()\n\u00a0   links()", "fail-text-space", 3],
-    ["for i in range(03):\n    links()", "fail-text-for", 1],
+    ["for i in range(03):\n    links()", "fail-text-whole", 1],
     ["for i in range(3): vorwaerts()", "fail-text-same-line", 1],
     ["    vorwaerts()\nlinks()", "fail-text-indent", 1],
     ["For i in range(3):\n    links()", "fail-text-capital", 1],

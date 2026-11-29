@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Eine feste Zahl statt Mitzählen: Im ersten Gang stimmt sie, im zweiten nicht.
+seed: 1
+route: variable-2
+steps:
+  - inputs:
+      [
+        { kind: action, name: text, value: "schritte = 0\nwhile not wand_voraus():\n    vorwaerts()\nschritte = 5\n" },
+        { kind: action, name: start },
+      ]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict:
+          {
+            ok: false,
+            test: 2,
+            why: { "key": "fail-variable-fields", "params": { "name": "schritte", "want": 2, "got": 5 } },
+          },
+      }
+    announce: "Kiko ist 2 Felder gegangen, aber am Ende ist schritte = 5. Zählt dein Programm bei jedem Schritt mit?"

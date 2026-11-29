@@ -97,6 +97,10 @@ routes:
     title: { de: "Text 4: Vom Quadrat zum Fünfeck", en: "Text 4: From square to pentagon" }
   - id: ueberfuehren-3
     title: { de: "Text 5: Vom Struktogramm zum Programmcode", en: "Text 5: From structogram to program code" }
+  - id: variable-1
+    title: { de: "Variablen 1: Die Spirale", en: "Variables 1: The spiral" }
+  - id: variable-2
+    title: { de: "Variablen 2: Schritte zählen", en: "Variables 2: Counting steps" }
   - id: html-1
     title: { de: "Webseite 1: Repariere das Rezept", en: "Web page 1: Repair the recipe" }
   - id: html-2

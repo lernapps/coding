@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "id": "variable-2",
+  "title": {
+    "de": "Schritte zählen",
+    "en": "Counting steps"
+  },
+  "task": {
+    "de": "Kiko geht bis zur Wand. Die Variable schritte soll am Ende sagen, wie viele Felder er gegangen ist. Im Programm steht schon schritte = 0, aber es zählt noch nicht mit. Ergänze es. Die Gänge der beiden Rätsel sind verschieden lang: Eine feste Zahl hilft nicht.",
+    "en": "Kiko walks up to the wall. At the end the variable schritte should say how many squares it went. The program already has schritte = 0, but it does not count yet. Add to it. The corridors of the two puzzles have different lengths: a fixed number does not help."
+  },
+  "world": {
+    "type": "labyrinth",
+    "version": 1,
+    "config": {
+      "map": ["########", "#S....Z#", "########"],
+      "facing": "east"
+    }
+  },
+  "toolbox": ["vorwaerts", "links", "rechts", "solange", "nicht", "wand-voraus", "setze", "variable", "rechne"],
+  "start": {
+    "main": [
+      {
+        "s": "set",
+        "name": "schritte",
+        "value": {
+          "e": "num",
+          "value": 0
+        }
+      },
+      {
+        "s": "while",
+        "cond": {
+          "e": "not",
+          "a": {
+            "e": "sense",
+            "name": "wand-voraus",
+            "args": []
+          }
+        },
+        "body": [
+          {
+            "s": "cmd",
+            "name": "vorwaerts",
+            "args": []
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "steps": 100
+  },
+  "tests": [
+    {
+      "config": {
+        "map": ["#####", "#S.Z#", "#####"]
+      }
+    }
+  ],
+  "checks": ["zaehlt-felder:schritte"],
+  "hints": [
+    {
+      "de": "Nach jedem Schritt wird schritte um 1 größer: schritte = schritte + 1.",
+      "en": "After each step schritte grows by 1: schritte = schritte + 1."
+    },
+    {
+      "de": "Diese Zeile gehört in die Schleife, direkt unter vorwaerts(), gleich weit eingerückt.",
+      "en": "This line belongs inside the loop, right below vorwaerts(), indented the same."
+    }
+  ],
+  "view": "text"
+}

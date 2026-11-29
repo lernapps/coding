@@ -26,6 +26,7 @@ import ProgramText from "./ProgramText.vue";
 import TextEditor from "./editor/TextEditor.vue";
 import { print as printText } from "../core/text.ts";
 import ViewChoice from "./ViewChoice.vue";
+import Variables from "./Variables.vue";
 import ProgramView from "./views/ProgramView.vue";
 import ViewTabs from "./views/ViewTabs.vue";
 import HtmlWorkbench from "./worlds/html/Workbench.vue";
@@ -532,6 +533,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
               @field="onField"
             />
           </div>
+          <Variables v-if="c.toolbox.includes('setze')" :vars="state.run?.vars ?? null" :lang="lang" />
           <PredictWay
             v-if="predicting && !choosing && c.world.type === 'labyrinth' && config !== null"
             :config="config as unknown as LabyrinthConfig"

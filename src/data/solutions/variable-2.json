@@ -1,0 +1,46 @@
+{
+  "main": [
+    {
+      "s": "set",
+      "name": "schritte",
+      "value": {
+        "e": "num",
+        "value": 0
+      }
+    },
+    {
+      "s": "while",
+      "cond": {
+        "e": "not",
+        "a": {
+          "e": "sense",
+          "name": "wand-voraus",
+          "args": []
+        }
+      },
+      "body": [
+        {
+          "s": "cmd",
+          "name": "vorwaerts",
+          "args": []
+        },
+        {
+          "s": "set",
+          "name": "schritte",
+          "value": {
+            "e": "arith",
+            "op": "+",
+            "a": {
+              "e": "var",
+              "name": "schritte"
+            },
+            "b": {
+              "e": "num",
+              "value": 1
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
