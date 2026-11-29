@@ -26,6 +26,7 @@ import ProgramText from "./ProgramText.vue";
 import TextEditor from "./editor/TextEditor.vue";
 import { print as printText } from "../core/text.ts";
 import ViewChoice from "./ViewChoice.vue";
+import Variables from "./Variables.vue";
 import ProgramView from "./views/ProgramView.vue";
 import ViewTabs from "./views/ViewTabs.vue";
 import HtmlWorkbench from "./worlds/html/Workbench.vue";
@@ -258,7 +259,10 @@ const statusText = computed(() => {
       ? t("running-test", { n: s.test, count: tests.value })
       : t(predicting.value ? "phase-running-predict" : "phase-running");
   if (s.phase === "paused")
-    return t(predicting.value ? "phase-paused-predict" : "phase-paused", { commands: s.run?.commands ?? 0 });
+    return t(
+      predicting.value ? "phase-paused-predict" : c.value?.view === "text" ? "phase-paused-text" : "phase-paused",
+      { commands: s.run?.commands ?? 0 },
+    );
   if (s.phase !== "edit") return "";
   if (choosing.value) return t(c.value?.vorlage !== undefined ? "phase-choice-template" : "phase-choice");
   if (predicting.value) return t(c.value?.world.type === "turtle" ? "phase-predict-picture" : "phase-predict");
@@ -532,6 +536,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
               @field="onField"
             />
           </div>
+          <Variables v-if="c.toolbox.includes('setze')" :vars="state.run?.vars ?? null" :lang="lang" />
           <PredictWay
             v-if="predicting && !choosing && c.world.type === 'labyrinth' && config !== null"
             :config="config as unknown as LabyrinthConfig"

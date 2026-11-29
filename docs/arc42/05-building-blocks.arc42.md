@@ -772,7 +772,7 @@ path: src/core/ir.ts
 ### Text language
 
 The workshop's part of Python (`text.ts`): Kiko's commands as functions in the page's language, for/while/if/else,
-not/and/or. A text is parsed to the IR (no eval), each statement with its line as id, every error with its line and
+not/and/or, variables with + - * and comparisons (where the task's toolbox allows them). A text is parsed to the IR (no eval), each statement with its line as id, every error with its line and
 reason; a program is printed back as text. The core parses the learner's text (action `text`); the check script reads
 a solution in a `.py` file.
 
@@ -835,7 +835,7 @@ path: src/core/interpreter.ts
 
 ### Challenge
 
-A challenge of format 1: its validator (the rules of the published schema; programs from outside must fit the world, with numbers in the editor's ranges, `fits.ts`), its test cases, the checks of the program (block limit, blocks used) and of each run, after all runs the same structure as a template (`wie-vorlage`: the first block, box or line that differs, and whether only its place in a loop differs, from `differenceOf` in `ir.ts`), a prediction through `bb-prediction`. `start(seed, route, params)` reads a challenge from the address parameter `c` with its own raw-DEFLATE reader (`inflate.ts`, `dec-own-inflate`), because the runtime starts the core synchronously; that challenge holds for the whole visit (`concept-workshop-address-visit`).
+A challenge of format 1: its validator (the rules of the published schema; programs from outside must fit the world, with numbers in the editor's ranges, `fits.ts`), its test cases, the checks of the program (block limit, blocks used) and of each run (with the values of variables at its end: `wert:`, `zaehlt-felder:`), after all runs the same structure as a template (`wie-vorlage`: the first block, box or line that differs, and whether only its place in a loop differs, from `differenceOf` in `ir.ts`), a prediction through `bb-prediction`. `start(seed, route, params)` reads a challenge from the address parameter `c` with its own raw-DEFLATE reader (`inflate.ts`, `dec-own-inflate`), because the runtime starts the core synchronously; that challenge holds for the whole visit (`concept-workshop-address-visit`).
 
 ```arc42
 :::building-block

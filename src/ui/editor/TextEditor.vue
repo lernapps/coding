@@ -76,16 +76,21 @@ const control: Record<string, string> = {
   wenn: "if …:",
   "wenn-sonst": "if …: / else:",
   nicht: "not",
+  setze: "name = …",
+  rechne: "+  -  *",
+  vergleich: "==  !=  <  >  <=  >=",
 };
 /** The words of this task: the commands with their brackets, the questions, the Python words of its blocks. */
 const words = computed(() =>
-  props.toolbox.map((b) =>
-    control[b] !== undefined
-      ? control[b]
-      : props.commands[b] !== undefined
-        ? `${nameOf(b, props.lang)}(${props.commands[b] === 0 ? "" : "…"})`
-        : `${nameOf(b, props.lang)}()`,
-  ),
+  props.toolbox
+    .filter((b) => b !== "variable")
+    .map((b) =>
+      control[b] !== undefined
+        ? control[b]
+        : props.commands[b] !== undefined
+          ? `${nameOf(b, props.lang)}(${props.commands[b] === 0 ? "" : "…"})`
+          : `${nameOf(b, props.lang)}()`,
+    ),
 );
 </script>
 
@@ -121,7 +126,10 @@ const words = computed(() =>
         <strong>{{ t("text-words") }}</strong>
         <code v-for="(w, i) in words" :key="i">{{ w }}</code>
       </p>
-      <p class="subset">{{ t("text-subset") }}</p>
+      <p class="subset">
+        {{ t(toolbox.includes("setze") ? "text-subset-vars" : "text-subset") }}
+        <template v-if="toolbox.includes('vergleich')">{{ t("text-subset-compare") }}</template>
+      </p>
     </div>
   </div>
 </template>

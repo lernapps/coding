@@ -41,6 +41,8 @@ export const MAX_LINK = 2000;
 export const DEFAULT_STEPS = 1000;
 /** Blocks of the workshop, in every world. */
 export const CONTROL_BLOCKS = ["wiederhole", "solange", "wenn", "wenn-sonst", "nicht"];
+/** What only the text knows (no block of its own yet): variables, calculating, comparing. */
+export const TEXT_BLOCKS = ["setze", "variable", "rechne", "vergleich"];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** A path on lernapps.net, with an optional query; no fragment (the workshop adds #werkstatt=…). */
 export const BACK_URL = /^\/[a-z0-9/-]*\/(\?[a-z0-9=&-]*)?$/;
@@ -95,7 +97,7 @@ function viewProblems(value: Record<string, unknown>, world: World | undefined):
       const syntax = programProblems(v["programm"], "vorlage.programm");
       p.push(...syntax);
       if (syntax.length === 0 && world !== undefined)
-        p.push(...fitProblems(v["programm"] as Program, world, "vorlage.programm"));
+        p.push(...fitProblems(v["programm"] as Program, world, "vorlage.programm", value["view"] === "text"));
     }
   }
   const checks = Array.isArray(value["checks"]) ? (value["checks"] as unknown[]) : [];
@@ -137,7 +139,14 @@ export function challengeProblems(value: unknown): Problem[] {
     p.push(...(world?.configProblems(w["config"], "world.config") ?? []));
   }
   const known =
-    world === undefined ? [] : [...CONTROL_BLOCKS, ...Object.keys(world.commands), ...Object.keys(world.sensors)];
+    world === undefined
+      ? []
+      : [
+          ...CONTROL_BLOCKS,
+          ...(value["view"] === "text" ? TEXT_BLOCKS : []),
+          ...Object.keys(world.commands),
+          ...Object.keys(world.sensors),
+        ];
   const toolbox = value["toolbox"];
   if (!Array.isArray(toolbox) || toolbox.length < 1 || toolbox.length > 30)
     p.push({ path: "toolbox", key: "problem-toolbox" });
@@ -149,7 +158,8 @@ export function challengeProblems(value: unknown): Problem[] {
   if (value["start"] !== null && value["start"] !== undefined) {
     const syntax = programProblems(value["start"], "start");
     p.push(...syntax);
-    if (syntax.length === 0 && world !== undefined) p.push(...fitProblems(value["start"] as Program, world, "start"));
+    if (syntax.length === 0 && world !== undefined)
+      p.push(...fitProblems(value["start"] as Program, world, "start", value["view"] === "text"));
   }
   const limits = value["limits"];
   if (!isObject(limits)) p.push({ path: "limits", key: "problem-limits" });
@@ -181,7 +191,9 @@ export function challengeProblems(value: unknown): Problem[] {
         (WORKSHOP_CHECKS.includes(c) ||
           (world !== undefined && c in world.checks) ||
           (c.startsWith("benutzt-block:") && known.includes(c.slice(14))) ||
-          /^hoechstens-geaendert:[1-9]\d?$/.test(c));
+          /^hoechstens-geaendert:[1-9]\d?$/.test(c) ||
+          /^wert:[a-z_]\w*=\d+$/.test(c) ||
+          (/^zaehlt-felder:[a-z_]\w*$/.test(c) && world?.id === "labyrinth"));
       if (world !== undefined && !ok)
         p.push({ path: `checks[${i}]`, key: "problem-check", params: { name: String(c) } });
     });
@@ -230,6 +242,24 @@ export function judgeRun(c: Challenge, world: World, n: number, run: Run): TestR
     if (check === undefined) continue;
     const verdict = check(run.world, config);
     if (!verdict.ok) return { ok: false, why: verdict.why };
+  }
+  // variables at the end of the run: "wert:name=zahl" a fixed value, "zaehlt-felder:name" the fields Kiko went
+  for (const name of c.checks) {
+    const fixed = /^wert:([a-z_]\w*)=(\d+)$/.exec(name);
+    const fields = /^zaehlt-felder:([a-z_]\w*)$/.exec(name);
+    const variable = fixed?.[1] ?? fields?.[1];
+    if (variable === undefined) continue;
+    const want = fixed !== null ? Number(fixed[2]) : ((run.world as { trail?: unknown[] }).trail?.length ?? 1) - 1;
+    const got = run.vars[variable];
+    if (got === undefined) return { ok: false, why: { key: "fail-variable-missing", params: { name: variable } } };
+    if (got !== want)
+      return {
+        ok: false,
+        why: {
+          key: fixed !== null ? "fail-variable-value" : "fail-variable-fields",
+          params: { name: variable, want, got },
+        },
+      };
   }
   return { ok: true };
 }

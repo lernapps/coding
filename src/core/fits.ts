@@ -8,7 +8,7 @@ import type { World } from "./worlds/types.ts";
 /** The range of the number in "wiederhole … mal". */
 export const REPEAT_RANGE = [1, 99] as const;
 
-export function fitProblems(program: Program, world: World, path: string): Problem[] {
+export function fitProblems(program: Program, world: World, path: string, text = false): Problem[] {
   const problems: Problem[] = [];
   const bad = (at: string, name?: string): void => {
     problems.push(
@@ -16,12 +16,31 @@ export function fitProblems(program: Program, world: World, path: string): Probl
     );
   };
   const literal = (e: Expr, [min, max]: readonly [number, number], at: string): void => {
+    // a text may calculate (seite + 10): only a number written out is checked here, the rest as it runs
+    if (text && e.e !== "num") return number(e, at);
     if (e.e !== "num" || !Number.isFinite(e.value) || e.value < min || e.value > max)
       problems.push({ path: at, key: "problem-number", params: { min, max } });
+  };
+  // a text's numbers: numbers, variables, calculations
+  const number = (e: Expr, at: string): void => {
+    if (e.e === "num" || e.e === "var") return;
+    if (e.e === "arith") {
+      number(e.a, `${at}.a`);
+      return number(e.b, `${at}.b`);
+    }
+    bad(at);
   };
   const expr = (e: Expr, at: string): void => {
     if (e.e === "empty") return;
     if (e.e === "not") return expr(e.a, `${at}.a`);
+    if (text && (e.e === "and" || e.e === "or")) {
+      expr(e.a, `${at}.a`);
+      return expr(e.b, `${at}.b`);
+    }
+    if (text && e.e === "cmp") {
+      number(e.a, `${at}.a`);
+      return number(e.b, `${at}.b`);
+    }
     if (e.e === "sense" && e.name in world.sensors && e.args.length === 0) return;
     bad(at, e.e === "sense" ? e.name : undefined);
   };
@@ -46,6 +65,9 @@ export function fitProblems(program: Program, world: World, path: string): Probl
           block(s.then, `${here}.then`);
           if (s.else !== undefined) block(s.else, `${here}.else`);
           return;
+        case "set":
+          if (text) return number(s.value, `${here}.value`);
+          return bad(here);
         default:
           return bad(here);
       }

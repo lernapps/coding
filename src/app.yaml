@@ -39,6 +39,12 @@ competencies:
     en: I can write down an algorithm in pseudocode.
   - de: Ich kann einen Algorithmus von einer Darstellungsform in eine andere übertragen, zum Beispiel vom Struktogramm in Programmcode.
     en: I can carry an algorithm over from one form of representation into another, for example from a structogram into program code.
+  - de: Ich kann einen Algorithmus in einer textbasierten Programmiersprache als Programm schreiben und ausführen.
+    en: I can write an algorithm as a program in a text-based programming language and run it.
+  - de: Ich kann fremden Quelltext lesen, kommentieren, verändern und ergänzen.
+    en: I can read, comment on, change and extend source code written by others.
+  - de: Ich kann in einem Programm Variablen anlegen, ihnen mit einer Wertzuweisung Werte geben und diese Werte ändern.
+    en: I can create variables in a program, give them values with an assignment and change these values.
   - de: Ich kann Syntaxfehler in einem Quelltext finden, Fehlermeldungen deuten und die Fehler beheben.
     en: I can find syntax errors in source code, interpret error messages and fix the errors.
   - de: Ich kann eine einfache Webseite in HTML schreiben und dabei Elemente mit Start- und End-Tags richtig verschachteln.
@@ -97,6 +103,12 @@ routes:
     title: { de: "Text 4: Vom Quadrat zum Fünfeck", en: "Text 4: From square to pentagon" }
   - id: ueberfuehren-3
     title: { de: "Text 5: Vom Struktogramm zum Programmcode", en: "Text 5: From structogram to program code" }
+  - id: variable-1
+    title: { de: "Variablen 1: Die Spirale", en: "Variables 1: The spiral" }
+  - id: variable-2
+    title: { de: "Variablen 2: Schritte zählen", en: "Variables 2: Counting steps" }
+  - id: variable-3
+    title: { de: "Variablen 3: Genau so weit, wie zahl sagt", en: "Variables 3: Exactly as far as zahl says" }
   - id: html-1
     title: { de: "Webseite 1: Repariere das Rezept", en: "Web page 1: Repair the recipe" }
   - id: html-2

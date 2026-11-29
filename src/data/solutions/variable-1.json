@@ -1,0 +1,57 @@
+{
+  "main": [
+    {
+      "s": "set",
+      "name": "seite",
+      "value": {
+        "e": "num",
+        "value": 20
+      }
+    },
+    {
+      "s": "repeat",
+      "times": {
+        "e": "num",
+        "value": 8
+      },
+      "body": [
+        {
+          "s": "cmd",
+          "name": "gehe",
+          "args": [
+            {
+              "e": "var",
+              "name": "seite"
+            }
+          ]
+        },
+        {
+          "s": "cmd",
+          "name": "drehe-rechts-um",
+          "args": [
+            {
+              "e": "num",
+              "value": 90
+            }
+          ]
+        },
+        {
+          "s": "set",
+          "name": "seite",
+          "value": {
+            "e": "arith",
+            "op": "+",
+            "a": {
+              "e": "var",
+              "name": "seite"
+            },
+            "b": {
+              "e": "num",
+              "value": 10
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "format": 1,
+  "id": "variable-1",
+  "title": {
+    "de": "Die Spirale",
+    "en": "The spiral"
+  },
+  "task": {
+    "de": "Eine Variable ist eine Kiste mit einem Namen und einem Wert. Im Programm hat die Variable seite den Wert 20, und Kiko geht 8-mal gehe(seite): Er läuft immer dasselbe Quadrat ab. Füg eine Zeile hinzu, sodass seite nach jeder Drehung um 10 größer wird. Dann zeichnet Kiko die graue Spirale.",
+    "en": "A variable is a box with a name and a value. In the program the variable seite has the value 20, and Kiko does gehe(seite) 8 times: it walks the same square again and again. Add one line so that seite grows by 10 after each turn. Then Kiko draws the grey spiral."
+  },
+  "world": {
+    "type": "turtle",
+    "version": 1,
+    "config": {
+      "ziel": {
+        "main": [
+          {
+            "s": "cmd",
+            "name": "gehe",
+            "args": [
+              {
+                "e": "num",
+                "value": 20
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "drehe-rechts-um",
+            "args": [
+              {
+                "e": "num",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "gehe",
+            "args": [
+              {
+                "e": "num",
+                "value": 30
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "drehe-rechts-um",
+            "args": [
+              {
+                "e": "num",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "gehe",
+            "args": [
+              {
+                "e": "num",
+                "value": 40
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "drehe-rechts-um",
+            "args": [
+              {
+                "e": "num",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "gehe",
+            "args": [
+              {
+                "e": "num",
+                "value": 50
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "drehe-rechts-um",
+            "args": [
+              {
+                "e": "num",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "gehe",
+            "args": [
+              {
+                "e": "num",
+                "value": 60
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "drehe-rechts-um",
+            "args": [
+              {
+                "e": "num",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "gehe",
+            "args": [
+              {
+                "e": "num",
+                "value": 70
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "drehe-rechts-um",
+            "args": [
+              {
+                "e": "num",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "gehe",
+            "args": [
+              {
+                "e": "num",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "drehe-rechts-um",
+            "args": [
+              {
+                "e": "num",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "gehe",
+            "args": [
+              {
+                "e": "num",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "drehe-rechts-um",
+            "args": [
+              {
+                "e": "num",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      },
+      "start": {
+        "x": 95,
+        "y": 140,
+        "winkel": 0
+      }
+    }
+  },
+  "toolbox": ["gehe", "drehe-rechts-um", "wiederhole", "setze", "variable", "rechne"],
+  "start": {
+    "main": [
+      {
+        "s": "set",
+        "name": "seite",
+        "value": {
+          "e": "num",
+          "value": 20
+        }
+      },
+      {
+        "s": "repeat",
+        "times": {
+          "e": "num",
+          "value": 8
+        },
+        "body": [
+          {
+            "s": "cmd",
+            "name": "gehe",
+            "args": [
+              {
+                "e": "var",
+                "name": "seite"
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "drehe-rechts-um",
+            "args": [
+              {
+                "e": "num",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "steps": 300
+  },
+  "tests": [],
+  "checks": ["bild-gleich", "hoechstens-geaendert:1"],
+  "hints": [
+    {
+      "de": "Eine Variable bekommt einen neuen Wert mit =. Rechts vom = darf sie selbst stehen: seite = seite + …",
+      "en": "A variable gets a new value with =. To the right of = it may stand itself: seite = seite + …"
+    },
+    {
+      "de": "Die neue Zeile gehört in die Wiederholung, unter die Drehung, gleich weit eingerückt.",
+      "en": "The new line belongs inside the loop, below the turn, indented the same."
+    }
+  ],
+  "view": "text"
+}
