@@ -165,3 +165,56 @@ describe("template (wie-vorlage)", () => {
     expect(challengeProblems(without).map((p) => p.key)).toContain("problem-template-missing");
   });
 });
+
+describe("every program one step from a template's program fails (wie-vorlage)", () => {
+  // Wrong programs derived from the right one: each number ±1, left and right swapped, a condition negated or its
+  // "not" dropped, the last block of a body moved out, a block removed. Each must fail.
+  const variants = (program: unknown): unknown[] => {
+    const text = JSON.stringify(program);
+    const out = new Set<string>();
+    for (const m of text.matchAll(/"value":(\d+)/g)) {
+      const at = m.index ?? 0;
+      for (const d of [-1, 1])
+        out.add(text.slice(0, at) + `"value":${Number(m[1]) + d}` + text.slice(at + m[0].length));
+    }
+    const swaps: [string, string][] = [
+      ['"links"', '"rechts"'],
+      ['"rechts"', '"links"'],
+      ["drehe-rechts-um", "drehe-links-um"],
+      ['{"e":"not","a":{"e":"sense","name":"am-ziel","args":[]}}', '{"e":"sense","name":"am-ziel","args":[]}'],
+      ['{"e":"not","a":{"e":"sense","name":"wand-voraus","args":[]}}', '{"e":"sense","name":"wand-voraus","args":[]}'],
+      [
+        '{"e":"sense","name":"wand-voraus","args":[]},"then"',
+        '{"e":"not","a":{"e":"sense","name":"wand-voraus","args":[]}},"then"',
+      ],
+    ];
+    for (const [a, b] of swaps) if (text.includes(a)) out.add(text.replace(a, b));
+    const walk = (body: unknown[], root: unknown): void => {
+      body.forEach((_, i) => {
+        const one = JSON.stringify(body[i]);
+        const all = JSON.stringify(root);
+        // the block out of its list (the only one: the list empty)
+        out.add(
+          all.includes(`${one},`)
+            ? all.replace(`${one},`, "")
+            : all.includes(`,${one}`)
+              ? all.replace(`,${one}`, "")
+              : all.replace(`[${one}]`, "[]"),
+        );
+      });
+      for (const s of body as { body?: unknown[]; then?: unknown[]; else?: unknown[] }[])
+        for (const inner of [s.body, s.then, s.else]) if (inner !== undefined) walk(inner, root);
+    };
+    walk((program as { main: unknown[] }).main, program);
+    out.delete(text);
+    return [...out].map((t) => JSON.parse(t));
+  };
+  for (const [id, c] of Object.entries(BUILT_IN).filter(([, c]) => c.checks.includes("wie-vorlage")))
+    it(id, () => {
+      const solution = SOLUTIONS[id];
+      expect(solution).toBeDefined();
+      const wrong = variants(solution);
+      expect(wrong.length).toBeGreaterThan(3);
+      for (const w of wrong) expect(firstFailure(c, w as never), JSON.stringify(w)).not.toBeNull();
+    });
+});
