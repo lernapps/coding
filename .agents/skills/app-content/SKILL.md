@@ -70,18 +70,26 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
     werden gelesen). Nur Befehle und Formen der Toolbox; gibt es nur `wenn-sonst`, hat jedes `if` ein `else`.
     Jeder Fehler mit Zeile und Grund (`fail-text-*`, Parameter `fn`/`kw` werden nicht in Blockwörter übersetzt), auch beim Tippen unter dem Feld und rot in der Zeilenleiste; typische Fehler haben eigene Meldungen (Doppelpunkt, Einrückung, besonderes Leerzeichen, Klammern, Großbuchstaben, ä/ö/ü, deutsche Wörter wie „nicht“, Leerzeichen statt „_“, „;“, True/False). Die Seite sagt unter dem Feld, welche Teilmenge es ist. Die Aufgabe verrät die Lösung nicht (Winkel aus 360 : Seiten, Stufe aus der Karte).
 
-- Kapitel Variablen (Routen `variable-1/2`, Text-Aufgaben; Strang `algorithmen`, Band 9-10, für #495 Kap. 5):
+- Kapitel Variablen (Routen `variable-1/2/3`, `tabelle-1/2`, Text-Aufgaben; Strang `algorithmen`, Band 9-10, für #495 Kap. 5):
   - `variable` → `variable-1` (Turtle-Spirale: seite = 20, in der Schleife seite = seite + 10 ergänzen; eine Zeile,
     `hoechstens-geaendert:1`), `variable-2` (Labyrinth: schritte zählt die Felder bis zur Wand, zwei Gänge
     verschieden lang, Prüfung `zaehlt-felder:schritte`), `variable-3` (Labyrinth: eine eigene Variable anlegen und
     `while schritte < zahl:` vergleichen; Ziel mitten im Gang, `benutzt-block:vergleich`, `wert:zahl=4`).
+  - Ablaufverfolgung (Trace-Tabelle) → `tabelle-1` (Turtle: seite und laenge nach Zeile 7; die Falle: Zeile 6 rechnet
+    mit dem alten seite), `tabelle-2` (Labyrinth: schritte und der Wahrheitswert frei = not wand_voraus() nach Zeile 6;
+    die Falle: frei in der letzten Reihe). Die Aufgabe nennt die Zeile und die Variablen; die Hilfe erklärt das Wort
+    „Ablaufverfolgung“ auf der Seite.
   - Zur Laufzeit: Zahlen aus Rechnungen im Bereich des Befehls (`fail-value-range`), Wiederholung höchstens 100,
     Variablen höchstens ± 1 000 000; der Zähler von `for` ist keine Variable (`fail-text-counter-use`).
   - Erklärung: „=“ heißt „bekommt den Wert“, nicht „ist gleich“ (Beispiel `punkte`, nicht die Lösung).
   - Die Sprache kann dafür: `name = …`, `+=`/`-=`, `+ - *`, Vergleiche `== != < > <= >=`, Variablen als Zahl in
     Befehlen und in `range(…)`. Toolbox-Einträge nur für Text: `setze`, `variable`, `rechne`, `vergleich`.
-  - Anzeige: jede Variable als Kiste mit `#` in Blau (#2f5fb3, Datentyp-Farbe „Zahl“ der anderen Apps), Name und Wert,
-    unter der Welt (`src/ui/Variables.vue`).
+    Wahrheitswerte: `frei = not wand_voraus()` oder `x = a < b` gibt eine Variable mit True/False, die in `while`/`if`
+    als Bedingung stehen darf; eine Variable bleibt bei ihrer Art (`fail-text-variable-type`). `True`/`False` als
+    Wort im Code gibt es noch nicht (`fail-text-true`, nach `=`: `fail-text-true-assign`). Ein Startprogramm einer
+    Text-Aufgabe muss sich als Text lesen lassen (`problem-text-start`).
+  - Anzeige: jede Variable als Kiste mit `#` in Blau (#2f5fb3, Datentyp-Farbe „Zahl“ der anderen Apps), ein
+    Wahrheitswert mit ✓/✗ in Grün (#23704a) und True/False, Name und Wert, unter der Welt (`src/ui/Variables.vue`).
 
 - Kapitel Testen (Routen `testen-1/2`, Blöcke; Strang `algorithmen`, Band 9-10, für #495 Kap. 5):
   - `programm-testen` → `testen-1` (Programm dreht an Wänden nur rechts; 4 Rätsel, eines verlangt links), `testen-2`
@@ -194,6 +202,8 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   WIEDERHOLE n MAL / ENDE WIEDERHOLE, SOLANGE … TUE / ENDE SOLANGE, WENN … DANN / SONST / ENDE WENN, BEFEHL / ENDE BEFEHL;
   en REPEAT n TIMES, WHILE … DO, IF … THEN / ELSE, END …; Befehle in den Worten der Blöcke, Bedingungen ohne „?“.
 - Vorhersage: „Deine Vorhersage“ (en „Your prediction“), „Schritt“ = ein neues Feld (en „step“), „Linie“ (en „line“).
+- Ablaufverfolgung (en „trace table“), „Reihe“ (en „row“) = ein Lauf der Zeile, „Kiste“ (en „box“) = Variable in der
+  Anzeige, „Wahrheitswert“ (en „truth value“) True/False.
 - Himmelsrichtungen nur in Rückmeldungen zur Drehung, sonst „vorne / links / rechts aus Sicht des Roboters“.
 
 ## Exercise patterns
@@ -218,6 +228,19 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   Ansicht): Lernende bauen das Programm der Vorlage in Blöcken; nach dem Lauf (erst sehen, was das Programm tut) prüft die Werkstatt den Aufbau
   (`fail-not-like-<ansicht>`, mit dem Satz, dass Kiko trotzdem das Richtige tun kann: gleichwertige Programme gelten hier nicht). Hinweise fragen, statt die Vorlage vorzulesen. Modelllösung = `vorlage.programm`. Beispiel `struktogramm-2.json`.
 
+- **Ablaufverfolgung-Muster** (`vorhersage: { tabelle: { zeile, variablen } }`, `view: "text"`, Prüfung nur
+  `vorhersage`, ein Testfall): Programm fest (Text nur zum Lesen), nach jedem Lauf der Zeile (sie setzt eine Variable)
+  tragen Lernende 1–3 Werte ein; die Zeile läuft 1- bis 12-mal. Die Tabelle beginnt mit einer Reihe, Lernende fügen
+  Reihen an („Reihe dazu“, Aktion `reihe` mit `dazu`/`weg`): So verrät sie nicht, wie oft die Schleife läuft.
+  Angenommen werden Leerzeichen, `+3`, true/wahr, false/falsch; „-“ heißt „noch kein Wert“. Kiko hält in der ersten
+  Reihe mit falscher Zelle an (oder dort, wo die Zeile öfter läuft, als die Tabelle Reihen hat); `fail-trace-cell(-first)`
+  nennt Reihe, Variable, Wert des Laufs und Eingabe, `fail-trace-truth` sagt bei ja/1, dass Python True/False schreibt,
+  `fail-trace-fewer`/`-more` sagen, dass eine Reihe fehlt oder zu viel ist. Der Wert des Laufs steht in der
+  Rückmeldung, weil die Kisten ihn beim Anhalten ohnehin zeigen (entschieden nach Prüfer-Hinweis). Falsche Vorhersagen
+  im Test: jede Zelle ±1, Wert der Reihe davor/danach, anderer Wahrheitswert, leer, eine Reihe zu wenig oder zu viel.
+  Auf schmalen Bildschirmen steht das Programm über Welt und Tabelle; die gelaufene Zeile ist ganz hinterlegt. Modellvorhersage
+  `src/data/solutions/tabelle-<n>.json` (`[{ "zellen": [[…]] }]`). Beispiel `tabelle-2.json`, Playthroughs
+  `tabelle-2-*.yaml` (Aktion `zelle` mit `{ zeile, spalte, wert }`).
 - **Variablen-Muster** (Text, Toolbox mit `setze`): Startcode mit der Variablen, Lernende ergänzen die Zeile, die
   sie verändert; geprüft mit dem Bild (Turtle) oder `wert:name=zahl` / `zaehlt-felder:name` (Labyrinth, zwei
   Rätsel verschieden lang, damit eine feste Zahl nicht reicht). Rückmeldung `fail-variable-*` nennt Soll und Ist.

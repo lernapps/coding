@@ -20,6 +20,8 @@ const props = defineProps<{
   highlight?: string | null | undefined;
   /** The first writing mistake of the text, shown at once (and marked in the gutter). */
   error?: { line: number; why: Msg } | null | undefined;
+  /** The program is only to read (a trace table): no changes, no reset, no list of words. */
+  readOnly?: boolean;
 }>();
 const emit = defineEmits<{ text: [text: string] }>();
 const { t, say } = texts(props.lang);
@@ -96,8 +98,23 @@ const words = computed(() =>
 
 <template>
   <div class="text-editor">
-    <label for="code-text">{{ t("text-code") }}</label>
-    <div class="box">
+    <!-- only to read: the lines as a list, the line that ran last marked across its whole width -->
+    <template v-if="readOnly">
+      <h3 class="read-title">{{ t("text-code-read") }}</h3>
+      <ol class="read">
+        <li
+          v-for="(l, i) in source.replace(/\n+$/, '').split('\n')"
+          :key="i"
+          :class="{ current: i + 1 === current }"
+          :aria-current="i + 1 === current ? 'step' : undefined"
+        >
+          <span class="n" aria-hidden="true">{{ i + 1 }}</span
+          ><code>{{ l === "" ? " " : l }}</code>
+        </li>
+      </ol>
+    </template>
+    <label v-if="!readOnly" for="code-text">{{ t("text-code") }}</label>
+    <div v-if="!readOnly" class="box">
       <div ref="gutter" class="gutter" aria-hidden="true">
         <span v-for="n in numbers" :key="n" :class="{ current: n === current, wrong: n === error?.line }">{{ n }}</span>
       </div>
@@ -109,19 +126,20 @@ const words = computed(() =>
         spellcheck="false"
         autocapitalize="off"
         autocomplete="off"
-        aria-describedby="code-text-words"
+        :aria-describedby="readOnly ? undefined : 'code-text-words'"
+        :readonly="readOnly"
         @input="changed"
         @scroll="sync"
         @keydown="onKey"
       />
     </div>
-    <p class="actions">
+    <p v-if="!readOnly" class="actions">
       <button type="button" @click="reset">{{ t("html-reset") }}</button>
     </p>
-    <p v-if="current > 0" class="ran">{{ t("text-ran", { line: current }) }}</p>
+    <p v-if="current > 0" class="ran" :class="{ big: readOnly }">{{ t("text-ran", { line: current }) }}</p>
     <!-- the mistake while writing: shown, not announced (it would interrupt every key) -->
     <p v-if="error" class="mistake">{{ say(error.why) }}</p>
-    <div id="code-text-words" class="words">
+    <div v-if="!readOnly" id="code-text-words" class="words">
       <p>
         <strong>{{ t("text-words") }}</strong>
         <code v-for="(w, i) in words" :key="i">{{ w }}</code>
@@ -230,5 +248,39 @@ textarea:focus-visible {
 }
 .subset {
   color: #374151;
+}
+.read-title {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+.read {
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem 0;
+  border: 1px solid #1f2a44;
+  border-radius: 0.4rem;
+  background: #fff;
+  font-family: ui-monospace, monospace;
+  overflow-x: auto;
+}
+.read li {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.1rem 0.5rem;
+  white-space: pre;
+}
+.read .n {
+  min-width: 2ch;
+  text-align: right;
+  color: #5b6170;
+}
+.read li.current {
+  background: #fff4c2;
+  outline: 2px solid #8a6d00;
+  outline-offset: -2px;
+  font-weight: 700;
+}
+.ran.big {
+  font-size: 1rem;
 }
 </style>

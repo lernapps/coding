@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Ein typischer Fehler: Die Schleife hört in der Tabelle zu früh auf (2 Reihen). Kiko hält dort an, wo die Zeile ein
+# drittes Mal läuft; die Rückmeldung sagt, dass eine Reihe fehlt.
+seed: 1
+route: tabelle-2
+steps:
+  - inputs:
+      [
+        { kind: action, name: reihe, value: dazu },
+        { kind: action, name: zelle, value: { zeile: 1, spalte: 1, wert: "1" } },
+        { kind: action, name: zelle, value: { zeile: 1, spalte: 2, wert: "True" } },
+        { kind: action, name: zelle, value: { zeile: 2, spalte: 1, wert: "2" } },
+        { kind: action, name: zelle, value: { zeile: 2, spalte: 2, wert: "True" } },
+      ]
+    state: { phase: edit, verdict: null, predictions: [{ zellen: [["1", "True"], ["2", "True"]] }] }
+  - inputs: [{ kind: action, name: start }]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict: { ok: false, test: 1, why: { "key": "fail-trace-fewer", "params": { "rows": 2, "ok": 2 } } },
+      }
+    announce: "Bis Reihe 2 stimmt deine Tabelle. Aber die Zeile läuft danach noch einmal: Füg mit „Reihe dazu“ eine Reihe an."

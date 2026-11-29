@@ -1,4 +1,4 @@
-// source: 7457a7d6d3175137
+// source: bbb2a0fe1caee1ef
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -58,6 +58,7 @@ function fitProblems(program, world, path, text = false) {
       expr(e.a, `${at}.a`);
       return expr(e.b, `${at}.b`);
     }
+    if (text && e.e === "var") return;
     if (text && e.e === "cmp") {
       number(e.a, `${at}.a`);
       return number(e.b, `${at}.b`);
@@ -87,7 +88,12 @@ function fitProblems(program, world, path, text = false) {
           if (s.else !== void 0) block(s.else, `${here}.else`);
           return;
         case "set":
-          if (text) return number(s.value, `${here}.value`);
+          if (text) {
+            const v = s.value;
+            return v.e === "sense" || v.e === "not" || v.e === "and" || v.e === "or" || v.e === "cmp"
+              ? expr(v, `${here}.value`)
+              : number(v, `${here}.value`);
+          }
           return bad(here);
         default:
           return bad(here);
@@ -602,8 +608,9 @@ function advance(start, program, world, config, limit) {
           continue;
         }
         case "set": {
-          const value = Number(evaluate(s.value, run, world, config));
-          if (!Number.isFinite(value) || Math.abs(value) > 1e6)
+          const raw = evaluate(s.value, run, world, config);
+          const value = typeof raw === "boolean" ? raw : Number(raw);
+          if (typeof value === "number" && (!Number.isFinite(value) || Math.abs(value) > 1e6))
             throw new RunError({
               key: "fail-value-big",
               params: {
@@ -698,11 +705,628 @@ function advance(start, program, world, config, limit) {
     status: "done",
   };
 }
+/** The id of the block of the statement that ran last (to highlight it in the editor). */
+function currentBlock(run) {
+  for (let i = run.frames.length - 1; i >= 0; i--) {
+    const f = run.frames[i];
+    const s = f?.body[f.at - 1];
+    if (s !== void 0) return s.id ?? null;
+  }
+  return null;
+}
 /** Runs a program to its end, without pictures (checks, the check script, playthroughs). */
 function runToEnd(program, world, config, limit) {
   let run = begin(program, world, config);
   while (run.status === "running") run = advance(run, program, world, config, limit);
   return run;
+}
+// src/core/text.ts
+/** The function name of each command and question of the IR, in German and English. */
+var NAMES$1 = {
+  vorwaerts: {
+    de: "vorwaerts",
+    en: "forward",
+  },
+  links: {
+    de: "links",
+    en: "left",
+  },
+  rechts: {
+    de: "rechts",
+    en: "right",
+  },
+  "wand-voraus": {
+    de: "wand_voraus",
+    en: "wall_ahead",
+  },
+  "wand-links": {
+    de: "wand_links",
+    en: "wall_left",
+  },
+  "wand-rechts": {
+    de: "wand_rechts",
+    en: "wall_right",
+  },
+  "am-ziel": {
+    de: "am_ziel",
+    en: "at_goal",
+  },
+  "weg-frei": {
+    de: "weg_frei",
+    en: "path_clear",
+  },
+  gehe: {
+    de: "gehe",
+    en: "move",
+  },
+  "drehe-links-um": {
+    de: "drehe_links",
+    en: "turn_left",
+  },
+  "drehe-rechts-um": {
+    de: "drehe_rechts",
+    en: "turn_right",
+  },
+  "stift-hoch": {
+    de: "stift_hoch",
+    en: "pen_up",
+  },
+  "stift-runter": {
+    de: "stift_runter",
+    en: "pen_down",
+  },
+  farbe: {
+    de: "farbe",
+    en: "color",
+  },
+};
+/** Words of the blocks a learner may write for the words of Python. */
+var GERMAN = {
+  wiederhole: "for",
+  solange: "while",
+  wenn: "if",
+  sonst: "else",
+  nicht: "not",
+  und: "and",
+  oder: "or",
+};
+/** Words of Python a counter may not be named. */
+var KEYWORDS = new Set(
+  "False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print range".split(
+    " ",
+  ),
+);
+/** The longest text the workshop reads. */
+var MAX_TEXT = 4e3;
+/** The most times a counting loop may run (as the number field of the block). */
+var MAX_REPEAT = 100;
+var lang = (l) => (l === "en" ? "en" : "de");
+/** The function name of an IR name in a language. */
+var nameOf = (ir, l) => NAMES$1[ir]?.[lang(l)] ?? ir.replace(/-/g, "_");
+/** The IR name of a function name (German or English). */
+function irOf(name) {
+  for (const [ir, n] of Object.entries(NAMES$1)) if (n.de === name || n.en === name) return ir;
+}
+/** The program as text; each statement gets its line number as id ("L3") in the parse, not here. */
+function print(program, l) {
+  const out = [];
+  const vars = ["i", "j", "k", "m", "n"];
+  const expr = (e) => {
+    if (e === void 0) return "?";
+    switch (e.e) {
+      case "num":
+        return String(e.value);
+      case "var":
+        return e.name;
+      case "arith": {
+        if (e.op === "-" && e.a.e === "num" && e.a.value === 0 && !(e.b.e === "num" && e.b.value === 0)) {
+          const inner = expr(e.b);
+          return e.b.e === "arith" ? `-(${inner})` : `-${inner}`;
+        }
+        const rank = (x) => (x.e === "arith" ? (x.op === "*" || x.op === "/" || x.op === "%" ? 2 : 1) : 3);
+        const me = rank(e);
+        const left = rank(e.a) < me ? `(${expr(e.a)})` : expr(e.a);
+        const right = rank(e.b) < me || (rank(e.b) === me && e.op === "-") ? `(${expr(e.b)})` : expr(e.b);
+        return `${left} ${e.op === "/" ? "//" : e.op} ${right}`;
+      }
+      case "cmp":
+        return `${expr(e.a)} ${e.op === "=" ? "==" : e.op} ${expr(e.b)}`;
+      case "sense":
+        return `${nameOf(e.name, l)}()`;
+      case "not":
+        return `not ${e.a.e === "and" || e.a.e === "or" ? `(${expr(e.a)})` : expr(e.a)}`;
+      case "and":
+      case "or": {
+        const side = (x) => (x.e === "or" && e.e === "and" ? `(${expr(x)})` : expr(x));
+        return `${side(e.a)} ${e.e} ${side(e.b)}`;
+      }
+      default:
+        return "?";
+    }
+  };
+  const body = (stmts, depth) => {
+    const pad = "    ".repeat(depth);
+    if (stmts.length === 0) out.push(`${pad}pass`);
+    for (const s of stmts)
+      switch (s.s) {
+        case "repeat":
+          out.push(`${pad}for ${vars[depth] ?? `i${depth}`} in range(${expr(s.times)}):`);
+          body(s.body, depth + 1);
+          break;
+        case "while":
+          out.push(`${pad}while ${expr(s.cond)}:`);
+          body(s.body, depth + 1);
+          break;
+        case "if":
+          out.push(`${pad}if ${expr(s.cond)}:`);
+          body(s.then, depth + 1);
+          if (s.else !== void 0) {
+            out.push(`${pad}else:`);
+            body(s.else, depth + 1);
+          }
+          break;
+        case "cmd":
+          out.push(`${pad}${nameOf(s.name, l)}(${s.args.map((a) => expr(a)).join(", ")})`);
+          break;
+        case "set":
+          out.push(`${pad}${s.name} = ${expr(s.value)}`);
+          break;
+        default:
+          out.push(`${pad}# ?`);
+      }
+  };
+  if (program.main.length > 0) body(program.main, 0);
+  return out.join("\n") + (out.length > 0 ? "\n" : "");
+}
+var Stop = class extends Error {
+  error;
+  constructor(error) {
+    super(error.why.key);
+    this.error = error;
+  }
+};
+var fail = (n, key, params = {}) => {
+  throw new Stop({
+    line: n,
+    why: {
+      key,
+      params: {
+        line: n,
+        ...params,
+      },
+    },
+  });
+};
+/** The program of a text, or the first error with its line. */
+function parse$1(text, v) {
+  try {
+    if (text.length > 4e3) fail(1, "fail-text-long", { max: MAX_TEXT });
+    const lines = [];
+    text.split("\n").forEach((raw, i) => {
+      const n = i + 1;
+      const noComment = raw.replace(/#.*$/, "").replace(/\s+$/, "");
+      if (noComment.trim() === "") return;
+      const lead = /^\s*/.exec(noComment)?.[0] ?? "";
+      if (lead.includes("	")) fail(n, "fail-text-tab");
+      if (/[^ ]/.test(lead) || /[\u00a0\u2000-\u200b\u3000]/.test(noComment)) fail(n, "fail-text-space");
+      const text = noComment.trim();
+      const open = (text.match(/\(/g) ?? []).length - (text.match(/\)/g) ?? []).length;
+      if (open > 0) fail(n, "fail-text-bracket");
+      if (open < 0) fail(n, "fail-text-bracket-extra");
+      if (text.includes(";")) fail(n, "fail-text-semicolon");
+      lines.push({
+        n,
+        indent: lead.length,
+        text,
+      });
+    });
+    if ((lines[0]?.indent ?? 0) > 0) fail(lines[0].n, "fail-text-indent");
+    let at = 0;
+    /** The names of the counters of the loops (they count, but the workshop does not give them a value). */
+    const counters = /* @__PURE__ */ new Set();
+    const block = (indent) => {
+      const out = [];
+      while (at < lines.length) {
+        const line = lines[at];
+        if (line.indent < indent) break;
+        if (line.indent > indent)
+          fail(line.n, at > 0 && (lines[at - 1]?.indent ?? 0) > line.indent ? "fail-text-dedent" : "fail-text-indent");
+        at++;
+        const s = statement(line, out);
+        if (s !== null) out.push(s);
+      }
+      return out;
+    };
+    const inner = (line) => {
+      const next = lines[at];
+      if (next === void 0 || next.indent <= line.indent) fail(line.n, "fail-text-no-body");
+      return block(next.indent);
+    };
+    const statement = (line, before) => {
+      const t = line.text;
+      const id = `L${line.n}`;
+      const head = (word) => {
+        if (!t.endsWith(":")) fail(line.n, /:\s*\S/.test(t) ? "fail-text-same-line" : "fail-text-colon", { kw: word });
+        return t.slice(word.length, -1).trim();
+      };
+      const capital = /^(For|While|If|Else|Elif|Not|And|Or|Pass)\b/.exec(t);
+      if (capital !== null) fail(line.n, "fail-text-capital", { kw: (capital[1] ?? "").toLowerCase() });
+      if (/^for\b/.test(t)) {
+        allow(line.n, "wiederhole", "for");
+        const m = /^([A-Za-z_]\w*)\s+in\s+range\s*\((.+)\)$/.exec(head("for"));
+        if (m === null) fail(line.n, "fail-text-for");
+        const counter = m?.[1] ?? "";
+        if (KEYWORDS.has(counter) || irOf(counter) !== void 0) fail(line.n, "fail-text-counter", { fn: counter });
+        counters.add(counter);
+        const times = expression(m?.[2] ?? "", line.n, "number");
+        if (times.e === "num" && (times.value < 1 || times.value > MAX_REPEAT))
+          fail(line.n, "fail-text-times", { max: MAX_REPEAT });
+        return {
+          s: "repeat",
+          times,
+          body: inner(line),
+          id,
+        };
+      }
+      if (/^while\b/.test(t)) {
+        allow(line.n, "solange", "while");
+        return {
+          s: "while",
+          cond: condition(head("while"), line.n),
+          body: inner(line),
+          id,
+        };
+      }
+      if (/^if\b/.test(t)) {
+        if (!v.toolbox.includes("wenn") && !v.toolbox.includes("wenn-sonst"))
+          fail(line.n, "fail-text-not-here", { fn: "if" });
+        const cond = condition(head("if"), line.n);
+        const then = inner(line);
+        const next = lines[at];
+        if (next !== void 0 && next.indent === line.indent && /^else\b/.test(next.text)) {
+          allow(line.n, "wenn-sonst", "else");
+          at++;
+          if (next.text.replace(/\s+/g, "") !== "else:") fail(next.n, "fail-text-colon", { kw: "else" });
+          return {
+            s: "if",
+            cond,
+            then,
+            else: inner(next),
+            id,
+          };
+        }
+        if (!v.toolbox.includes("wenn") && v.toolbox.includes("wenn-sonst")) fail(line.n, "fail-text-if-else");
+        allow(line.n, "wenn", "if");
+        return {
+          s: "if",
+          cond,
+          then,
+          id,
+        };
+      }
+      if (/^elif\b/.test(t)) fail(line.n, "fail-text-elif");
+      if (/^else\b/.test(t)) fail(line.n, before.at(-1)?.s === "if" ? "fail-text-else-indent" : "fail-text-else");
+      if (t === "pass") return null;
+      const set = /^([\p{L}_][\p{L}\p{N}_]*)\s*(\+=|-=|\*=|=)(?!=)\s*(.*)$/u.exec(t);
+      if (set !== null) {
+        allow(line.n, "setze", "=");
+        const name = set[1] ?? "";
+        if (/^\+/.test(set[3] ?? "") && set[2] === "=") fail(line.n, "fail-text-plus-equals", { fn: name });
+        if (
+          /^[A-Za-z_]\w*$/.test(name) &&
+          name !== name.toLowerCase() &&
+          !KEYWORDS.has(name) &&
+          irOf(name.toLowerCase()) === void 0
+        )
+          fail(line.n, "fail-text-variable-lower", {
+            fn: name,
+            fnRight: name.toLowerCase(),
+          });
+        if (!/^[a-z_]\w*$/.test(name) || KEYWORDS.has(name) || irOf(name) !== void 0 || counters.has(name))
+          fail(line.n, "fail-text-variable-name", { fn: name });
+        if ((set[3] ?? "") === "") fail(line.n, "fail-text-number-expected");
+        if (/^(not\s+)?(True|False)$/.test((set[3] ?? "").trim())) fail(line.n, "fail-text-true-assign");
+        const value = expression(set[3] ?? "", line.n, set[2] === "=" ? "any" : "number");
+        const kind = isQuestion(value) ? "question" : "number";
+        const before = types.get(name);
+        if (before !== void 0 && before !== kind) fail(line.n, "fail-text-variable-type", { fn: name });
+        types.set(name, kind);
+        if (set[2] === "=")
+          return {
+            s: "set",
+            name,
+            value,
+            id,
+          };
+        allow(line.n, "rechne", set[2] ?? "");
+        return {
+          s: "set",
+          name,
+          value: {
+            e: "arith",
+            op: set[2] === "+=" ? "+" : set[2] === "-=" ? "-" : "*",
+            a: {
+              e: "var",
+              name,
+            },
+            b: value,
+          },
+          id,
+        };
+      }
+      if (
+        v.toolbox.includes("setze") &&
+        /^[a-z_]\w*\s*(\+|-|\*|==|=)/.test(t) &&
+        irOf(/^\w+/.exec(t)?.[0] ?? "") === void 0
+      )
+        fail(line.n, "fail-text-assign");
+      return command(t, line.n, id);
+    };
+    const allow = (n, block, word) => {
+      if (!v.toolbox.includes(block)) fail(n, "fail-text-not-here", { fn: word });
+    };
+    const command = (t, n, id) => {
+      if (/^(True|False)\b/.test(t)) fail(n, "fail-text-true");
+      const first = /^[a-zäöü]+/i.exec(t)?.[0]?.toLowerCase() ?? "";
+      if (GERMAN[first] !== void 0)
+        fail(n, "fail-text-german", {
+          fn: first,
+          kw: GERMAN[first] ?? "",
+        });
+      const two = /^([A-Za-z]+)\s+([A-Za-z]+)/.exec(t);
+      if (two !== null && irOf(`${two[1]}_${two[2]}`) !== void 0)
+        fail(n, "fail-text-underscore", { fn: `${two[1]}_${two[2]}` });
+      const bare = /^([A-Za-z_]\w*)\s+(\d+)$/.exec(t);
+      if (bare !== null && irOf(bare[1] ?? "") !== void 0)
+        fail(n, "fail-text-number-brackets", {
+          fn: bare[1] ?? "",
+          n: bare[2] ?? "",
+        });
+      const word = /^([A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*)/.exec(t)?.[1] ?? "";
+      const plain = word.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
+      if (word !== "" && word !== plain && irOf(plain) !== void 0)
+        fail(n, "fail-text-spelling", {
+          fn: word,
+          fnRight: plain,
+        });
+      const m = /^([A-Za-z_]\w*)\s*(\(([^()]*)\))?$/.exec(t);
+      if (m === null) fail(n, "fail-text-statement");
+      const name = m?.[1] ?? "";
+      const ir = irOf(name);
+      if (ir !== void 0 && v.sensors[ir] !== void 0) fail(n, "fail-text-question", { fn: name });
+      if (ir === void 0 || v.commands[ir] === void 0) fail(n, "fail-text-unknown", { fn: name });
+      if (m?.[2] === void 0) fail(n, "fail-text-parens", { fn: name });
+      const ir2 = ir;
+      if (!v.toolbox.includes(ir2)) fail(n, "fail-text-not-here", { fn: `${name}()` });
+      const raw = (m?.[3] ?? "").trim();
+      const args = raw === "" ? [] : raw.split(",").map((a) => a.trim());
+      const count = v.commands[ir2] ?? 0;
+      if (args.length !== count)
+        fail(n, count === 0 ? "fail-text-no-args" : "fail-text-args", {
+          fn: name,
+          count,
+        });
+      return {
+        s: "cmd",
+        name: ir2,
+        args: args.map((a, k) => {
+          const [min, max] = v.ranges?.[ir2]?.[k] ?? [0, 1e3];
+          if (/^-\d+$/.test(a))
+            fail(n, "fail-text-range", {
+              fn: name,
+              min,
+              max,
+            });
+          if (/^\d+[.,]\d*$|^\d+\s*[a-z%°]+$|^0\d+$/i.test(a)) fail(n, "fail-text-number", { fn: name });
+          const e = expression(a, n, "number");
+          if (e.e === "num" && (e.value < min || e.value > max))
+            fail(n, "fail-text-range", {
+              fn: name,
+              min,
+              max,
+            });
+          return e;
+        }),
+        id,
+      };
+    };
+    /** The kind of each variable, from its first assignment: a number, or a truth value (a question). */
+    const types = /* @__PURE__ */ new Map();
+    /** Whether an expression is a question (yes or no) or a number. */
+    const isQuestion = (e) =>
+      e.e === "sense" ||
+      e.e === "not" ||
+      e.e === "and" ||
+      e.e === "or" ||
+      e.e === "cmp" ||
+      (e.e === "var" && types.get(e.name) === "question");
+    /** An expression: a question (`want` "question"), a number (`want` "number") or either (`want` "any"). */
+    const expression = (src, n, want) => {
+      if (/(^|[^=!<>])=([^=]|$)/.test(src)) fail(n, "fail-text-equals");
+      const tokens = src.match(/\d+|==|!=|<=|>=|[A-Za-z_]\w*|\S/g) ?? [];
+      let k = 0;
+      const peek = () => tokens[k];
+      const question = (e) => (isQuestion(e) ? e : fail(n, "fail-text-condition"));
+      const number = (e) => (isQuestion(e) ? fail(n, "fail-text-number-expected") : e);
+      const or = () => {
+        let a = and();
+        while (peek() === "or") {
+          k++;
+          a = {
+            e: "or",
+            a: question(a),
+            b: question(and()),
+          };
+        }
+        return a;
+      };
+      const and = () => {
+        let a = not();
+        while (peek() === "and") {
+          k++;
+          a = {
+            e: "and",
+            a: question(a),
+            b: question(not()),
+          };
+        }
+        return a;
+      };
+      const not = () => {
+        if (peek() === "not") {
+          k++;
+          allow(n, "nicht", "not");
+          return {
+            e: "not",
+            a: question(not()),
+          };
+        }
+        return compare();
+      };
+      const OPS = {
+        "<": "<",
+        "<=": "<=",
+        "==": "=",
+        "!=": "!=",
+        ">=": ">=",
+        ">": ">",
+      };
+      const compare = () => {
+        const a = sum();
+        const op = OPS[peek() ?? ""];
+        if (op === void 0) return a;
+        k++;
+        allow(n, "vergleich", "==, <, >");
+        const cmp = {
+          e: "cmp",
+          op,
+          a: number(a),
+          b: number(sum()),
+        };
+        if (OPS[peek() ?? ""] !== void 0) fail(n, "fail-text-chain");
+        return cmp;
+      };
+      const sum = () => {
+        let a = product();
+        while (peek() === "+" || peek() === "-") {
+          const op = tokens[k++];
+          allow(n, "rechne", op);
+          a = {
+            e: "arith",
+            op,
+            a: number(a),
+            b: number(product()),
+          };
+        }
+        return a;
+      };
+      const product = () => {
+        let a = atom();
+        if (peek() === "/" || peek() === "%") fail(n, "fail-text-divide");
+        while (peek() === "*") {
+          k++;
+          allow(n, "rechne", "*");
+          a = {
+            e: "arith",
+            op: "*",
+            a: number(a),
+            b: number(atom()),
+          };
+        }
+        return a;
+      };
+      const atom = () => {
+        const t = tokens[k++];
+        if (t === "(") {
+          const e = or();
+          if (tokens[k++] !== ")") fail(n, "fail-text-condition");
+          return e;
+        }
+        if (t === "-") {
+          allow(n, "rechne", "-");
+          const a = atom();
+          return {
+            e: "arith",
+            op: "-",
+            a: {
+              e: "num",
+              value: 0,
+            },
+            b: number(a),
+          };
+        }
+        if (t !== void 0 && /^\d+$/.test(t) && tokens[k] === ".") return fail(n, "fail-text-whole");
+        if (t !== void 0 && /^\d+$/.test(t)) {
+          if (!/^(0|[1-9]\d*)$/.test(t)) fail(n, "fail-text-whole");
+          return {
+            e: "num",
+            value: Number(t),
+          };
+        }
+        if (t === "/" || t === "%") return fail(n, "fail-text-divide");
+        if (t === void 0 || !/^[A-Za-z_]\w*$/.test(t))
+          return fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
+        if (GERMAN[t] !== void 0)
+          return fail(n, "fail-text-german", {
+            fn: t,
+            kw: GERMAN[t] ?? "",
+          });
+        if (t === "True" || t === "False") return fail(n, "fail-text-true");
+        const joined = `${t}_${tokens[k] ?? ""}`;
+        if (/^[A-Za-z]+$/.test(tokens[k] ?? "") && irOf(joined) !== void 0)
+          return fail(n, "fail-text-underscore", { fn: joined });
+        const ir = irOf(t);
+        if (counters.has(t)) return fail(n, "fail-text-counter-use", { fn: t });
+        if (ir === void 0 && tokens[k] !== "(" && v.toolbox.includes("variable")) {
+          if (KEYWORDS.has(t))
+            return fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
+          return {
+            e: "var",
+            name: t,
+          };
+        }
+        if (ir === void 0 || v.sensors[ir] === void 0)
+          return fail(n, ir !== void 0 && v.commands[ir] !== void 0 ? "fail-text-not-question" : "fail-text-unknown", {
+            fn: t,
+          });
+        if (tokens[k] !== "(" || tokens[k + 1] !== ")") return fail(n, "fail-text-parens", { fn: t });
+        k += 2;
+        if (!v.toolbox.includes(ir)) fail(n, "fail-text-not-here", { fn: `${t}()` });
+        return {
+          e: "sense",
+          name: ir,
+          args: [],
+        };
+      };
+      if (tokens.length === 0) fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
+      const e = or();
+      if (k < tokens.length) fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
+      return want === "question" ? question(e) : want === "number" ? number(e) : e;
+    };
+    const condition = (src, n) => expression(src, n, "question");
+    const main = block(0);
+    if (at < lines.length) fail(lines[at].n, "fail-text-dedent");
+    return { program: { main } };
+  } catch (e) {
+    if (e instanceof Stop) return { error: e.error };
+    throw e;
+  }
+}
+/**
+ * The program with the line of the printed text as id on each statement ("L3" is line 3), so the line that ran can be
+ * marked and a trace table can name a line. Unchanged when the text does not parse again (it always should).
+ */
+function withLines(program, v) {
+  const toolbox = [
+    ...Object.keys(v.commands),
+    ...Object.keys(v.sensors),
+    ...["wiederhole", "solange", "wenn", "wenn-sonst", "nicht", "setze", "variable", "rechne", "vergleich"],
+  ];
+  const r = parse$1(print(program, "de"), {
+    ...v,
+    toolbox,
+  });
+  return "program" in r ? r.program : program;
 }
 // src/core/worlds/html.ts
 /** The computed styles the UI reads: what tasks of grades 7-8 ask for. */
@@ -724,7 +1348,7 @@ var STYLES = [
 ];
 var MAX_CODE = 4e3;
 /** Colours by name (CSS basic and a few more learners use), as rgb. */
-var NAMES$1 = {
+var NAMES = {
   black: "0,0,0",
   white: "255,255,255",
   red: "255,0,0",
@@ -754,7 +1378,7 @@ var NAMES$1 = {
 /** A colour as "r,g,b", from a name, #rgb, #rrggbb or rgb()/rgba(); else the value as it is. */
 function normal(value) {
   const v = value.trim().toLowerCase();
-  if (v in NAMES$1) return NAMES$1[v] ?? v;
+  if (v in NAMES) return NAMES[v] ?? v;
   if (v === "bold" || v === "bolder" || (/^[1-9]00$/.test(v) && Number(v) >= 600)) return "bold";
   if (v === "normal" || v === "lighter" || /^[1-9]00$/.test(v)) return "normal";
   const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(v)?.[1];
@@ -769,7 +1393,7 @@ function normal(value) {
 }
 var COMPOUND = /^([a-z][a-z0-9]*|\*)?((?:[#.][a-z_-][a-z0-9_-]*)*)(?::nth-child\((\d+)\))?$/i;
 /** A selector of compounds joined by spaces (descendant); null when it uses anything else. */
-function parse$1(selector) {
+function parse(selector) {
   const parts = selector.trim().split(/\s+/);
   const out = [];
   for (const part of parts) {
@@ -794,7 +1418,7 @@ var fits = (n, c, index) =>
   c.classes.every((k) => (n.attrs["class"] ?? "").split(/\s+/).includes(k));
 /** The elements of the tree a selector finds, in document order. */
 function select(root, selector) {
-  const compounds = parse$1(selector);
+  const compounds = parse(selector);
   if (compounds === null || compounds.length === 0) return [];
   const found = [];
   const walk = (n, index, path) => {
@@ -978,7 +1602,7 @@ var html = {
       });
     else
       erwartet.forEach((e, i) => {
-        if (!isObject(e) || typeof e["selektor"] !== "string" || parse$1(e["selektor"]) === null)
+        if (!isObject(e) || typeof e["selektor"] !== "string" || parse(e["selektor"]) === null)
           p.push({
             path: `${path}.erwartet[${i}].selektor`,
             key: "problem-html-selector",
@@ -1398,6 +2022,37 @@ function worldOf(type, version) {
 var newestVersion = (type) => Math.max(0, ...Object.keys(WORLDS[type] ?? {}).map(Number));
 /** Points of a line closer than this are the same (as the check "bild-gleich"). */
 var TOLERANCE = 2;
+/** A value as Python prints it: 3, -2, True, False; "" when the variable has none yet. */
+var shown = (v) => (v === void 0 ? "" : typeof v === "boolean" ? (v ? "True" : "False") : String(v));
+/** The program of a trace table with the lines as ids (as the text shows it). */
+function linedStart(c) {
+  const world = worldOf(c.world.type, c.world.version);
+  return world === void 0 || c.start === null ? null : withLines(c.start, world);
+}
+/** The rows of the trace table of test case `n`, each with the step of the run after which it is complete. */
+function traceRows(c, n) {
+  const table = c.vorhersage?.tabelle;
+  const world = worldOf(c.world.type, c.world.version);
+  const program = linedStart(c);
+  if (table === void 0 || world === void 0 || program === null) return [];
+  const config = configAt(c, n);
+  const limit = c.limits.steps ?? 1e3;
+  const rows = [];
+  let run = begin(program, world, config);
+  while (run.status === "running" && rows.length <= 12) {
+    run = advance(run, program, world, config, limit);
+    if (currentBlock(run) === `L${table.zeile}`)
+      rows.push({
+        steps: run.steps,
+        row: table.variablen.map((v) => shown(run.vars[v])),
+      });
+  }
+  return rows;
+}
+/** The rows of the trace table of test case `n`: after each run of the line, the values of its variables. */
+function traceOf(c, n) {
+  return traceRows(c, n).map((r) => r.row);
+}
 /** The lines of a picture, without lines of length 0. */
 var linesOf = (run) => (run.world.lines ?? []).filter((l) => l[0] !== l[2] || l[1] !== l[3]);
 var point = (v) => Math.round(v);
@@ -1491,6 +2146,8 @@ function predictionProblems(value, world, valid) {
   if (world === void 0) return p;
   if (isObject(field) && "ansicht" in field)
     return [...p, ...choiceProblems(value, field, world, valid && p.length === 0)];
+  if (isObject(field) && "tabelle" in field)
+    return [...p, ...traceProblems(value, field, world, valid && p.length === 0)];
   if (world.id === "turtle") {
     const bilder = isObject(field) ? field["bilder"] : void 0;
     if (
@@ -1600,6 +2257,86 @@ function choiceProblems(value, field, world, valid) {
     });
   return p;
 }
+/**
+ * Problems of a trace table: a line that sets a variable, 1 to 3 variables the program sets, one test case, and a run
+ * to the end in which the line runs 1 to 12 times.
+ */
+function traceProblems(value, field, world, valid) {
+  const table = field["tabelle"];
+  const names = isObject(table) ? table["variablen"] : void 0;
+  const line = isObject(table) ? table["zeile"] : void 0;
+  if (
+    Object.keys(field).length !== 1 ||
+    !isObject(table) ||
+    Object.keys(table).some((k) => k !== "zeile" && k !== "variablen") ||
+    typeof line !== "number" ||
+    !Number.isInteger(line) ||
+    !Array.isArray(names) ||
+    names.length < 1 ||
+    names.length > 3 ||
+    new Set(names).size !== names.length ||
+    !names.every((n) => typeof n === "string")
+  )
+    return [
+      {
+        path: "vorhersage.tabelle",
+        key: "problem-trace",
+      },
+    ];
+  if (!valid) return [];
+  const c = value;
+  const p = [];
+  if (testCount(c) !== 1)
+    p.push({
+      path: "tests",
+      key: "problem-trace-tests",
+    });
+  const program = withLines(c.start, world);
+  const set = /* @__PURE__ */ new Set();
+  let target;
+  const walk = (body) =>
+    body.forEach((s) => {
+      if (s.s === "set") set.add(s.name);
+      if (s.id === `L${line}`) target = s;
+      if (s.s === "repeat" || s.s === "while") walk(s.body);
+      if (s.s === "if") {
+        walk(s.then);
+        walk(s.else ?? []);
+      }
+    });
+  walk(program.main);
+  if (target?.s !== "set")
+    p.push({
+      path: "vorhersage.tabelle.zeile",
+      key: "problem-trace-line",
+    });
+  names.forEach((n, i) => {
+    if (!set.has(n))
+      p.push({
+        path: `vorhersage.tabelle.variablen[${i}]`,
+        key: "problem-trace-name",
+        params: { name: n },
+      });
+  });
+  if (p.length > 0) return p;
+  const run = runOf(c, 1);
+  if (run === null || run.status !== "done")
+    return [
+      {
+        path: "start",
+        key: "problem-predict-run",
+        params: { n: 1 },
+      },
+    ];
+  const rows = traceOf(c, 1).length;
+  if (rows < 1 || rows > 12)
+    p.push({
+      path: "vorhersage.tabelle.zeile",
+      key: "problem-trace-rows",
+      params: { max: 12 },
+    });
+  return p;
+}
 /** Whether the given program fails on test case `n` (the mistake shows there). */
 function failsOn(c, n) {
   const world = worldOf(c.world.type, c.world.version);
@@ -1686,6 +2423,8 @@ var MAX_LINK = 2e3;
 var CONTROL_BLOCKS = ["wiederhole", "solange", "wenn", "wenn-sonst", "nicht"];
 /** What only the text knows (no block of its own yet): variables, calculating, comparing. */
 var TEXT_BLOCKS = ["setze", "variable", "rechne", "vergleich"];
+/** The blocks of control, in every world. */
+var CONTROL = ["wiederhole", "solange", "wenn", "wenn-sonst", "nicht"];
 var ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** A path on lernapps.net, with an optional query; no fragment (the workshop adds #werkstatt=…). */
 var BACK_URL = /^\/[a-z0-9/-]*\/(\?[a-z0-9=&-]*)?$/;
@@ -1861,8 +2600,24 @@ function challengeProblems(value) {
   if (value["start"] !== null && value["start"] !== void 0) {
     const syntax = programProblems(value["start"], "start");
     p.push(...syntax);
-    if (syntax.length === 0 && world !== void 0)
-      p.push(...fitProblems(value["start"], world, "start", value["view"] === "text"));
+    if (syntax.length === 0 && world !== void 0) {
+      const fit = fitProblems(value["start"], world, "start", value["view"] === "text");
+      p.push(...fit);
+      if (fit.length === 0 && value["view"] === "text") {
+        const r = parse$1(print(value["start"], "de"), {
+          commands: world.commands,
+          sensors: world.sensors,
+          ...(world.ranges === void 0 ? {} : { ranges: world.ranges }),
+          toolbox: [...Object.keys(world.commands), ...Object.keys(world.sensors), ...CONTROL, ...TEXT_BLOCKS],
+        });
+        if ("error" in r)
+          p.push({
+            path: "start",
+            key: "problem-text-start",
+            params: { line: r.error.line },
+          });
+      }
+    }
   }
   const limits = value["limits"];
   if (!isObject(limits))
@@ -1941,10 +2696,11 @@ function challengeProblems(value) {
   else hints.forEach((h, i) => p.push(...textProblems(h, `hints[${i}]`, 200)));
   const textWorld = isObject(w) && w["type"] === "html";
   const checksList = Array.isArray(value["checks"]) ? value["checks"] : [];
+  const trace = isObject(value["vorhersage"]) && "tabelle" in value["vorhersage"];
   if (
-    !(textWorld ? ["text"] : checksList.includes("vorhersage") ? ["bloecke"] : ["bloecke", "text"]).includes(
-      value["view"],
-    )
+    !(
+      textWorld ? ["text"] : trace ? ["text"] : checksList.includes("vorhersage") ? ["bloecke"] : ["bloecke", "text"]
+    ).includes(value["view"])
   )
     p.push({
       path: "view",
@@ -2022,7 +2778,7 @@ function judgeRun(c, world, n, run) {
           params: {
             name: variable,
             want,
-            got,
+            got: typeof got === "boolean" ? (got ? "True" : "False") : got,
           },
         },
       };
@@ -2121,511 +2877,6 @@ function templateVerdict(c, program, ran = true) {
       lead,
     },
   };
-}
-// src/core/text.ts
-/** The function name of each command and question of the IR, in German and English. */
-var NAMES = {
-  vorwaerts: {
-    de: "vorwaerts",
-    en: "forward",
-  },
-  links: {
-    de: "links",
-    en: "left",
-  },
-  rechts: {
-    de: "rechts",
-    en: "right",
-  },
-  "wand-voraus": {
-    de: "wand_voraus",
-    en: "wall_ahead",
-  },
-  "wand-links": {
-    de: "wand_links",
-    en: "wall_left",
-  },
-  "wand-rechts": {
-    de: "wand_rechts",
-    en: "wall_right",
-  },
-  "am-ziel": {
-    de: "am_ziel",
-    en: "at_goal",
-  },
-  "weg-frei": {
-    de: "weg_frei",
-    en: "path_clear",
-  },
-  gehe: {
-    de: "gehe",
-    en: "move",
-  },
-  "drehe-links-um": {
-    de: "drehe_links",
-    en: "turn_left",
-  },
-  "drehe-rechts-um": {
-    de: "drehe_rechts",
-    en: "turn_right",
-  },
-  "stift-hoch": {
-    de: "stift_hoch",
-    en: "pen_up",
-  },
-  "stift-runter": {
-    de: "stift_runter",
-    en: "pen_down",
-  },
-  farbe: {
-    de: "farbe",
-    en: "color",
-  },
-};
-/** Words of the blocks a learner may write for the words of Python. */
-var GERMAN = {
-  wiederhole: "for",
-  solange: "while",
-  wenn: "if",
-  sonst: "else",
-  nicht: "not",
-  und: "and",
-  oder: "or",
-};
-/** Words of Python a counter may not be named. */
-var KEYWORDS = new Set(
-  "False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print range".split(
-    " ",
-  ),
-);
-/** The longest text the workshop reads. */
-var MAX_TEXT = 4e3;
-/** The most times a counting loop may run (as the number field of the block). */
-var MAX_REPEAT = 100;
-/** The IR name of a function name (German or English). */
-function irOf(name) {
-  for (const [ir, n] of Object.entries(NAMES)) if (n.de === name || n.en === name) return ir;
-}
-var Stop = class extends Error {
-  error;
-  constructor(error) {
-    super(error.why.key);
-    this.error = error;
-  }
-};
-var fail = (n, key, params = {}) => {
-  throw new Stop({
-    line: n,
-    why: {
-      key,
-      params: {
-        line: n,
-        ...params,
-      },
-    },
-  });
-};
-/** The program of a text, or the first error with its line. */
-function parse(text, v) {
-  try {
-    if (text.length > 4e3) fail(1, "fail-text-long", { max: MAX_TEXT });
-    const lines = [];
-    text.split("\n").forEach((raw, i) => {
-      const n = i + 1;
-      const noComment = raw.replace(/#.*$/, "").replace(/\s+$/, "");
-      if (noComment.trim() === "") return;
-      const lead = /^\s*/.exec(noComment)?.[0] ?? "";
-      if (lead.includes("	")) fail(n, "fail-text-tab");
-      if (/[^ ]/.test(lead) || /[\u00a0\u2000-\u200b\u3000]/.test(noComment)) fail(n, "fail-text-space");
-      const text = noComment.trim();
-      const open = (text.match(/\(/g) ?? []).length - (text.match(/\)/g) ?? []).length;
-      if (open > 0) fail(n, "fail-text-bracket");
-      if (open < 0) fail(n, "fail-text-bracket-extra");
-      if (text.includes(";")) fail(n, "fail-text-semicolon");
-      lines.push({
-        n,
-        indent: lead.length,
-        text,
-      });
-    });
-    if ((lines[0]?.indent ?? 0) > 0) fail(lines[0].n, "fail-text-indent");
-    let at = 0;
-    /** The names of the counters of the loops (they count, but the workshop does not give them a value). */
-    const counters = /* @__PURE__ */ new Set();
-    const block = (indent) => {
-      const out = [];
-      while (at < lines.length) {
-        const line = lines[at];
-        if (line.indent < indent) break;
-        if (line.indent > indent)
-          fail(line.n, at > 0 && (lines[at - 1]?.indent ?? 0) > line.indent ? "fail-text-dedent" : "fail-text-indent");
-        at++;
-        const s = statement(line, out);
-        if (s !== null) out.push(s);
-      }
-      return out;
-    };
-    const inner = (line) => {
-      const next = lines[at];
-      if (next === void 0 || next.indent <= line.indent) fail(line.n, "fail-text-no-body");
-      return block(next.indent);
-    };
-    const statement = (line, before) => {
-      const t = line.text;
-      const id = `L${line.n}`;
-      const head = (word) => {
-        if (!t.endsWith(":")) fail(line.n, /:\s*\S/.test(t) ? "fail-text-same-line" : "fail-text-colon", { kw: word });
-        return t.slice(word.length, -1).trim();
-      };
-      const capital = /^(For|While|If|Else|Elif|Not|And|Or|Pass)\b/.exec(t);
-      if (capital !== null) fail(line.n, "fail-text-capital", { kw: (capital[1] ?? "").toLowerCase() });
-      if (/^for\b/.test(t)) {
-        allow(line.n, "wiederhole", "for");
-        const m = /^([A-Za-z_]\w*)\s+in\s+range\s*\((.+)\)$/.exec(head("for"));
-        if (m === null) fail(line.n, "fail-text-for");
-        const counter = m?.[1] ?? "";
-        if (KEYWORDS.has(counter) || irOf(counter) !== void 0) fail(line.n, "fail-text-counter", { fn: counter });
-        counters.add(counter);
-        const times = expression(m?.[2] ?? "", line.n, "number");
-        if (times.e === "num" && (times.value < 1 || times.value > MAX_REPEAT))
-          fail(line.n, "fail-text-times", { max: MAX_REPEAT });
-        return {
-          s: "repeat",
-          times,
-          body: inner(line),
-          id,
-        };
-      }
-      if (/^while\b/.test(t)) {
-        allow(line.n, "solange", "while");
-        return {
-          s: "while",
-          cond: condition(head("while"), line.n),
-          body: inner(line),
-          id,
-        };
-      }
-      if (/^if\b/.test(t)) {
-        if (!v.toolbox.includes("wenn") && !v.toolbox.includes("wenn-sonst"))
-          fail(line.n, "fail-text-not-here", { fn: "if" });
-        const cond = condition(head("if"), line.n);
-        const then = inner(line);
-        const next = lines[at];
-        if (next !== void 0 && next.indent === line.indent && /^else\b/.test(next.text)) {
-          allow(line.n, "wenn-sonst", "else");
-          at++;
-          if (next.text.replace(/\s+/g, "") !== "else:") fail(next.n, "fail-text-colon", { kw: "else" });
-          return {
-            s: "if",
-            cond,
-            then,
-            else: inner(next),
-            id,
-          };
-        }
-        if (!v.toolbox.includes("wenn") && v.toolbox.includes("wenn-sonst")) fail(line.n, "fail-text-if-else");
-        allow(line.n, "wenn", "if");
-        return {
-          s: "if",
-          cond,
-          then,
-          id,
-        };
-      }
-      if (/^elif\b/.test(t)) fail(line.n, "fail-text-elif");
-      if (/^else\b/.test(t)) fail(line.n, before.at(-1)?.s === "if" ? "fail-text-else-indent" : "fail-text-else");
-      if (t === "pass") return null;
-      const set = /^([\p{L}_][\p{L}\p{N}_]*)\s*(\+=|-=|\*=|=)(?!=)\s*(.*)$/u.exec(t);
-      if (set !== null) {
-        allow(line.n, "setze", "=");
-        const name = set[1] ?? "";
-        if (/^\+/.test(set[3] ?? "") && set[2] === "=") fail(line.n, "fail-text-plus-equals", { fn: name });
-        if (
-          /^[A-Za-z_]\w*$/.test(name) &&
-          name !== name.toLowerCase() &&
-          !KEYWORDS.has(name) &&
-          irOf(name.toLowerCase()) === void 0
-        )
-          fail(line.n, "fail-text-variable-lower", {
-            fn: name,
-            fnRight: name.toLowerCase(),
-          });
-        if (!/^[a-z_]\w*$/.test(name) || KEYWORDS.has(name) || irOf(name) !== void 0 || counters.has(name))
-          fail(line.n, "fail-text-variable-name", { fn: name });
-        if ((set[3] ?? "") === "") fail(line.n, "fail-text-number-expected");
-        const value = expression(set[3] ?? "", line.n, "number");
-        if (set[2] === "=")
-          return {
-            s: "set",
-            name,
-            value,
-            id,
-          };
-        allow(line.n, "rechne", set[2] ?? "");
-        return {
-          s: "set",
-          name,
-          value: {
-            e: "arith",
-            op: set[2] === "+=" ? "+" : set[2] === "-=" ? "-" : "*",
-            a: {
-              e: "var",
-              name,
-            },
-            b: value,
-          },
-          id,
-        };
-      }
-      if (
-        v.toolbox.includes("setze") &&
-        /^[a-z_]\w*\s*(\+|-|\*|==|=)/.test(t) &&
-        irOf(/^\w+/.exec(t)?.[0] ?? "") === void 0
-      )
-        fail(line.n, "fail-text-assign");
-      return command(t, line.n, id);
-    };
-    const allow = (n, block, word) => {
-      if (!v.toolbox.includes(block)) fail(n, "fail-text-not-here", { fn: word });
-    };
-    const command = (t, n, id) => {
-      if (/^(True|False)\b/.test(t)) fail(n, "fail-text-true");
-      const first = /^[a-zäöü]+/i.exec(t)?.[0]?.toLowerCase() ?? "";
-      if (GERMAN[first] !== void 0)
-        fail(n, "fail-text-german", {
-          fn: first,
-          kw: GERMAN[first] ?? "",
-        });
-      const two = /^([A-Za-z]+)\s+([A-Za-z]+)/.exec(t);
-      if (two !== null && irOf(`${two[1]}_${two[2]}`) !== void 0)
-        fail(n, "fail-text-underscore", { fn: `${two[1]}_${two[2]}` });
-      const bare = /^([A-Za-z_]\w*)\s+(\d+)$/.exec(t);
-      if (bare !== null && irOf(bare[1] ?? "") !== void 0)
-        fail(n, "fail-text-number-brackets", {
-          fn: bare[1] ?? "",
-          n: bare[2] ?? "",
-        });
-      const word = /^([A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*)/.exec(t)?.[1] ?? "";
-      const plain = word.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
-      if (word !== "" && word !== plain && irOf(plain) !== void 0)
-        fail(n, "fail-text-spelling", {
-          fn: word,
-          fnRight: plain,
-        });
-      const m = /^([A-Za-z_]\w*)\s*(\(([^()]*)\))?$/.exec(t);
-      if (m === null) fail(n, "fail-text-statement");
-      const name = m?.[1] ?? "";
-      const ir = irOf(name);
-      if (ir !== void 0 && v.sensors[ir] !== void 0) fail(n, "fail-text-question", { fn: name });
-      if (ir === void 0 || v.commands[ir] === void 0) fail(n, "fail-text-unknown", { fn: name });
-      if (m?.[2] === void 0) fail(n, "fail-text-parens", { fn: name });
-      const ir2 = ir;
-      if (!v.toolbox.includes(ir2)) fail(n, "fail-text-not-here", { fn: `${name}()` });
-      const raw = (m?.[3] ?? "").trim();
-      const args = raw === "" ? [] : raw.split(",").map((a) => a.trim());
-      const count = v.commands[ir2] ?? 0;
-      if (args.length !== count)
-        fail(n, count === 0 ? "fail-text-no-args" : "fail-text-args", {
-          fn: name,
-          count,
-        });
-      return {
-        s: "cmd",
-        name: ir2,
-        args: args.map((a, k) => {
-          const [min, max] = v.ranges?.[ir2]?.[k] ?? [0, 1e3];
-          if (/^-\d+$/.test(a))
-            fail(n, "fail-text-range", {
-              fn: name,
-              min,
-              max,
-            });
-          if (/^\d+[.,]\d*$|^\d+\s*[a-z%°]+$|^0\d+$/i.test(a)) fail(n, "fail-text-number", { fn: name });
-          const e = expression(a, n, "number");
-          if (e.e === "num" && (e.value < min || e.value > max))
-            fail(n, "fail-text-range", {
-              fn: name,
-              min,
-              max,
-            });
-          return e;
-        }),
-        id,
-      };
-    };
-    /** Whether an expression is a question (yes or no) or a number. */
-    const isQuestion = (e) => e.e === "sense" || e.e === "not" || e.e === "and" || e.e === "or" || e.e === "cmp";
-    /** An expression: a question (`want` "question") or a number (`want` "number"). */
-    const expression = (src, n, want) => {
-      if (/(^|[^=!<>])=([^=]|$)/.test(src)) fail(n, "fail-text-equals");
-      const tokens = src.match(/\d+|==|!=|<=|>=|[A-Za-z_]\w*|\S/g) ?? [];
-      let k = 0;
-      const peek = () => tokens[k];
-      const question = (e) => (isQuestion(e) ? e : fail(n, "fail-text-condition"));
-      const number = (e) => (isQuestion(e) ? fail(n, "fail-text-number-expected") : e);
-      const or = () => {
-        let a = and();
-        while (peek() === "or") {
-          k++;
-          a = {
-            e: "or",
-            a: question(a),
-            b: question(and()),
-          };
-        }
-        return a;
-      };
-      const and = () => {
-        let a = not();
-        while (peek() === "and") {
-          k++;
-          a = {
-            e: "and",
-            a: question(a),
-            b: question(not()),
-          };
-        }
-        return a;
-      };
-      const not = () => {
-        if (peek() === "not") {
-          k++;
-          allow(n, "nicht", "not");
-          return {
-            e: "not",
-            a: question(not()),
-          };
-        }
-        return compare();
-      };
-      const OPS = {
-        "<": "<",
-        "<=": "<=",
-        "==": "=",
-        "!=": "!=",
-        ">=": ">=",
-        ">": ">",
-      };
-      const compare = () => {
-        const a = sum();
-        const op = OPS[peek() ?? ""];
-        if (op === void 0) return a;
-        k++;
-        allow(n, "vergleich", "==, <, >");
-        const cmp = {
-          e: "cmp",
-          op,
-          a: number(a),
-          b: number(sum()),
-        };
-        if (OPS[peek() ?? ""] !== void 0) fail(n, "fail-text-chain");
-        return cmp;
-      };
-      const sum = () => {
-        let a = product();
-        while (peek() === "+" || peek() === "-") {
-          const op = tokens[k++];
-          allow(n, "rechne", op);
-          a = {
-            e: "arith",
-            op,
-            a: number(a),
-            b: number(product()),
-          };
-        }
-        return a;
-      };
-      const product = () => {
-        let a = atom();
-        if (peek() === "/" || peek() === "%") fail(n, "fail-text-divide");
-        while (peek() === "*") {
-          k++;
-          allow(n, "rechne", "*");
-          a = {
-            e: "arith",
-            op: "*",
-            a: number(a),
-            b: number(atom()),
-          };
-        }
-        return a;
-      };
-      const atom = () => {
-        const t = tokens[k++];
-        if (t === "(") {
-          const e = or();
-          if (tokens[k++] !== ")") fail(n, "fail-text-condition");
-          return e;
-        }
-        if (t === "-") {
-          allow(n, "rechne", "-");
-          const a = atom();
-          return {
-            e: "arith",
-            op: "-",
-            a: {
-              e: "num",
-              value: 0,
-            },
-            b: number(a),
-          };
-        }
-        if (t !== void 0 && /^\d+$/.test(t) && tokens[k] === ".") return fail(n, "fail-text-whole");
-        if (t !== void 0 && /^\d+$/.test(t)) {
-          if (!/^(0|[1-9]\d*)$/.test(t)) fail(n, "fail-text-whole");
-          return {
-            e: "num",
-            value: Number(t),
-          };
-        }
-        if (t === "/" || t === "%") return fail(n, "fail-text-divide");
-        if (t === void 0 || !/^[A-Za-z_]\w*$/.test(t))
-          return fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
-        if (GERMAN[t] !== void 0)
-          return fail(n, "fail-text-german", {
-            fn: t,
-            kw: GERMAN[t] ?? "",
-          });
-        if (t === "True" || t === "False") return fail(n, "fail-text-true");
-        const joined = `${t}_${tokens[k] ?? ""}`;
-        if (/^[A-Za-z]+$/.test(tokens[k] ?? "") && irOf(joined) !== void 0)
-          return fail(n, "fail-text-underscore", { fn: joined });
-        const ir = irOf(t);
-        if (counters.has(t)) return fail(n, "fail-text-counter-use", { fn: t });
-        if (ir === void 0 && tokens[k] !== "(" && v.toolbox.includes("variable")) {
-          if (KEYWORDS.has(t))
-            return fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
-          return {
-            e: "var",
-            name: t,
-          };
-        }
-        if (ir === void 0 || v.sensors[ir] === void 0)
-          return fail(n, ir !== void 0 && v.commands[ir] !== void 0 ? "fail-text-not-question" : "fail-text-unknown", {
-            fn: t,
-          });
-        if (tokens[k] !== "(" || tokens[k + 1] !== ")") return fail(n, "fail-text-parens", { fn: t });
-        k += 2;
-        if (!v.toolbox.includes(ir)) fail(n, "fail-text-not-here", { fn: `${t}()` });
-        return {
-          e: "sense",
-          name: ir,
-          args: [],
-        };
-      };
-      if (tokens.length === 0) fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
-      const e = or();
-      if (k < tokens.length) fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
-      return want === "question" ? question(e) : number(e);
-    };
-    const condition = (src, n) => expression(src, n, "question");
-    const main = block(0);
-    if (at < lines.length) fail(lines[at].n, "fail-text-dedent");
-    return { program: { main } };
-  } catch (e) {
-    if (e instanceof Stop) return { error: e.error };
-    throw e;
-  }
 }
 var de_default = {
   app: "Programmierwerkstatt",
@@ -3160,6 +3411,7 @@ var de_default = {
   "fail-text-not-question":
     "Zeile {line}: {fn}() ist ein Befehl, keine Frage. Hinter if oder while steht eine Frage wie wand_voraus().",
   "text-code": "Dein Programm (Python)",
+  "text-code-read": "Das Programm (Python), nur zum Lesen",
   "text-ran": "Zuletzt lief Zeile {line}.",
   "text-words": "Befehle in dieser Aufgabe:",
   "text-subset":
@@ -3246,6 +3498,8 @@ var de_default = {
     "Du schreibst einen kleinen Teil der Sprache Python: for i in range(4):, while …:, if …: und else:, not, and, or, und # für eine Bemerkung. Was zu einer Zeile mit „:“ gehört, steht darunter, 4 Leerzeichen weiter eingerückt. Schreib alles klein und ohne ä, ö, ü (vorwaerts()), nur ganze Zahlen, ein Befehl pro Zeile. Eine Variable bekommt mit = einen Wert (seite = 20); seite += 10 heißt „um 10 größer“. Rechnen kannst du mit +, - und *. print und elif gibt es hier nicht. Die Eingabetaste rückt von selbst ein, die Rücktaste rückt um eine Stufe aus. Englische Namen wie forward() versteht die Werkstatt auch.",
   "fail-text-counter-use":
     "Zeile {line}: Den Zähler {fn} der Wiederholung kannst du hier nicht benutzen. Nimm eine eigene Variable, zum Beispiel zahl = 0 vor der Schleife und zahl = zahl + 1 darin.",
+  "fail-text-variable-type":
+    "Zeile {line}: {fn} hatte vorher eine andere Art von Wert. Eine Variable bleibt bei einer Art: entweder eine Zahl (zum Beispiel 3) oder ein Wahrheitswert (True oder False). Nimm für den anderen Wert einen neuen Namen.",
   "fail-text-chain":
     "Zeile {line}: Zwei Vergleiche hintereinander gehen hier nicht. Schreib sie mit and: 1 < x and x < 5",
   "fail-text-plus-equals":
@@ -3256,6 +3510,8 @@ var de_default = {
   "fail-value-big": "Die Variable {name} wird zu groß (mehr als {max}). Wächst sie in jeder Runde zu schnell?",
   "text-subset-compare": "Vergleichen kannst du mit ==, !=, <, >, <= und >=, zum Beispiel while schritte < zahl:",
   "variables-legend": "(# = Zahl)",
+  "variables-truth": "Wahrheitswert",
+  "variables-legend-truth": "(✓ ✗ = Wahrheitswert: True heißt ja, False heißt nein)",
   "fail-text-assign":
     "Zeile {line}: Hier wird gerechnet oder verglichen, aber das Ergebnis kommt in keine Kiste. Eine Variable bekommt einen Wert so: links nur ihr Name, dann ein =, rechts die Rechnung: name = …",
   "fail-unknown-variable-typo":
@@ -3293,6 +3549,49 @@ var de_default = {
     "Zum Testen ist das Programm in Blöcken gegeben („view“: „bloecke“), in einer Welt mit Befehlen.",
   "problem-testing-too-many":
     "„testen.auswahl“ ist größer als die Zahl der Rätsel, in denen das Programm gelingt: Jede Wahl würde den Fehler finden.",
+  "fail-trace-missing":
+    "In Reihe {row} fehlt noch der Wert von {name}. Trag in jede Zelle einen Wert ein, dann drück „Start“.",
+  "fail-trace-cell":
+    "Bis Reihe {ok} stimmt deine Tabelle. In Reihe {row} hat {name} den Wert {want}, du hast {got} eingetragen. Geh mit „Ein Schritt“ durch das Programm und sieh dir die Kiste {name} an.",
+  "fail-trace-cell-first":
+    "In Reihe 1 hat {name} den Wert {want}, du hast {got} eingetragen. Geh mit „Ein Schritt“ durch das Programm und sieh dir die Kiste {name} an.",
+  "fail-trace-cell-none":
+    "In Reihe {row} hat {name} noch keinen Wert: Die Zeile, die {name} zum ersten Mal setzt, ist noch nicht gelaufen. Schreib dann einen Strich: -",
+  "problem-trace": '„vorhersage“ ist { "tabelle": { "zeile": Zeilennummer, "variablen": [ 1 bis 3 Namen ] } }.',
+  "problem-trace-line":
+    "In dieser Zeile des Programms (als Text) muss eine Variable gesetzt werden, zum Beispiel seite = seite + 10.",
+  "problem-trace-name": "Das Programm setzt die Variable {name} nirgends.",
+  "problem-trace-rows": "Die Zeile muss 1- bis {max}-mal laufen, sonst wird die Tabelle zu lang.",
+  "phase-trace": "Füll die Tabelle aus, dann drück „Start“.",
+  "solved-trace": "Richtig vorhergesagt! Jede Zelle deiner Tabelle stimmt mit dem Lauf überein.",
+  "help-trace-read": "Das Programm ist fertig. Du kannst es lesen, aber nicht ändern.",
+  "help-trace-table":
+    "Eine Ablaufverfolgung (auch Trace-Tabelle oder Schreibtischtest) hält fest, welchen Wert die Variablen haben, während das Programm läuft. Jedes Mal, wenn Zeile {line} gelaufen ist, gehört eine Reihe in die Tabelle. Füg mit „Reihe dazu“ so viele Reihen an, wie die Zeile läuft, und schreib in jede Zelle den Wert, den die Variable dann hat.",
+  "help-trace-values":
+    "Eine Zahl schreibst du als Zahl, zum Beispiel 20. Ein Wahrheitswert ist True (ja, stimmt) oder False (nein, stimmt nicht); Python schreibt beide mit großem Anfangsbuchstaben. Hat eine Variable noch keinen Wert, schreib einen Strich: -",
+  "help-trace-run":
+    "„Start“ lässt das Programm laufen und vergleicht jede Zelle mit dem Lauf. „Ein Schritt“ führt eine Zeile nach der anderen aus: In den Kisten unter „Variablen“ siehst du dann jeden Wert.",
+  "trace-label": "Deine Ablaufverfolgung",
+  "trace-caption": "Werte nach jedem Lauf von Zeile {line}",
+  "trace-row": "Reihe",
+  "trace-cell": "Reihe {row}, {name}",
+  "trace-wrong": "stimmt nicht",
+  "fail-trace-truth":
+    "In Reihe {row} hat {name} den Wert {want}. {name} ist ein Wahrheitswert: Python schreibt True oder False, mit großem Anfangsbuchstaben. Du hast {got} eingetragen.",
+  "fail-trace-fewer":
+    "Bis Reihe {rows} stimmt deine Tabelle. Aber die Zeile läuft danach noch einmal: Füg mit „Reihe dazu“ eine Reihe an.",
+  "fail-trace-more":
+    "Alle Werte stimmen, aber die Zeile läuft nur {rows}-mal. Deine Tabelle hat mehr Reihen: Nimm die letzte mit „Letzte Reihe weg“ weg.",
+  "problem-trace-tests": "Eine Ablaufverfolgung hat genau einen Testfall.",
+  "problem-text-start":
+    "Das Startprogramm lässt sich als Text nicht lesen (Zeile {line}). In Text-Aufgaben muss jede Variable bei einer Art bleiben, und eine Bedingung muss eine Frage oder ein Wahrheitswert sein.",
+  "phase-paused-trace":
+    "Angehalten. Die markierte Zeile ist gerade gelaufen. Die Kisten unter „Variablen“ zeigen die Werte jetzt.",
+  "fail-text-true-assign":
+    "Zeile {line}: True und False als Wort gibt es in der Werkstatt noch nicht. Ein Wahrheitswert kommt aus einer Frage, zum Beispiel frei = not wand_voraus().",
+  "trace-add": "Reihe dazu",
+  "trace-remove": "Letzte Reihe weg",
+  "trace-rows": "Deine Tabelle hat {count} Reihen.",
 };
 var en_default = {
   app: "Coding workshop",
@@ -3821,6 +4120,7 @@ var en_default = {
   "fail-text-not-question":
     "Line {line}: {fn}() is a command, not a question. After if or while comes a question like wall_ahead().",
   "text-code": "Your program (Python)",
+  "text-code-read": "The program (Python), only to read",
   "text-ran": "Line {line} ran last.",
   "text-words": "Commands in this task:",
   "text-subset":
@@ -3906,6 +4206,8 @@ var en_default = {
     "You write a small part of the language Python: for i in range(4):, while …:, if …: and else:, not, and, or, and # for a note. What belongs to a line with “:” stands below it, indented 4 spaces further. Write everything in small letters, whole numbers only, one command per line. A variable gets a value with = (seite = 20); seite += 10 means “bigger by 10”. You can calculate with +, - and *. print and elif are not part of it. The Enter key indents on its own, Backspace goes back one level. The workshop also understands German names like vorwaerts().",
   "fail-text-counter-use":
     "Line {line}: You cannot use the counter {fn} of the loop here. Use a variable of your own, for example number = 0 before the loop and number = number + 1 inside it.",
+  "fail-text-variable-type":
+    "Line {line}: {fn} held a different kind of value before. A variable keeps one kind: either a number (for example 3) or a truth value (True or False). Use a new name for the other value.",
   "fail-text-chain": "Line {line}: Two comparisons in a row do not work here. Write them with and: 1 < x and x < 5",
   "fail-text-plus-equals":
     "Line {line}: {fn} =+ … gives {fn} a new value. Do you mean {fn} += …, that is “bigger by …”?",
@@ -3915,6 +4217,8 @@ var en_default = {
   "fail-value-big": "The variable {name} gets too big (more than {max}). Does it grow too fast in each round?",
   "text-subset-compare": "You can compare with ==, !=, <, >, <= and >=, for example while schritte < zahl:",
   "variables-legend": "(# = number)",
+  "variables-truth": "truth value",
+  "variables-legend-truth": "(✓ ✗ = truth value: True means yes, False means no)",
   "fail-text-assign":
     "Line {line}: Something is calculated or compared here, but the result goes into no box. A variable gets a value like this: on the left only its name, then =, on the right the calculation: name = …",
   "fail-unknown-variable-typo":
@@ -3950,6 +4254,47 @@ var en_default = {
   "problem-testing-view": "For testing, the program is given in blocks (“view”: “bloecke”), in a world with commands.",
   "problem-testing-too-many":
     "“testen.auswahl” is bigger than the number of puzzles in which the program succeeds: any choice would find the mistake.",
+  "fail-trace-missing":
+    "In row {row} the value of {name} is still missing. Write a value into each cell, then press “Run”.",
+  "fail-trace-cell":
+    "Your table is right up to row {ok}. In row {row} {name} has the value {want}, you wrote {got}. Go through the program with “One step” and watch the box {name}.",
+  "fail-trace-cell-first":
+    "In row 1 {name} has the value {want}, you wrote {got}. Go through the program with “One step” and watch the box {name}.",
+  "fail-trace-cell-none":
+    "In row {row} {name} has no value yet: the line that sets {name} first has not run yet. Write a dash then: -",
+  "problem-trace": '“vorhersage” is { "tabelle": { "zeile": line number, "variablen": [ 1 to 3 names ] } }.',
+  "problem-trace-line": "This line of the program (as text) must set a variable, for example seite = seite + 10.",
+  "problem-trace-name": "The program never sets the variable {name}.",
+  "problem-trace-rows": "The line must run 1 to {max} times, else the table gets too long.",
+  "phase-trace": "Fill in the table, then press “Run”.",
+  "solved-trace": "Predicted right! Every cell of your table matches the run.",
+  "help-trace-read": "The program is ready. You can read it, but not change it.",
+  "help-trace-table":
+    "A trace table (also called a dry run) records which value the variables have while the program runs. Each time line {line} has run, a row belongs in the table. Add as many rows with “Add row” as the line runs, and write into each cell the value the variable has then.",
+  "help-trace-values":
+    "Write a number as a number, for example 20. A truth value is True (yes, it holds) or False (no, it does not); Python writes both with a capital letter. If a variable has no value yet, write a dash: -",
+  "help-trace-run":
+    "“Run” runs the program and compares each cell with the run. “One step” carries out one line after the other: in the boxes under “Variables” you then see each value.",
+  "trace-label": "Your trace table",
+  "trace-caption": "Values after each run of line {line}",
+  "trace-row": "Row",
+  "trace-cell": "Row {row}, {name}",
+  "trace-wrong": "is not right",
+  "fail-trace-truth":
+    "In row {row} {name} has the value {want}. {name} is a truth value: Python writes True or False, with a capital letter. You wrote {got}.",
+  "fail-trace-fewer":
+    "Your table is right up to row {rows}. But the line runs once more after that: add a row with “Add row”.",
+  "fail-trace-more":
+    "All values are right, but the line runs only {rows} times. Your table has more rows: take the last one away with “Remove last row”.",
+  "problem-trace-tests": "A trace table has exactly one test case.",
+  "problem-text-start":
+    "The start program cannot be read as text (line {line}). In text tasks each variable must keep one kind, and a condition must be a question or a truth value.",
+  "phase-paused-trace": "Paused. The marked line has just run. The boxes under “Variables” show the values now.",
+  "fail-text-true-assign":
+    "Line {line}: True and False as words do not exist in the workshop yet. A truth value comes from a question, for example frei = not wall_ahead().",
+  "trace-add": "Add row",
+  "trace-remove": "Remove last row",
+  "trace-rows": "Your table has {count} rows.",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";
@@ -4002,7 +4347,7 @@ function main(argv) {
         fail(`${solutionFile}: ${t("problem-view")}`);
         return 1;
       }
-      const result = parse(readFileSync(solutionFile, "utf8"), {
+      const result = parse$1(readFileSync(solutionFile, "utf8"), {
         commands: world.commands,
         sensors: world.sensors,
         ...(world.ranges === void 0 ? {} : { ranges: world.ranges }),

@@ -1,25 +1,37 @@
 <script setup lang="ts">
-// The variables of the run as labelled boxes: name, value and type (a number: "#" in blue, as the data-type colours of
-// the other apps). Shown while Kiko runs and after; before the first run it says that the boxes appear then.
+// The variables of the run as labelled boxes: name, value and type, in the data-type colours of the other apps: a
+// number "#" in blue, a truth value ✓ or ✗ in green (True or False, as Python writes it). Shown while Kiko runs and
+// after; before the first run it says that the boxes appear then.
 import { computed } from "vue";
 import { texts } from "./texts.ts";
 
-const props = defineProps<{ vars: Readonly<Record<string, number>> | null; lang: string }>();
+const props = defineProps<{
+  vars: Readonly<Record<string, number | boolean>> | null;
+  lang: string;
+  /** The program has a truth value: explain ✓ and ✗ from the start. */
+  truth?: boolean;
+}>();
 const { t } = texts(props.lang);
 const list = computed(() => Object.entries(props.vars ?? {}));
+const truth = computed(() => props.truth === true || list.value.some(([, v]) => typeof v === "boolean"));
+const shown = (v: number | boolean): string => (typeof v === "boolean" ? (v ? "True" : "False") : String(v));
+const kind = (v: number | boolean): string => t(typeof v === "boolean" ? "variables-truth" : "variables-number");
 </script>
 
 <template>
   <section class="variables" :aria-label="t('variables-label')">
     <h3>
       {{ t("variables-label") }} <span class="legend">{{ t("variables-legend") }}</span>
+      <span v-if="truth" class="legend">{{ " " + t("variables-legend-truth") }}</span>
     </h3>
     <p v-if="list.length === 0" class="none">{{ t("variables-none") }}</p>
     <ul v-else>
-      <li v-for="[name, value] in list" :key="name" class="box">
-        <span class="type" :title="t('variables-number')" aria-hidden="true">#</span>
+      <li v-for="[name, value] in list" :key="name" class="box" :class="{ truth: typeof value === 'boolean' }">
+        <span class="type" :title="kind(value)" aria-hidden="true">{{
+          typeof value === "boolean" ? (value ? "✓" : "✗") : "#"
+        }}</span>
         <span class="name">{{ name }}</span>
-        <output class="value" :aria-label="`${name}: ${value} (${t('variables-number')})`">{{ value }}</output>
+        <output class="value" :aria-label="`${name}: ${shown(value)} (${kind(value)})`">{{ shown(value) }}</output>
       </li>
     </ul>
   </section>
@@ -69,6 +81,12 @@ ul {
   background: #2f5fb3;
   color: #fff;
   font-weight: 700;
+}
+.box.truth {
+  border-color: #23704a;
+}
+.truth .type {
+  background: #23704a;
 }
 .name {
   color: #1f2a44;

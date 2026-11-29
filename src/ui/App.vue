@@ -9,10 +9,19 @@ import { configAt, testCount, type Challenge } from "../core/challenge.ts";
 import type { HtmlConfig } from "../core/worlds/html.ts";
 import type { State } from "../core/index.ts";
 import { currentBlock } from "../core/interpreter.ts";
-import type { Program } from "../core/ir.ts";
+import type { Program, Stmt } from "../core/ir.ts";
 import type { Msg } from "../core/json.ts";
 import { isTesting } from "../core/testing.ts";
-import { isPrediction, isViewChoice, optionsOf, picturesOf, withField } from "../core/prediction.ts";
+import {
+  emptyTrace,
+  isPrediction,
+  isTraceTable,
+  isViewChoice,
+  optionsOf,
+  picturesOf,
+  withField,
+  type Trace,
+} from "../core/prediction.ts";
 import type { LabyrinthConfig } from "../core/worlds/labyrinth.ts";
 import { worldOf } from "../core/worlds/index.ts";
 import { BUILT_IN, ROUTES } from "../data/index.ts";
@@ -26,6 +35,7 @@ import PredictWay from "./PredictWay.vue";
 import ProgramText from "./ProgramText.vue";
 import TextEditor from "./editor/TextEditor.vue";
 import { print as printText } from "../core/text.ts";
+import TraceTable from "./TraceTable.vue";
 import ViewChoice from "./ViewChoice.vue";
 import Variables from "./Variables.vue";
 import ProgramView from "./views/ProgramView.vue";
@@ -147,12 +157,38 @@ const htmlPages = computed(() =>
 );
 /** The pictures to choose from on the puzzle shown, and the one chosen (turtle). */
 const pictures = computed(() =>
-  predicting.value && c.value !== null && c.value.world.type === "turtle"
+  predicting.value && !isTraceTable(c.value) && c.value !== null && c.value.world.type === "turtle"
     ? picturesOf(c.value, props.state.test, props.state.seed)
     : [],
 );
 /** A view choice: the views to choose from (structogram, flowchart, pseudocode of the given and the wrong programs). */
 const choosing = computed(() => isViewChoice(c.value));
+/** A trace table: the learner writes down the values of the variables after each run of a line. */
+const tracing = computed(() => isTraceTable(c.value));
+const traceCells = computed((): string[][] => {
+  if (!tracing.value || c.value === null) return [];
+  const p = props.state.predictions[props.state.test - 1];
+  return p !== null && typeof p === "object" && !Array.isArray(p) ? (p as Trace).zellen : emptyTrace(c.value).zellen;
+});
+/** Whether the program puts a truth value into a variable (the boxes explain ✓ and ✗ before the first run). */
+const holdsTruth = computed(() => {
+  const question = new Set(["sense", "not", "and", "or", "cmp"]);
+  const walk = (body: readonly Stmt[]): boolean =>
+    body.some(
+      (s) =>
+        (s.s === "set" && question.has(s.value.e)) ||
+        ((s.s === "repeat" || s.s === "while") && walk(s.body)) ||
+        (s.s === "if" && (walk(s.then) || walk(s.else ?? []))),
+    );
+  return walk(props.state.program.main);
+});
+/** The cell the verdict names, from 1. */
+const traceWrong = computed(() => {
+  const p = props.state.verdict?.why?.params;
+  return tracing.value && p !== undefined && typeof p["row"] === "number" && typeof p["col"] === "number"
+    ? { row: p["row"], col: p["col"] }
+    : null;
+});
 /** Testing: the program is given, learners choose the puzzles that would show its mistake. */
 const testing = computed(() => isTesting(c.value));
 const options = computed(() => (choosing.value && c.value !== null ? optionsOf(c.value, props.state.seed) : []));
@@ -210,6 +246,7 @@ const verdictText = computed(() => {
     return c.value?.vorlage !== undefined
       ? t("solved-choice-template")
       : t(`solved-choice-${c.value?.vorhersage?.ansicht ?? "pseudocode"}` as Key);
+  if (v.ok && tracing.value) return t("solved-trace");
   if (v.ok && predicting.value)
     return tests.value > 1
       ? tests.value === 2
@@ -238,7 +275,7 @@ const explained = computed(() =>
     .map((b) => {
       // the same words in a text task, but without what only blocks have (a number field to click)
       const own =
-        predicting.value || testing.value
+        (predicting.value && c.value?.view !== "text") || testing.value
           ? `explain-predict-${b}`
           : c.value?.view === "text"
             ? `explain-text-${b}`
@@ -272,6 +309,7 @@ const statusText = computed(() => {
     return tests.value > 1
       ? t("running-test", { n: s.test, count: tests.value })
       : t(predicting.value ? "phase-running-predict" : "phase-running");
+  if (s.phase === "paused" && tracing.value) return t("phase-paused-trace");
   if (s.phase === "paused")
     return t(
       predicting.value ? "phase-paused-predict" : c.value?.view === "text" ? "phase-paused-text" : "phase-paused",
@@ -280,6 +318,7 @@ const statusText = computed(() => {
   if (s.phase !== "edit") return "";
   if (testing.value) return t("phase-testing", { max: c.value?.testen?.auswahl ?? 1 });
   if (choosing.value) return t(c.value?.vorlage !== undefined ? "phase-choice-template" : "phase-choice");
+  if (tracing.value) return t("phase-trace");
   if (predicting.value) return t(c.value?.world.type === "turtle" ? "phase-predict-picture" : "phase-predict");
   return t(c.value?.view === "text" ? "phase-edit-text" : "phase-edit");
 });
@@ -438,6 +477,12 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             <li>{{ t("help-choice-pick") }}</li>
             <li>{{ t("help-choice-run") }}</li>
           </ul>
+          <ul v-else-if="tracing">
+            <li>{{ t("help-trace-read") }}</li>
+            <li>{{ t("help-trace-table", { line: c.vorhersage?.tabelle?.zeile ?? 1 }) }}</li>
+            <li>{{ t("help-trace-values") }}</li>
+            <li>{{ t("help-trace-run") }}</li>
+          </ul>
           <ul v-else-if="predicting">
             <li>{{ t("help-predict-read") }}</li>
             <li>{{ t("help-robot") }}</li>
@@ -511,7 +556,10 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
       <div
         v-else
         class="columns"
-        :class="{ wide: choosing && c.vorlage !== undefined, 'blocks-first': choosing && c.vorlage === undefined }"
+        :class="{
+          wide: choosing && c.vorlage !== undefined,
+          'blocks-first': (choosing && c.vorlage === undefined) || tracing,
+        }"
       >
         <div class="stage">
           <div v-if="tests > 1" class="tabs" role="tablist" :aria-label="t('tests-label')" @keydown="onTabKey">
@@ -545,7 +593,12 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
               >
             </button>
           </div>
-          <ProgramText v-if="predicting && !choosing" :program="state.program" :highlight="highlight" :lang="lang" />
+          <ProgramText
+            v-if="predicting && !choosing && !tracing"
+            :program="state.program"
+            :highlight="highlight"
+            :lang="lang"
+          />
           <section v-if="c.vorlage !== undefined" class="template">
             <h3>{{ t("template-label", { view: t(`view-name-${c.vorlage.ansicht}` as Key) }) }}</h3>
             <ProgramView :program="c.vorlage.programm" :kind="c.vorlage.ansicht" :lang="lang" />
@@ -563,7 +616,9 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
               :crashed="state.run?.status === 'crashed'"
               :label="description"
               :still="still"
-              :predicted="predicting && !choosing && c.world.type === 'labyrinth' ? predictedWay : undefined"
+              :predicted="
+                predicting && !choosing && !tracing && c.world.type === 'labyrinth' ? predictedWay : undefined
+              "
               :hide-target="predicting"
               :wrong="wrongField"
               @field="onField"
@@ -608,9 +663,24 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
               }}
             </p>
           </div>
-          <Variables v-if="c.toolbox.includes('setze')" :vars="state.run?.vars ?? null" :lang="lang" />
+          <Variables
+            v-if="c.toolbox.includes('setze')"
+            :vars="state.run?.vars ?? null"
+            :truth="holdsTruth"
+            :lang="lang"
+          />
+          <TraceTable
+            v-if="tracing && c.vorhersage?.tabelle !== undefined"
+            :line="c.vorhersage.tabelle.zeile"
+            :names="c.vorhersage.tabelle.variablen"
+            :cells="traceCells"
+            :lang="lang"
+            :busy="state.phase === 'running' || state.phase === 'paused'"
+            :wrong="traceWrong"
+            @act="(name: string, value) => act(name, value)"
+          />
           <PredictWay
-            v-if="predicting && !choosing && c.world.type === 'labyrinth' && config !== null"
+            v-if="predicting && !choosing && !tracing && c.world.type === 'labyrinth' && config !== null"
             :config="config as unknown as LabyrinthConfig"
             :predicted="predictedWay"
             :lang="lang"
@@ -641,7 +711,9 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             <button type="button" class="primary" :aria-disabled="state.phase === 'running'" @click="act('start')">
               {{ state.phase === "paused" ? t("continue") : t("run") }}
             </button>
-            <button type="button" @click="act('schritt')">{{ predicting ? t("step-command") : t("step") }}</button>
+            <button type="button" @click="act('schritt')">
+              {{ predicting && !tracing ? t("step-command") : t("step") }}
+            </button>
             <button type="button" :aria-disabled="state.phase !== 'running'" @click="act('stopp')">
               {{ t("stop") }}
             </button>
@@ -705,6 +777,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             :sensors="world.sensors"
             :highlight="highlight"
             :error="state.text?.error ?? null"
+            :read-only="predicting"
             @text="(text: string) => act('text', text)"
           />
           <Editor

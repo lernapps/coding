@@ -4,20 +4,34 @@
 // (`vorhersage.bilder`), shown in an order drawn from the seed. The verdict names the first step where prediction
 // and run part. A view choice (`vorhersage.ansicht`, any world): the blocks are given, the learner chooses the
 // structogram, flowchart or pseudocode that says the same; the wrong ones are programs of the author
-// (`vorhersage.programme`). The verdict names the first line where the chosen view parts from the blocks.
+// (`vorhersage.programme`). The verdict names the first line where the chosen view parts from the blocks. A trace
+// table (`vorhersage.tabelle`, a text): the learner writes down the values of some variables after each run of one
+// line; the verdict names the first cell that differs from the run.
 import { configAt, testCount, VIEWS, type Challenge, type TestResult } from "./challenge.ts";
 import { fitProblems } from "./fits.ts";
-import { runToEnd, type Run } from "./interpreter.ts";
+import { advance, begin, currentBlock, runToEnd, type Run, type Value } from "./interpreter.ts";
 import { blocksOf, countOf, differenceOf, firstDifference, programProblems, type Program, type Stmt } from "./ir.ts";
 import { isObject, type Json, type Msg, type Problem } from "./json.ts";
+import { withLines } from "./text.ts";
 import { worldOf } from "./worlds/index.ts";
 import type { LabyrinthConfig, LabyrinthState } from "./worlds/labyrinth.ts";
 import { MAX_TARGET_LINES, type Line, type TurtleState } from "./worlds/turtle.ts";
 import type { World } from "./worlds/types.ts";
 
 export const PREDICTION = "vorhersage";
-/** Labyrinth: the fields predicted, as "x,y" from 0 (as the trail of the world); turtle: the picture chosen (0 …). */
-export type Prediction = string[] | number | null;
+/** A trace table as the learner filled it: one row per run of the line, one cell per variable ("" is empty). */
+export interface Trace {
+  zellen: string[][];
+}
+/**
+ * Labyrinth: the fields predicted, as "x,y" from 0 (as the trail of the world); turtle: the picture chosen (0 …); a
+ * trace table: its cells.
+ */
+export type Prediction = string[] | number | Trace | null;
+/** The most rows of a trace table. */
+export const MAX_TRACE_ROWS = 12;
+export const isTraceTable = (c: Challenge | null): boolean => isPrediction(c) && c?.vorhersage?.tabelle !== undefined;
+const isTrace = (p: Prediction): p is Trace => isObject(p) && Array.isArray((p as Trace).zellen);
 /** The most fields of a predicted way. */
 export const MAX_FIELDS = 100;
 /** Points of a line closer than this are the same (as the check "bild-gleich"). */
@@ -47,6 +61,127 @@ function judgeChoice(c: Challenge, chosen: number, seed: number): TestResult {
   if (d === null) return { ok: true };
   const key = `fail-choice-${d.nesting ? "nesting-" : ""}${view}`;
   return { ok: false, why: { key, params: { at: d.at, from } } };
+}
+
+/** A value as Python prints it: 3, -2, True, False; "" when the variable has none yet. */
+export const shown = (v: Value | undefined): string =>
+  v === undefined ? "" : typeof v === "boolean" ? (v ? "True" : "False") : String(v);
+
+/** What a learner wrote in a cell, as Python would print it (spaces, true/false, wahr/falsch, +3 forgiven; - is none). */
+function written(s: string): string {
+  const t = s.trim();
+  const low = t.toLowerCase();
+  if (low === "true" || low === "wahr") return "True";
+  if (low === "false" || low === "falsch") return "False";
+  // no value yet: a dash
+  if (t === "-" || t === "–") return "";
+  return /^[+-]?\d+$/.test(t) ? String(Number(t)) : t;
+}
+
+/** The program of a trace table with the lines as ids (as the text shows it). */
+function linedStart(c: Challenge): Program | null {
+  const world = worldOf(c.world.type, c.world.version);
+  return world === undefined || c.start === null ? null : withLines(c.start, world);
+}
+
+/** The rows of the trace table of test case `n`, each with the step of the run after which it is complete. */
+function traceRows(c: Challenge, n: number): { steps: number; row: string[] }[] {
+  const table = c.vorhersage?.tabelle;
+  const world = worldOf(c.world.type, c.world.version);
+  const program = linedStart(c);
+  if (table === undefined || world === undefined || program === null) return [];
+  const config = configAt(c, n);
+  const limit = c.limits.steps ?? 1000;
+  const rows: { steps: number; row: string[] }[] = [];
+  let run = begin(program, world, config);
+  // a line that sets a variable is a step of its own: after it, the run stands on that line
+  while (run.status === "running" && rows.length <= MAX_TRACE_ROWS) {
+    run = advance(run, program, world, config, limit);
+    if (currentBlock(run) === `L${table.zeile}`)
+      rows.push({ steps: run.steps, row: table.variablen.map((v) => shown(run.vars[v])) });
+  }
+  return rows;
+}
+
+/** The rows of the trace table of test case `n`: after each run of the line, the values of its variables. */
+export function traceOf(c: Challenge, n: number): string[][] {
+  return traceRows(c, n).map((r) => r.row);
+}
+
+/** A new trace table: one empty row (learners add a row for each run of the line). */
+export function emptyTrace(c: Challenge): Trace {
+  return { zellen: [(c.vorhersage?.tabelle?.variablen ?? []).map(() => "")] };
+}
+
+/**
+ * The trace table after a change: a cell gets a text (`{ zeile, spalte, wert }`), a row is added at the end
+ * ("dazu", up to 12) or the last one taken away ("weg", at least one stays); null when nothing changes.
+ */
+export function withCell(c: Challenge, now: Prediction, value: Json | undefined): Trace | null {
+  const base = isTrace(now) ? now : emptyTrace(c);
+  if (value === "dazu")
+    return base.zellen.length >= MAX_TRACE_ROWS
+      ? null
+      : { zellen: [...base.zellen, (c.vorhersage?.tabelle?.variablen ?? []).map(() => "")] };
+  if (value === "weg") return base.zellen.length <= 1 ? null : { zellen: base.zellen.slice(0, -1) };
+  if (!isObject(value)) return null;
+  const r = value["zeile"];
+  const k = value["spalte"];
+  const v = value["wert"];
+  const row = typeof r === "number" ? base.zellen[r - 1] : undefined;
+  if (row === undefined || typeof k !== "number" || !Number.isInteger(k) || k < 1 || k > row.length) return null;
+  if (typeof v !== "string" || v.length > 12 || row[k - 1] === v) return null;
+  return {
+    zellen: base.zellen.map((cells, i) => (i === Number(r) - 1 ? cells.map((x, j) => (j === k - 1 ? v : x)) : cells)),
+  };
+}
+
+/** The first empty cell, as a verdict; null when every cell has a value. */
+function missingCell(c: Challenge, p: Prediction): Msg | null {
+  const names = c.vorhersage?.tabelle?.variablen ?? [];
+  const cells = isTrace(p) ? p.zellen : emptyTrace(c).zellen;
+  for (const [i, row] of cells.entries())
+    for (const [j, cell] of row.entries())
+      if (cell.trim() === "") return { key: "fail-trace-missing", params: { row: i + 1, name: names[j] ?? "?" } };
+  return null;
+}
+
+/**
+ * Compares the trace table with the run, row by row: the first cell that differs, or a run of the line more or fewer
+ * than the table has rows. While the run goes on (`steps` given), only the rows it has completed.
+ */
+function compareTrace(c: Challenge, n: number, p: Prediction, steps = Infinity): TestResult {
+  const names = c.vorhersage?.tabelle?.variablen ?? [];
+  const missing = missingCell(c, p);
+  if (missing !== null) return { ok: false, why: missing };
+  const cells = isTrace(p) ? p.zellen : [];
+  const rows = traceRows(c, n)
+    .filter((r) => r.steps <= steps)
+    .map((r) => r.row);
+  for (const [i, row] of rows.slice(0, cells.length).entries())
+    for (const [j, want] of row.entries()) {
+      const got = cells[i]?.[j] ?? "";
+      const mine = written(got);
+      if (mine === want) continue;
+      const params = { row: i + 1, name: names[j] ?? "?", want, got: got.trim(), col: j + 1, ok: i };
+      // a truth value written another way (ja, 1, wahr): how Python writes it
+      const truth = (want === "True" || want === "False") && mine !== "True" && mine !== "False";
+      const key =
+        want === ""
+          ? "fail-trace-cell-none"
+          : truth
+            ? "fail-trace-truth"
+            : i === 0
+              ? "fail-trace-cell-first"
+              : "fail-trace-cell";
+      return { ok: false, why: { key, params } };
+    }
+  // the line runs once more than the table has rows (also while the run goes on: it stops there)
+  if (rows.length > cells.length)
+    return { ok: false, why: { key: "fail-trace-fewer", params: { rows: cells.length, ok: cells.length } } };
+  if (steps === Infinity && cells.length > rows.length)
+    return { ok: false, why: { key: "fail-trace-more", params: { rows: rows.length, ok: rows.length } } };
+  return { ok: true };
 }
 
 /** The fields of the run after the start, as "x,y" from 0. */
@@ -117,6 +252,11 @@ export function picturesOf(c: Challenge, n: number, seed: number): Line[][] {
 export function missingPrediction(c: Challenge, predictions: readonly Prediction[]): { test: number; why: Msg } | null {
   for (let n = 1; n <= testCount(c); n++) {
     const p = predictions[n - 1] ?? null;
+    if (isTraceTable(c)) {
+      const why = missingCell(c, p);
+      if (why !== null) return { test: n, why };
+      continue;
+    }
     if (p === null || (Array.isArray(p) && p.length === 0))
       return {
         test: n,
@@ -203,6 +343,11 @@ export function partedEarly(
   seed: number,
 ): TestResult | null {
   if (isViewChoice(c)) return null;
+  // a trace table: Kiko stops at the first row that is wrong, so its boxes show the values of that row
+  if (isTraceTable(c)) {
+    const r = compareTrace(c, n, prediction, run.steps);
+    return r.ok ? null : r;
+  }
   if (Array.isArray(prediction)) {
     const went = way(run);
     return went.some((f, k) => prediction[k] !== f) ? compareWay(run, prediction) : null;
@@ -218,6 +363,7 @@ export function partedEarly(
 /** Judges a finished run of test case `n` against the learner's prediction. */
 export function judgePrediction(c: Challenge, n: number, run: Run, prediction: Prediction, seed: number): TestResult {
   if (run.status !== "done") return { ok: false, why: run.why ?? { key: "fail-limit", params: { steps: run.steps } } };
+  if (isTraceTable(c)) return compareTrace(c, n, prediction);
   if (isViewChoice(c))
     return typeof prediction === "number"
       ? judgeChoice(c, prediction, seed)
@@ -267,6 +413,8 @@ export function predictionProblems(
   if (world === undefined) return p;
   if (isObject(field) && "ansicht" in field)
     return [...p, ...choiceProblems(value, field, world, valid && p.length === 0)];
+  if (isObject(field) && "tabelle" in field)
+    return [...p, ...traceProblems(value, field, world, valid && p.length === 0)];
   if (world.id === "turtle") {
     const bilder = isObject(field) ? field["bilder"] : undefined;
     if (
@@ -341,5 +489,63 @@ function choiceProblems(
     (c.vorlage.ansicht === c.vorhersage?.ansicht || firstDifference(c.vorlage.programm, c.start as Program) !== null)
   )
     p.push({ path: "vorlage", key: "problem-choice-template" });
+  return p;
+}
+
+/**
+ * Problems of a trace table: a line that sets a variable, 1 to 3 variables the program sets, one test case, and a run
+ * to the end in which the line runs 1 to 12 times.
+ */
+function traceProblems(
+  value: Record<string, unknown>,
+  field: Record<string, unknown>,
+  world: World,
+  valid: boolean,
+): Problem[] {
+  const table = field["tabelle"];
+  const names = isObject(table) ? table["variablen"] : undefined;
+  const line = isObject(table) ? table["zeile"] : undefined;
+  if (
+    Object.keys(field).length !== 1 ||
+    !isObject(table) ||
+    Object.keys(table).some((k) => k !== "zeile" && k !== "variablen") ||
+    typeof line !== "number" ||
+    !Number.isInteger(line) ||
+    !Array.isArray(names) ||
+    names.length < 1 ||
+    names.length > 3 ||
+    new Set(names).size !== names.length ||
+    !names.every((n) => typeof n === "string")
+  )
+    return [{ path: "vorhersage.tabelle", key: "problem-trace" }];
+  if (!valid) return [];
+  const c = value as unknown as Challenge;
+  const p: Problem[] = [];
+  if (testCount(c) !== 1) p.push({ path: "tests", key: "problem-trace-tests" });
+  const program = withLines(c.start as Program, world);
+  const set = new Set<string>();
+  let target: Stmt | undefined;
+  const walk = (body: readonly Stmt[]): void =>
+    body.forEach((s) => {
+      if (s.s === "set") set.add(s.name);
+      if (s.id === `L${line}`) target = s;
+      if (s.s === "repeat" || s.s === "while") walk(s.body);
+      if (s.s === "if") {
+        walk(s.then);
+        walk(s.else ?? []);
+      }
+    });
+  walk(program.main);
+  if (target?.s !== "set") p.push({ path: "vorhersage.tabelle.zeile", key: "problem-trace-line" });
+  (names as string[]).forEach((n, i) => {
+    if (!set.has(n))
+      p.push({ path: `vorhersage.tabelle.variablen[${i}]`, key: "problem-trace-name", params: { name: n } });
+  });
+  if (p.length > 0) return p;
+  const run = runOf(c, 1);
+  if (run === null || run.status !== "done") return [{ path: "start", key: "problem-predict-run", params: { n: 1 } }];
+  const rows = traceOf(c, 1).length;
+  if (rows < 1 || rows > MAX_TRACE_ROWS)
+    p.push({ path: "vorhersage.tabelle.zeile", key: "problem-trace-rows", params: { max: MAX_TRACE_ROWS } });
   return p;
 }

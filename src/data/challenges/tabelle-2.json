@@ -1,0 +1,109 @@
+{
+  "format": 1,
+  "id": "tabelle-2",
+  "title": {
+    "de": "Ist der Weg frei?",
+    "en": "Is the way clear?"
+  },
+  "task": {
+    "de": "In der Kiste frei steht ein Wahrheitswert: True, wenn vor Kiko keine Wand ist, sonst False. Sag voraus, was nach jedem Lauf von Zeile 6 in schritte und frei steht. Zähl die Felder auf der Karte genau.",
+    "en": "The box frei holds a truth value: True when there is no wall in front of Kiko, else False. Predict what is in schritte and frei after each run of line 6. Count the squares on the map carefully."
+  },
+  "world": {
+    "type": "labyrinth",
+    "version": 1,
+    "config": {
+      "map": ["#######", "#S...##", "####Z##", "#######"],
+      "facing": "east"
+    }
+  },
+  "toolbox": ["vorwaerts", "solange", "nicht", "wand-voraus", "setze", "variable", "rechne"],
+  "start": {
+    "main": [
+      {
+        "s": "set",
+        "name": "schritte",
+        "value": {
+          "e": "num",
+          "value": 0
+        }
+      },
+      {
+        "s": "set",
+        "name": "frei",
+        "value": {
+          "e": "not",
+          "a": {
+            "e": "sense",
+            "name": "wand-voraus",
+            "args": []
+          }
+        }
+      },
+      {
+        "s": "while",
+        "cond": {
+          "e": "var",
+          "name": "frei"
+        },
+        "body": [
+          {
+            "s": "cmd",
+            "name": "vorwaerts",
+            "args": []
+          },
+          {
+            "s": "set",
+            "name": "schritte",
+            "value": {
+              "e": "arith",
+              "op": "+",
+              "a": {
+                "e": "var",
+                "name": "schritte"
+              },
+              "b": {
+                "e": "num",
+                "value": 1
+              }
+            }
+          },
+          {
+            "s": "set",
+            "name": "frei",
+            "value": {
+              "e": "not",
+              "a": {
+                "e": "sense",
+                "name": "wand-voraus",
+                "args": []
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "steps": 100
+  },
+  "tests": [],
+  "checks": ["vorhersage"],
+  "vorhersage": {
+    "tabelle": {
+      "zeile": 6,
+      "variablen": ["schritte", "frei"]
+    }
+  },
+  "hints": [
+    {
+      "de": "not dreht eine Antwort um: Ist vor Kiko eine Wand (True), dann ist frei False.",
+      "en": "not turns an answer round: if there is a wall in front of Kiko (True), frei is False."
+    },
+    {
+      "de": "In der letzten Reihe steht Kiko vor der Wand. Danach prüft while frei: noch einmal und hört auf.",
+      "en": "In the last row Kiko stands in front of the wall. Then while frei: checks once more and stops."
+    }
+  ],
+  "view": "text"
+}

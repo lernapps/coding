@@ -36,6 +36,23 @@ describe("built-in challenges", () => {
   }
 });
 
+describe("a text task's start program", () => {
+  it("must read back as text (a number variable as a condition)", () => {
+    const base = BUILT_IN["variable-2"];
+    const start = {
+      main: [
+        { s: "set", name: "frei", value: { e: "num", value: 3 } },
+        { s: "while", cond: { e: "var", name: "frei" }, body: [{ s: "cmd", name: "vorwaerts", args: [] }] },
+      ],
+    };
+    expect(challengeProblems({ ...base, start } as never)).toContainEqual({
+      path: "start",
+      key: "problem-text-start",
+      params: { line: 2 },
+    });
+  });
+});
+
 describe("labyrinth", () => {
   it("says that Kiko was at the goal already when it runs on into a wall (#495)", () => {
     const fw = { s: "cmd", name: "vorwaerts", args: [] } as const;

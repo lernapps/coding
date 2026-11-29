@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Gelöst: Nach jedem Lauf von Zeile 7 stehen seite und laenge richtig in der Tabelle. Ein Start ohne Werte
+# zählt keinen Versuch.
+seed: 1
+route: tabelle-1
+steps:
+  - inputs: [{ kind: action, name: start }]
+    state:
+      {
+        phase: done,
+        attempts: 0,
+        verdict: { ok: false, test: 1, why: { "key": "fail-trace-missing", "params": { "row": 1, "name": "seite" } } },
+      }
+    announce: "In Reihe 1 fehlt noch der Wert von seite. Trag in jede Zelle einen Wert ein, dann drück „Start“."
+  - inputs:
+      [
+        { kind: action, name: reihe, value: dazu },
+        { kind: action, name: reihe, value: dazu },
+        { kind: action, name: reihe, value: dazu },
+        { kind: action, name: zelle, value: { zeile: 1, spalte: 1, wert: "20" } },
+        { kind: action, name: zelle, value: { zeile: 1, spalte: 2, wert: "10" } },
+        { kind: action, name: zelle, value: { zeile: 2, spalte: 1, wert: "30" } },
+        { kind: action, name: zelle, value: { zeile: 2, spalte: 2, wert: "30" } },
+        { kind: action, name: zelle, value: { zeile: 3, spalte: 1, wert: "40" } },
+        { kind: action, name: zelle, value: { zeile: 3, spalte: 2, wert: "60" } },
+        { kind: action, name: zelle, value: { zeile: 4, spalte: 1, wert: "50" } },
+        { kind: action, name: zelle, value: { zeile: 4, spalte: 2, wert: "100" } },
+      ]
+    state:
+      {
+        phase: edit,
+        verdict: null,
+        predictions: [{ zellen: [["20", "10"], ["30", "30"], ["40", "60"], ["50", "100"]] }],
+      }
+  - inputs: [{ kind: action, name: start }]
+    ticks: 8000
+    state: { phase: done, solved: true, attempts: 1, verdict: { ok: true, test: 1 } }
+    announce: "Richtig vorhergesagt! Jede Zelle deiner Tabelle stimmt mit dem Lauf überein."
