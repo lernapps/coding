@@ -20,6 +20,7 @@ import h5 from "./challenges/html-5.json" with { type: "json" };
 import h6 from "./challenges/html-6.json" with { type: "json" };
 import h7 from "./challenges/html-7.json" with { type: "json" };
 import h8 from "./challenges/html-8.json" with { type: "json" };
+import h9 from "./challenges/html-9.json" with { type: "json" };
 import v1 from "./challenges/vorhersage-1.json" with { type: "json" };
 import v2 from "./challenges/vorhersage-2.json" with { type: "json" };
 import v3 from "./challenges/vorhersage-3.json" with { type: "json" };
@@ -55,6 +56,7 @@ import w5 from "./solutions/html-5.json" with { type: "json" };
 import w6 from "./solutions/html-6.json" with { type: "json" };
 import w7 from "./solutions/html-7.json" with { type: "json" };
 import w8 from "./solutions/html-8.json" with { type: "json" };
+import w9 from "./solutions/html-9.json" with { type: "json" };
 import p1 from "./solutions/vorhersage-1.json" with { type: "json" };
 import p2 from "./solutions/vorhersage-2.json" with { type: "json" };
 import p3 from "./solutions/vorhersage-3.json" with { type: "json" };
@@ -88,6 +90,7 @@ const list = [
   h6,
   h7,
   h8,
+  h9,
 ] as unknown as Challenge[];
 
 export const ROUTES: readonly string[] = list.map((c) => c.id);
@@ -118,5 +121,8 @@ export const PREDICTIONS: Readonly<Record<string, Prediction[]>> = {
 };
 /** World html: the model code of each challenge and the DOM a browser computes for it (one per test page). */
 export const HTML_SOLUTIONS: Readonly<Record<string, { html: string; css: string; doms: Node[] }>> = Object.fromEntries(
-  [w1, w2, w3, w4, w5, w6, w7, w8].map((w, i) => [`html-${i + 1}`, w as { html: string; css: string; doms: Node[] }]),
+  [w1, w2, w3, w4, w5, w6, w7, w8, w9].map((w, i) => [
+    `html-${i + 1}`,
+    w as { html: string; css: string; doms: Node[] },
+  ]),
 );

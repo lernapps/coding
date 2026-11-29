@@ -283,7 +283,11 @@ function stepHtml(state: State, c: Challenge, name: string, value: Json | undefi
       results: [],
     });
     if (c.checks.includes("syntax-ok")) {
-      const error = syntaxError(state.code.html, state.code.css);
+      const error = syntaxError(
+        state.code.html,
+        state.code.css,
+        (c.world.config as unknown as HtmlConfig).dokument === true,
+      );
       if (error !== null) return failed(0, error.why);
     }
     for (let n = 1; n <= testCount(c); n++) {

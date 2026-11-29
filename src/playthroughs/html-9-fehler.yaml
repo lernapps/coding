@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Der Startcode ist nur der Inhalt: Die Prüfung des Grundgerüsts meldet zuerst das fehlende <!DOCTYPE html>, dann, mit
+# Doctype, das fehlende <html>, und mit beidem den fehlenden <head>.
+seed: 1
+route: html-9
+steps:
+  - inputs:
+      [
+        {
+          "kind": "action",
+          "name": "pruefen",
+          "value": [{ "tag": "#document", "attrs": {}, "text": "", "style": {}, "children": [] }],
+        },
+      ]
+    state:
+      {
+        "solved": false,
+        "attempts": 1,
+        "verdict": { "ok": false, "test": 0, "why": { "key": "fail-syntax-doc-doctype", "params": { "line": 1 } } },
+      }
+    announce: "HTML, Zeile 1: Ein ganzes Dokument beginnt mit <!DOCTYPE html>. Schreib es in die erste Zeile."
+  - inputs:
+      [
+        {
+          "kind": "action",
+          "name": "code",
+          "value": { "html": "<!DOCTYPE html>\n<h1>Unser Schulfest</h1>\n", "css": "" },
+        },
+        {
+          "kind": "action",
+          "name": "pruefen",
+          "value": [{ "tag": "#document", "attrs": {}, "text": "", "style": {}, "children": [] }],
+        },
+      ]
+    state:
+      {
+        "attempts": 2,
+        "verdict": { "ok": false, "test": 0, "why": { "key": "fail-syntax-doc-html", "params": { "line": 2 } } },
+      }
+    announce: "HTML, Zeile 2: Nach <!DOCTYPE html> kommt <html …>. Es umschließt das ganze Dokument."
+  - inputs:
+      [
+        {
+          "kind": "action",
+          "name": "code",
+          "value":
+            {
+              "html": "<!DOCTYPE html>\n<html lang=\"de\">\n<body>\n<h1>Unser Schulfest</h1>\n</body>\n</html>\n",
+              "css": "",
+            },
+        },
+        {
+          "kind": "action",
+          "name": "pruefen",
+          "value": [{ "tag": "#document", "attrs": {}, "text": "", "style": {}, "children": [] }],
+        },
+      ]
+    state:
+      {
+        "attempts": 3,
+        "verdict": { "ok": false, "test": 0, "why": { "key": "fail-syntax-doc-head", "params": { "line": 3 } } },
+      }
+    announce: "HTML, Zeile 3: Es fehlt <head>. Direkt nach <html …> kommt <head> mit dem Titel, dann <body>."

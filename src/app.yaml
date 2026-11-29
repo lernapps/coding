@@ -103,6 +103,8 @@ routes:
     title: { de: "Webseite 7: Gestalte die Seite", en: "Web page 7: Style the page" }
   - id: html-8
     title: { de: "Webseite 8: Ein Stil für viele Seiten", en: "Web page 8: One style for many pages" }
+  - id: html-9
+    title: { de: "Webseite 9: Das Grundgerüst", en: "Web page 9: The basic structure" }
   - id: autoren
     title: { de: "Eigene Aufgabe bauen", en: "Build your own task" }
     description:
@@ -146,5 +148,5 @@ sections:
   - id: lizenzen
     title: { de: Lizenzen, en: Licences }
     text:
-      de: Die Blöcke kommen von [Blockly](https://github.com/RaspberryPiFoundation/blockly) (Apache 2.0). Labyrinth und Turtle sind nach dem Vorbild von [Blockly Games](https://github.com/google/blockly-games) (Apache 2.0) gebaut. Kiko und die Bilder der Welten sind selbst gezeichnet (CC BY 4.0).
-      en: The blocks come from [Blockly](https://github.com/RaspberryPiFoundation/blockly) (Apache 2.0). Maze and turtle follow the model of [Blockly Games](https://github.com/google/blockly-games) (Apache 2.0). Kiko and the pictures of the worlds are drawn for this app (CC BY 4.0).
+      de: Die Blöcke kommen von [Blockly](https://github.com/RaspberryPiFoundation/blockly) (Apache 2.0). Labyrinth und Turtle sind nach dem Vorbild von [Blockly Games](https://github.com/google/blockly-games) (Apache 2.0) gebaut. Kiko, die Bilder der Welten und die Piktogramme der Webseiten-Aufgaben (Waffel, Saft, Kuchen, Los, Buch) sind selbst gezeichnet (CC BY 4.0).
+      en: The blocks come from [Blockly](https://github.com/RaspberryPiFoundation/blockly) (Apache 2.0). Maze and turtle follow the model of [Blockly Games](https://github.com/google/blockly-games) (Apache 2.0). Kiko, the pictures of the worlds and the pictograms of the web page tasks (waffle, juice, cake, raffle ticket, book) are drawn for this app (CC BY 4.0).

@@ -35,6 +35,11 @@ export interface HtmlConfig {
   ziel?: { html: string; css: string };
   /** What learners may change: both (default), only the HTML, or only the CSS (then hidden test pages can try it). */
   bearbeiten?: "beides" | "html" | "css";
+  /**
+   * The document mode: the HTML is a whole document (<!DOCTYPE html>, <html lang>, <head> with <title>, <body>); the
+   * syntax check checks its frame, the DOM starts at <html>, so that "html", "head title" and "body h1" can be expected.
+   */
+  dokument?: boolean;
 }
 export interface HtmlState {
   /** The DOM of the last preview the learner checked; null before. */
@@ -241,7 +246,7 @@ export const html: World<HtmlConfig, HtmlState> = {
     if (!isObject(config)) return [{ path, key: "problem-config" }];
     const p: Problem[] = [];
     for (const key of Object.keys(config))
-      if (!["html", "css", "erwartet", "bearbeiten", "ziel"].includes(key))
+      if (!["html", "css", "erwartet", "bearbeiten", "ziel", "dokument"].includes(key))
         p.push({ path: `${path}.${key}`, key: "problem-unknown-field" });
     for (const key of ["html", "css"])
       if (typeof config[key] !== "string" || (config[key] as string).length > MAX_CODE)
@@ -261,6 +266,12 @@ export const html: World<HtmlConfig, HtmlState> = {
       p.push({ path: `${path}.ziel`, key: "problem-html-target" });
     if (config["bearbeiten"] !== undefined && !["beides", "html", "css"].includes(config["bearbeiten"] as string))
       p.push({ path: `${path}.bearbeiten`, key: "problem-html-edit" });
+    // hidden test pages are pieces of a body: they do not go with whole documents
+    if (
+      config["dokument"] !== undefined &&
+      (typeof config["dokument"] !== "boolean" || (config["dokument"] && config["bearbeiten"] === "css"))
+    )
+      p.push({ path: `${path}.dokument`, key: "problem-html-document" });
     const erwartet = config["erwartet"];
     if (!Array.isArray(erwartet) || erwartet.length < 1 || erwartet.length > 20)
       p.push({ path: `${path}.erwartet`, key: "problem-html-expect" });

@@ -1,0 +1,77 @@
+{
+  "format": 1,
+  "id": "html-9",
+  "title": {
+    "de": "Das Grundgerüst",
+    "en": "The basic structure"
+  },
+  "task": {
+    "de": "Mach aus dem Inhalt ein ganzes HTML-Dokument: zuerst <!DOCTYPE html>, dann <html lang=\"de\"> um alles. Darin steht <head> mit dem Titel „Schulfest“ in <title>, danach <body> mit dem Inhalt. Der Titel steht später oben im Reiter des Browsers.",
+    "en": "Turn the content into a whole HTML document: first <!DOCTYPE html>, then <html lang=\"de\"> around everything. Inside it goes <head> with the title “Schulfest” in <title>, then <body> with the content. Later the title shows at the top in the browser tab."
+  },
+  "world": {
+    "type": "html",
+    "version": 1,
+    "config": {
+      "html": "<h1>Unser Schulfest</h1>\n<p>Es gibt Waffeln und Saft.</p>\n<img src=\"waffel.svg\" alt=\"Eine Waffel\">\n",
+      "css": "",
+      "dokument": true,
+      "bearbeiten": "html",
+      "erwartet": [
+        {
+          "selektor": "html",
+          "attribut": {
+            "lang": "de"
+          },
+          "meldung": {
+            "de": "Das Element <html> braucht das Attribut lang=\"de\": Es sagt, in welcher Sprache die Seite ist.",
+            "en": "The element <html> needs the attribute lang=\"de\": it says which language the page is in."
+          }
+        },
+        {
+          "selektor": "head title",
+          "text": "Schulfest",
+          "meldung": {
+            "de": "In <head> fehlt <title>Schulfest</title>.",
+            "en": "<title>Schulfest</title> is missing in <head>."
+          }
+        },
+        {
+          "selektor": "body h1",
+          "text": "Unser Schulfest",
+          "meldung": {
+            "de": "Die Überschrift <h1> gehört in <body>.",
+            "en": "The heading <h1> belongs in <body>."
+          }
+        },
+        {
+          "selektor": "body img",
+          "attribut": {
+            "src": "waffel.svg",
+            "alt": "*"
+          },
+          "meldung": {
+            "de": "Das Bild der Waffel gehört in <body>, mit src und alt.",
+            "en": "The picture of the waffle belongs in <body>, with src and alt."
+          }
+        }
+      ]
+    }
+  },
+  "toolbox": ["h1", "p", "img"],
+  "start": null,
+  "limits": {},
+  "tests": [],
+  "checks": ["syntax-ok", "dom-passt"],
+  "hints": [
+    {
+      "de": "Die erste Zeile ist <!DOCTYPE html>. Dann kommt <html lang=\"de\">, und ganz am Ende </html>.",
+      "en": "The first line is <!DOCTYPE html>. Then comes <html lang=\"de\">, and at the very end </html>."
+    },
+    {
+      "de": "Zwischen <html> und </html> stehen zwei Teile: <head> … </head> mit dem Titel, dann <body> … </body> mit allem, was man sieht.",
+      "en": "Between <html> and </html> there are two parts: <head> … </head> with the title, then <body> … </body> with everything you see."
+    }
+  ],
+  "view": "text"
+}

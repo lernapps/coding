@@ -60,6 +60,9 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   - `syntaxfehler-finden` → `html-1` (HTML: falsches End-Tag, falsch verschachtelt, nicht geschlossen), `html-2` (CSS:
     fehlendes `;`, fehlender `:`, fehlende `}`); Startcode mit Fehlern, „Prüfen“ nennt einen nach dem anderen.
   - `html-grundgeruest` → `html-3` (Steckbrief: h1, p, ul mit 3 li), `html-4` (h2, ol mit 3 li, strong im li).
+  - `html-grundgeruest` auch → `html-9` (Dokument-Modus `dokument: true`: aus dem Inhalt ein ganzes Dokument machen;
+    die Prüfung des Gerüsts nennt Doctype, `<html>`, `<head>`, `<body>`, genau ein `<title>`, was wohin gehört;
+    `dom-passt` mit `html` lang, `head title`, `body h1`, `body img`).
   - `html-attribute-und-links` → `html-5` (Link mit href), `html-6` (Bild `kiko.svg` mit src und alt).
   - `css` → `html-7` (Farbe, Ausrichtung, Größe, Klasse), `html-8` (Klasse statt Element: verdeckte Seiten).
   - `syntax-und-semantik` erklärt der Explainer; hier nur indirekt (Syntaxfehler gegen „Seite zeigt Falsches“).
@@ -130,7 +133,9 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   berechnete Stile vergleichen).
 - Aufgaben mit verdeckten Seiten prüfen auch, was *nicht* gestaltet werden darf (html-8: gleiches Element mit und ohne
   Klasse), sonst besteht CSS mit Element-Selektoren.
-- Eingebaute Bilder für die Welt html liegen in `public/bilder/` (die Vorschau hat `<base href=…/bilder/>`).
+- Eingebaute Bilder für die Welt html liegen in `public/bilder/` (die Vorschau hat `<base href=…/bilder/>`): `kiko.svg`,
+  und die Piktogramme ohne Text `waffel.svg`, `saft.svg`, `kuchen.svg`, `los.svg` (Kasse des Schulfests, #494), `buch.svg`
+  (Bibliothek, #498); selbst gezeichnet, 64 × 64, CC BY 4.0. Neue Bilder ebenso: ohne Text, Kommentar mit Lizenz.
 
 ## Terminology
 

@@ -1,4 +1,4 @@
-// source: ad1eb903d509ee7f
+// source: 4cee03d0fc2cdbf8
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -844,7 +844,7 @@ var html = {
       ];
     const p = [];
     for (const key of Object.keys(config))
-      if (!["html", "css", "erwartet", "bearbeiten", "ziel"].includes(key))
+      if (!["html", "css", "erwartet", "bearbeiten", "ziel", "dokument"].includes(key))
         p.push({
           path: `${path}.${key}`,
           key: "problem-unknown-field",
@@ -876,6 +876,14 @@ var html = {
       p.push({
         path: `${path}.bearbeiten`,
         key: "problem-html-edit",
+      });
+    if (
+      config["dokument"] !== void 0 &&
+      (typeof config["dokument"] !== "boolean" || (config["dokument"] && config["bearbeiten"] === "css"))
+    )
+      p.push({
+        path: `${path}.dokument`,
+        key: "problem-html-document",
       });
     const erwartet = config["erwartet"];
     if (!Array.isArray(erwartet) || erwartet.length < 1 || erwartet.length > 20)
@@ -2355,6 +2363,32 @@ var de_default = {
     "Dieser Pseudocode passt nicht {from}: Zeile {at} hat die richtigen Worte, ist aber anders eingerückt: in einer Schleife oder Verzweigung statt danach, oder umgekehrt.",
   "help-choice-run-template":
     "Drück „Start“: Kiko führt das Programm der Vorlage aus. Danach siehst du, ob deine Wahl passt.",
+  "fail-syntax-doc-doctype":
+    "HTML, Zeile {line}: Ein ganzes Dokument beginnt mit <!DOCTYPE html>. Schreib es in die erste Zeile.",
+  "fail-syntax-doc-html": "HTML, Zeile {line}: Nach <!DOCTYPE html> kommt <html …>. Es umschließt das ganze Dokument.",
+  "fail-syntax-doc-html-end": "HTML, Zeile {line}: Das Dokument endet mit </html>.",
+  "fail-syntax-doc-after":
+    "HTML, Zeile {line}: Nach </html> steht noch etwas. Alles gehört zwischen <html> und </html>.",
+  "fail-syntax-doc-html-twice": "HTML, Zeile {line}: <html> gibt es nur einmal, ganz außen.",
+  "fail-syntax-doc-head":
+    "HTML, Zeile {line}: Es fehlt <head>. Direkt nach <html …> kommt <head> mit dem Titel, dann <body>.",
+  "fail-syntax-doc-body": "HTML, Zeile {line}: Es fehlt <body>. Nach </head> kommt <body> mit dem Inhalt der Seite.",
+  "fail-syntax-doc-twice": "HTML, Zeile {line}: <{tag}> gibt es nur einmal.",
+  "fail-syntax-doc-outside":
+    "HTML, Zeile {line}: <{tag}> steht direkt in <html>. Dort stehen nur <head> und <body>; der Inhalt gehört in <body>.",
+  "fail-syntax-doc-in-head":
+    "HTML, Zeile {line}: <{tag}> steht in <head>. In <head> stehen nur Angaben über die Seite wie <title>; was man sieht, gehört in <body>.",
+  "fail-syntax-doc-in-body":
+    "HTML, Zeile {line}: <{tag}> steht in <body>. Es ist eine Angabe über die Seite und gehört in <head>.",
+  "fail-syntax-doc-title": "HTML, Zeile {line}: In <head> fehlt <title> mit dem Titel der Seite.",
+  "problem-html-document":
+    '„dokument“ ist true oder false; ein ganzes Dokument geht nicht mit „bearbeiten“: "css" (verdeckte Seiten sind Teile von <body>).',
+  "html-tab-title": "Titel im Reiter des Browsers:",
+  "html-tab-title-none": "(keiner)",
+  "fail-syntax-doc-text": "HTML, Zeile {line}: Hier steht Text direkt in <html>. Text gehört in <body>.",
+  "fail-syntax-doc-text-head":
+    "HTML, Zeile {line}: Hier steht Text direkt in <head>. In <head> steht der Titel nur in <title>; Text, den man sieht, gehört in <body>.",
+  "fail-syntax-doc-title-twice": "HTML, Zeile {line}: Es gibt nur ein <title>. Lösch das zweite.",
 };
 var en_default = {
   app: "Coding workshop",
@@ -2819,6 +2853,33 @@ var en_default = {
     "This pseudocode does not match {from}: line {at} has the right words but is indented differently: inside a loop or selection instead of after it, or the other way round.",
   "help-choice-run-template":
     "Press “Run”: Kiko runs the program of the template. Then you see whether your choice matches.",
+  "fail-syntax-doc-doctype":
+    "HTML, line {line}: A whole document begins with <!DOCTYPE html>. Write it in the first line.",
+  "fail-syntax-doc-html": "HTML, line {line}: After <!DOCTYPE html> comes <html …>. It wraps the whole document.",
+  "fail-syntax-doc-html-end": "HTML, line {line}: The document ends with </html>.",
+  "fail-syntax-doc-after":
+    "HTML, line {line}: There is something after </html>. Everything belongs between <html> and </html>.",
+  "fail-syntax-doc-html-twice": "HTML, line {line}: There is only one <html>, on the outside.",
+  "fail-syntax-doc-head":
+    "HTML, line {line}: <head> is missing. Right after <html …> comes <head> with the title, then <body>.",
+  "fail-syntax-doc-body":
+    "HTML, line {line}: <body> is missing. After </head> comes <body> with the content of the page.",
+  "fail-syntax-doc-twice": "HTML, line {line}: There is only one <{tag}>.",
+  "fail-syntax-doc-outside":
+    "HTML, line {line}: <{tag}> stands right inside <html>. Only <head> and <body> go there; the content belongs in <body>.",
+  "fail-syntax-doc-in-head":
+    "HTML, line {line}: <{tag}> stands in <head>. Only information about the page like <title> goes in <head>; what you see belongs in <body>.",
+  "fail-syntax-doc-in-body":
+    "HTML, line {line}: <{tag}> stands in <body>. It is information about the page and belongs in <head>.",
+  "fail-syntax-doc-title": "HTML, line {line}: <title> with the title of the page is missing in <head>.",
+  "problem-html-document":
+    '“dokument” is true or false; a whole document does not go with “bearbeiten”: "css" (hidden pages are parts of <body>).',
+  "html-tab-title": "Title in the browser tab:",
+  "html-tab-title-none": "(none)",
+  "fail-syntax-doc-text": "HTML, line {line}: There is text right inside <html>. Text belongs in <body>.",
+  "fail-syntax-doc-text-head":
+    "HTML, line {line}: There is text right inside <head>. In <head> the title goes only in <title>; text you see belongs in <body>.",
+  "fail-syntax-doc-title-twice": "HTML, line {line}: There is only one <title>. Delete the second one.",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";
