@@ -4,7 +4,7 @@
       "s": "repeat",
       "times": {
         "e": "num",
-        "value": 6
+        "value": 5
       },
       "body": [
         {
@@ -13,7 +13,7 @@
           "args": [
             {
               "e": "num",
-              "value": 50
+              "value": 60
             }
           ]
         },
@@ -23,7 +23,7 @@
           "args": [
             {
               "e": "num",
-              "value": 60
+              "value": 72
             }
           ]
         }

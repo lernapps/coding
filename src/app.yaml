@@ -94,7 +94,7 @@ routes:
   - id: aendern-1
     title: { de: "Text 3: Ändere das Programm – andersherum", en: "Text 3: Change the program – the other way round" }
   - id: aendern-2
-    title: { de: "Text 4: Vom Quadrat zum Sechseck", en: "Text 4: From square to hexagon" }
+    title: { de: "Text 4: Vom Quadrat zum Fünfeck", en: "Text 4: From square to pentagon" }
   - id: ueberfuehren-3
     title: { de: "Text 5: Vom Struktogramm zum Programmcode", en: "Text 5: From structogram to program code" }
   - id: html-1

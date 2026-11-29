@@ -155,7 +155,10 @@ describe("template (wie-vorlage)", () => {
         '{"e":"not","a":{"e":"sense","name":"wand-voraus","args":[]}},"then":[{"s":"cmd","name":"vorwaerts","args":[]}],"else":[{"s":"cmd","name":"links","args":[]}]',
       ),
     );
-    expect(firstFailure(c, other)).toEqual({ test: 0, why: { key: "fail-not-like-struktogramm", params: { at: 2 } } });
+    expect(firstFailure(c, other)).toEqual({
+      test: 0,
+      why: { key: "fail-not-like-struktogramm", params: { at: 2, lead: "lead-ok" } },
+    });
   });
   it("counts the lines of the pseudocode with their ends", () => {
     const fw = { s: "cmd", name: "vorwaerts", args: [] };

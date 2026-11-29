@@ -225,7 +225,7 @@ const verdictText = computed(() => {
 /** Explanations of the blocks of this task that are more than a command. */
 const explained = computed(() =>
   (c.value?.toolbox ?? [])
-    .filter((b) => `explain-${b}` in de)
+    .filter((b) => `explain-${b}` in de || (c.value?.view === "text" && `explain-text-${b}` in de))
     .map((b) => {
       // the same words in a text task, but without what only blocks have (a number field to click)
       const own = predicting.value ? `explain-predict-${b}` : c.value?.view === "text" ? `explain-text-${b}` : "";
@@ -262,7 +262,7 @@ const statusText = computed(() => {
   if (s.phase !== "edit") return "";
   if (choosing.value) return t(c.value?.vorlage !== undefined ? "phase-choice-template" : "phase-choice");
   if (predicting.value) return t(c.value?.world.type === "turtle" ? "phase-predict-picture" : "phase-predict");
-  return t("phase-edit");
+  return t(c.value?.view === "text" ? "phase-edit-text" : "phase-edit");
 });
 // Every new verdict is announced, also the same text again (a second press of Start with the same mistake).
 watch(
@@ -422,7 +422,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             <li>{{ t(`help-map-${c.world.type}` as Key) }}</li>
             <li v-if="c.vorlage !== undefined">{{ t(`help-template-${c.vorlage.ansicht}` as Key) }}</li>
             <li v-if="(c.ansichten ?? []).length > 0">{{ t("help-views") }}</li>
-            <li>{{ t("help-run") }}</li>
+            <li>{{ t(c.view === "text" ? "help-run-text" : "help-run") }}</li>
             <li v-if="c.toolbox.length > 6 && c.view !== 'text'">{{ t("help-categories") }}</li>
             <li v-if="c.view !== 'text'">{{ t("help-keys") }}</li>
           </ul>
@@ -621,11 +621,13 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             v-if="c.view === 'text' && world !== undefined"
             :key="`${state.source}:${c.id}`"
             :text="state.text?.source ?? printText(state.program, lang)"
+            :start="printText(c.start ?? { main: [] }, lang)"
             :lang="lang"
             :toolbox="c.toolbox"
             :commands="world.commands"
             :sensors="world.sensors"
             :highlight="highlight"
+            :error="state.text?.error ?? null"
             @text="(text: string) => act('text', text)"
           />
           <Editor

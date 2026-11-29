@@ -5,7 +5,7 @@ route: aendern-2
 steps:
   - inputs:
       [
-        { kind: action, name: text, value: "for i in range(6):\n    gehe(50)\n    drehe_rechts(60)\n" },
+        { kind: action, name: text, value: "for i in range(5):\n    gehe(60)\n    drehe_rechts(72)\n" },
         { kind: action, name: start },
       ]
     ticks: 8000

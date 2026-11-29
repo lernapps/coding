@@ -2,7 +2,7 @@
 // checks. This validator follows the schema and is the one the workshop runs (no schema library: those compile code
 // with `new Function`); src/core/challenge.test.ts keeps both alike.
 import { fitProblems } from "./fits.ts";
-import { blocksOf, emptySlot, programProblems, countOf, differenceOf, type Program } from "./ir.ts";
+import { blocksOf, emptySlot, programProblems, changedLines, countOf, differenceOf, type Program } from "./ir.ts";
 import { runToEnd, type Run } from "./interpreter.ts";
 import { isInt, isObject, type Json, type Msg, type Problem } from "./json.ts";
 import { predictionProblems } from "./prediction.ts";
@@ -180,7 +180,8 @@ export function challengeProblems(value: unknown): Problem[] {
         typeof c === "string" &&
         (WORKSHOP_CHECKS.includes(c) ||
           (world !== undefined && c in world.checks) ||
-          (c.startsWith("benutzt-block:") && known.includes(c.slice(14))));
+          (c.startsWith("benutzt-block:") && known.includes(c.slice(14))) ||
+          /^hoechstens-geaendert:[1-9]\d?$/.test(c));
       if (world !== undefined && !ok)
         p.push({ path: `checks[${i}]`, key: "problem-check", params: { name: String(c) } });
     });
@@ -241,7 +242,10 @@ export function programVerdict(c: Challenge, program: Program): Msg | null {
   if (slot !== null) return { key: "fail-empty-slot", params: { block: slot } };
   const max = c.limits.blocks;
   if (max !== undefined && blocks.length > max)
-    return { key: "fail-too-many-blocks", params: { used: blocks.length, max } };
+    return {
+      key: c.view === "text" ? "fail-too-many-lines" : "fail-too-many-blocks",
+      params: { used: blocks.length, max },
+    };
   for (const check of c.checks)
     if (check.startsWith("benutzt-block:") && !blocks.includes(check.slice(14)))
       return { key: "fail-missing-block", params: { block: check.slice(14) } };
@@ -267,10 +271,19 @@ export function firstFailure(c: Challenge, program: Program): { test: number; wh
  * The check "wie-vorlage", after every test case passed (so that learners see what their program does first): the
  * first part where the program is built otherwise than the template, and whether only its place differs.
  */
-export function templateVerdict(c: Challenge, program: Program): Msg | null {
+export function templateVerdict(c: Challenge, program: Program, ran = true): Msg | null {
+  // "hoechstens-geaendert:n": a given program is to be changed in at most n lines, not written anew
+  const most = c.checks.find((k) => k.startsWith("hoechstens-geaendert:"));
+  if (most !== undefined && c.start !== null) {
+    const max = Number(most.slice(21));
+    const count = changedLines(c.start, program);
+    if (count > max) return { key: "fail-changed-too-much", params: { count, max } };
+  }
   const template = c.checks.includes("wie-vorlage") ? c.vorlage : undefined;
   if (template === undefined) return null;
   const d = differenceOf(program, template.programm, countOf(template.ansicht));
   if (d === null) return null;
-  return { key: `fail-not-like-${d.nesting ? "nesting-" : ""}${template.ansicht}`, params: { at: d.at } };
+  // "Kiko does the right thing" after a run that passed; "not yet" when it failed
+  const lead = ran ? "lead-ok" : "lead-fail";
+  return { key: `fail-not-like-${d.nesting ? "nesting-" : ""}${template.ansicht}`, params: { at: d.at, lead } };
 }

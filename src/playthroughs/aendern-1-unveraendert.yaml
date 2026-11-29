@@ -18,6 +18,6 @@ steps:
         phase: done,
         solved: false,
         attempts: 1,
-        verdict: { ok: false, test: 1, why: { "key": "fail-limit", "params": { "steps": 200 } } },
+        verdict: { ok: false, test: 1, why: { "key": "fail-limit", "params": { "steps": 60 } } },
       }
-    announce: "Das Programm hört nicht auf: Nach 200 Befehlen ist es noch nicht fertig. Läuft Kiko hin und her oder im Kreis?"
+    announce: "Das Programm hört nicht auf: Nach 60 Befehlen ist es noch nicht fertig. Läuft Kiko hin und her oder im Kreis?"

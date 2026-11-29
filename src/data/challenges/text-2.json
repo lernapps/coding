@@ -6,8 +6,8 @@
     "en": "A hexagon as text"
   },
   "task": {
-    "de": "Zeichne das graue Sechseck: sechs Seiten, jede 50 Pixel lang. Nach jeder Seite dreht sich Kiko um 60 Grad nach rechts. Schreib das Programm als Text, mit for i in range(…): und höchstens 3 Befehlen.",
-    "en": "Draw the grey hexagon: six sides, each 50 pixels long. After each side Kiko turns right by 60 degrees. Write the program as text, with for i in range(…): and at most 3 commands."
+    "de": "Zeichne das graue Sechseck: sechs Seiten, jede 50 Pixel lang, und nach jeder Seite eine Drehung nach rechts. Schreib das Programm als Text, mit for i in range(…): und höchstens 3 Zeilen.",
+    "en": "Draw the grey hexagon: six sides, each 50 pixels long, and a turn to the right after each side. Write the program as text, with for i in range(…): and at most 3 lines."
   },
   "world": {
     "type": "turtle",
@@ -67,8 +67,8 @@
       "en": "A command with a number has the number in the brackets: move(50)."
     },
     {
-      "de": "Die Wiederholung läuft 6-mal: for i in range(6):",
-      "en": "The loop runs 6 times: for i in range(6):"
+      "de": "Nach allen sechs Seiten hat Kiko sich einmal ganz gedreht: 360 Grad. Wie viel ist das je Seite?",
+      "en": "After all six sides Kiko has turned once all the way round: 360 degrees. How much is that per side?"
     }
   ],
   "view": "text"

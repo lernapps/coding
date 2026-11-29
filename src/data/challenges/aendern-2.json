@@ -2,12 +2,12 @@
   "format": 1,
   "id": "aendern-2",
   "title": {
-    "de": "Ändere das Programm: vom Quadrat zum Sechseck",
-    "en": "Change the program: from square to hexagon"
+    "de": "Ändere das Programm: vom Quadrat zum Fünfeck",
+    "en": "Change the program: from square to pentagon"
   },
   "task": {
-    "de": "Das Programm zeichnet ein Quadrat. Ändere die Zahlen, sodass Kiko das graue Sechseck zeichnet: sechs Seiten, jede 50 Pixel lang. Überleg: Um wie viel Grad muss Kiko sich nach jeder Seite drehen, damit er nach sechs Seiten wieder am Anfang ist?",
-    "en": "The program draws a square. Change the numbers so that Kiko draws the grey hexagon: six sides, each 50 pixels long. Think: by how many degrees must Kiko turn after each side to be back at the start after six sides?"
+    "de": "Das Programm zeichnet ein Quadrat. Ändere die Zahlen, sodass Kiko das graue Fünfeck zeichnet: fünf Seiten, jede 60 Pixel lang. Überleg: Um wie viel Grad muss Kiko sich nach jeder Seite drehen, damit er nach fünf Seiten wieder am Anfang ist? Ändere nur die Zahlen.",
+    "en": "The program draws a square. Change the numbers so that Kiko draws the grey pentagon: five sides, each 60 pixels long. Think: by how many degrees must Kiko turn after each side to be back at the start after five sides? Change only the numbers."
   },
   "world": {
     "type": "turtle",
@@ -19,7 +19,7 @@
             "s": "repeat",
             "times": {
               "e": "num",
-              "value": 6
+              "value": 5
             },
             "body": [
               {
@@ -28,7 +28,7 @@
                 "args": [
                   {
                     "e": "num",
-                    "value": 50
+                    "value": 60
                   }
                 ]
               },
@@ -38,7 +38,7 @@
                 "args": [
                   {
                     "e": "num",
-                    "value": 60
+                    "value": 72
                   }
                 ]
               }
@@ -48,7 +48,7 @@
       },
       "start": {
         "x": 55,
-        "y": 135,
+        "y": 140,
         "winkel": 0
       }
     }
@@ -91,15 +91,15 @@
     "steps": 200
   },
   "tests": [],
-  "checks": ["bild-gleich"],
+  "checks": ["bild-gleich", "hoechstens-geaendert:3"],
   "hints": [
     {
       "de": "Drei Zahlen ändern sich: wie oft, wie weit, wie viel Grad.",
       "en": "Three numbers change: how often, how far, how many degrees."
     },
     {
-      "de": "Nach allen Seiten hat Kiko sich einmal ganz gedreht: 360 Grad. Beim Quadrat sind es 4 · 90 Grad.",
-      "en": "After all sides Kiko has turned once all the way round: 360 degrees. For the square that is 4 · 90 degrees."
+      "de": "Nach allen Seiten hat Kiko sich einmal ganz gedreht: 360 Grad. Beim Quadrat sind es 4 · 90 Grad. Rechne 360 : Anzahl der Seiten.",
+      "en": "After all sides Kiko has turned once all the way round: 360 degrees. For the square that is 4 · 90 degrees. Work out 360 : number of sides."
     }
   ],
   "view": "text"

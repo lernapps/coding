@@ -19,6 +19,11 @@ steps:
         phase: done,
         solved: false,
         attempts: 1,
-        verdict: { ok: false, test: 0, why: { "key": "fail-not-like-struktogramm", "params": { "at": 4 } } },
+        verdict:
+          {
+            ok: false,
+            test: 0,
+            why: { "key": "fail-not-like-struktogramm", "params": { "at": 4, "lead": "lead-ok" } },
+          },
       }
-    announce: "Kiko tut das Richtige. Aber dein Programm ist anders aufgebaut als das Struktogramm: Ab dem 4. Strukturblock (von oben, links vor rechts) ist es anders. Hier soll es genau wie die Vorlage sein."
+    announce: "Kiko tut das Richtige. Dein Programm ist anders aufgebaut als das Struktogramm: Ab dem 4. Strukturblock (von oben, links vor rechts) ist es anders. Hier soll es genau wie die Vorlage sein."

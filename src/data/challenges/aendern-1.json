@@ -58,10 +58,10 @@
     ]
   },
   "limits": {
-    "steps": 200
+    "steps": 60
   },
   "tests": [],
-  "checks": ["ziel-erreicht"],
+  "checks": ["ziel-erreicht", "hoechstens-geaendert:1"],
   "hints": [
     {
       "de": "Wohin dreht sich Kiko an der Wand? Wohin müsste er sich drehen?",

@@ -6,8 +6,8 @@
     "en": "From structogram to program code"
   },
   "task": {
-    "de": "Die Vorlage ist ein Struktogramm. Schreib genau dieses Programm als Python-Text. Aus „solange … tue“ wird while …:, aus „nicht“ wird not; was rechts vom Balken steht, schreibst du darunter, 4 Leerzeichen eingerückt.",
-    "en": "The template is a structogram. Write exactly this program as Python text. “while … do” becomes while …:, “not” becomes not; what stands right of the bar you write below, indented by 4 spaces."
+    "de": "Die Vorlage ist ein Struktogramm. Schreib genau dieses Programm als Python-Text. Aus „solange …“ wird while …:, aus „nicht“ wird not, aus „Wand voraus“ wird wand_voraus(). Was im Struktogramm innen in der Schleife steht, schreibst du darunter, 4 Leerzeichen eingerückt.",
+    "en": "The template is a structogram. Write exactly this program as Python text. “while …” becomes while …:, “not” becomes not, “wall ahead” becomes wall_ahead(). What stands inside the loop in the structogram you write below, indented by 4 spaces."
   },
   "world": {
     "type": "labyrinth",

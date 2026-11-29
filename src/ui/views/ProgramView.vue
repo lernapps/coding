@@ -45,7 +45,7 @@ const arrowAt = (points: [number, number][]): string => {
 
 <template>
   <figure class="program-view" :aria-label="label">
-    <ol v-if="kind === 'pseudocode' || kind === 'text'" class="pseudocode" :lang="kind === 'text' ? 'en' : undefined">
+    <ol v-if="kind === 'pseudocode' || kind === 'text'" class="pseudocode">
       <li
         v-for="(l, i) in lines"
         :key="i"

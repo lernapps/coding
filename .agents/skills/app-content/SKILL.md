@@ -60,14 +60,15 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   - `textbasierte-programmierung` → `text-1` (Labyrinth-Treppe, `for i in range(3):`, höchstens 5 Befehle),
     `text-2` (Turtle-Sechseck 6 × (50, 60°), höchstens 3 Befehle).
   - `quelltext-aendern` → `aendern-1` (Startcode dreht rechts, der Gang biegt links: ein Wort ändern), `aendern-2`
-    (Startcode Quadrat → Sechseck: drei Zahlen ändern, Grad aus 360 : 6).
+    (Startcode Quadrat → Fünfeck 5 × (60, 72°): drei Zahlen ändern, Grad aus 360 : 5); beide mit
+    `hoechstens-geaendert:n` (geänderte Zeilen gegenüber dem Start, nach dem Lauf geprüft).
   - `darstellungen-ueberfuehren` → `ueberfuehren-3` (Vorlage Struktogramm → Python-Text, `wie-vorlage`), „vom
     Struktogramm in Programmcode“ wie in der Karte.
   - Die Sprache: ein kleiner Teil von Python (`src/core/text.ts`): `for i in range(n):`, `while …:`, `if …:`/`else:`,
     `not`, `and`, `or`, `pass`, `#`; Kikos Befehle als Funktionen in der Sprache der Seite (`vorwaerts()`/`forward()`,
     `wand_voraus()`/`wall_ahead()`, `gehe(50)`/`move(50)`, `drehe_rechts(90)`/`turn_right(90)` …; beide Sprachen
     werden gelesen). Nur Befehle und Formen der Toolbox; gibt es nur `wenn-sonst`, hat jedes `if` ein `else`.
-    Jeder Fehler mit Zeile und Grund (`fail-text-*`). Die Seite sagt unter dem Feld, welche Teilmenge es ist.
+    Jeder Fehler mit Zeile und Grund (`fail-text-*`, Parameter `fn`/`kw` werden nicht in Blockwörter übersetzt), auch beim Tippen unter dem Feld und rot in der Zeilenleiste; typische Fehler haben eigene Meldungen (Doppelpunkt, Einrückung, besonderes Leerzeichen, Klammern, Großbuchstaben, ä/ö/ü, deutsche Wörter wie „nicht“, Leerzeichen statt „_“, „;“, True/False). Die Seite sagt unter dem Feld, welche Teilmenge es ist. Die Aufgabe verrät die Lösung nicht (Winkel aus 360 : Seiten, Stufe aus der Karte).
 
 - Kapitel Webseiten (Welt html, Routen `html-1` … `html-8`, Daten `src/data/challenges/html-*.json`; Strang
   `sprachen-automaten`, Band 9-10, für den Explainer `informatik-html-css` aus #504):
@@ -160,7 +161,7 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
 - Koordinaten: de „Feld (4|2)“ bzw. „(50|100)“, en „square (4, 2)“ bzw. „(50, 100)“.
 - Blocktexte: `gehe vorwärts`, `drehe dich nach links`, `drehe dich nach rechts`, `wiederhole … mal`, `solange … tue`, `wenn … dann … sonst`, `Wand voraus?`; en: `move forward`, `turn left`, `turn right`, `repeat … times`, `while … do`, `if … then … else`, `wall ahead?`.
 - Felder heißen nach Spalte und Zeile: „Feld (3|2)“, Zählung ab 1 von links oben.
-- Text: „Dein Programm (Python)“, „Befehle in dieser Aufgabe“, „Befehle: n von höchstens m“ (statt „Blöcke“), Erklärungen
+- Text: „Dein Programm (Python)“, „Befehle in dieser Aufgabe“, „Zeilen: n von höchstens m“ (statt „Blöcke“; `hoechstens-bloecke` zählt Anweisungen, in den Text-Aufgaben eine je Zeile), Erklärungen
   `explain-text-<block>` in der Schreibweise des Codes. „Programm“ in der Auswahl (`choice-name-text`).
 - Darstellungen: „Struktogramm“, „Programmablaufplan“ (en „flowchart“), „Pseudocode“; „Vorlage“ (en „template“);
   „Strukturblock“ im Struktogramm, „Kasten“ im PAP („Start“ ist der 1., die untere Schleifenbegrenzung zählt mit), „Zeile“ im Pseudocode; „Schleifenbegrenzung“ (en „loop limit“). Pseudocode-Schlüsselwörter groß:

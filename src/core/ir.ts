@@ -269,6 +269,15 @@ export function differenceOf(a: Program, b: Program, by: Count = "lines"): { at:
   return null;
 }
 
+/** How many lines of the text of `b` differ from those of `a` (a line added or removed shifts the ones after it). */
+export function changedLines(a: Program, b: Program): number {
+  const x = partsOf(a, "code");
+  const y = partsOf(b, "code");
+  let n = 0;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if (x[i] !== y[i]) n++;
+  return n;
+}
+
 /** How the view `ansicht` counts its parts. */
 export const countOf = (ansicht: string): Count =>
   ansicht === "pseudocode" ? "lines" : ansicht === "pap" ? "boxes" : ansicht === "text" ? "code" : "blocks";

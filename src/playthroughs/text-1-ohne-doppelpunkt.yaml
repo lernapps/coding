@@ -18,6 +18,6 @@ steps:
         phase: done,
         solved: false,
         attempts: 1,
-        verdict: { ok: false, test: 0, why: { "key": "fail-text-colon", "params": { "line": 1, "word": "for" } } },
+        verdict: { ok: false, test: 0, why: { "key": "fail-text-colon", "params": { "line": 1, "kw": "for" } } },
       }
     announce: "Zeile 1: Hinter for … fehlt der Doppelpunkt „:“ am Ende der Zeile."

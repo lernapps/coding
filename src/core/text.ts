@@ -14,14 +14,26 @@ export const NAMES: Readonly<Record<string, { de: string; en: string }>> = {
   "wand-links": { de: "wand_links", en: "wall_left" },
   "wand-rechts": { de: "wand_rechts", en: "wall_right" },
   "am-ziel": { de: "am_ziel", en: "at_goal" },
-  "weg-frei": { de: "weg_frei", en: "way_clear" },
+  "weg-frei": { de: "weg_frei", en: "path_clear" },
   gehe: { de: "gehe", en: "move" },
   "drehe-links-um": { de: "drehe_links", en: "turn_left" },
   "drehe-rechts-um": { de: "drehe_rechts", en: "turn_right" },
   "stift-hoch": { de: "stift_hoch", en: "pen_up" },
   "stift-runter": { de: "stift_runter", en: "pen_down" },
-  farbe: { de: "farbe", en: "colour" },
+  farbe: { de: "farbe", en: "color" },
 };
+/** Words of the blocks a learner may write for the words of Python. */
+const GERMAN: Readonly<Record<string, string>> = {
+  wiederhole: "for",
+  solange: "while",
+  wenn: "if",
+  sonst: "else",
+  nicht: "not",
+  und: "and",
+  oder: "or",
+};
+/** Words of Python a counter may not be named. */
+const KEYWORDS = new Set("for in range while if else elif not and or pass True False None def return print".split(" "));
 /** The longest text the workshop reads. */
 export const MAX_TEXT = 4000;
 /** The most times a counting loop may run (as the number field of the block). */
@@ -136,10 +148,19 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
       const n = i + 1;
       const noComment = raw.replace(/#.*$/, "").replace(/\s+$/, "");
       if (noComment.trim() === "") return;
-      const lead = /^[ \t]*/.exec(noComment)?.[0] ?? "";
+      const lead = /^\s*/.exec(noComment)?.[0] ?? "";
       if (lead.includes("\t")) fail(n, "fail-text-tab");
-      lines.push({ n, indent: lead.length, text: noComment.trim() });
+      // a space of another kind (pasted from a web page): it would look like an indent and not be one
+      if (/[^ ]/.test(lead) || /[\u00a0\u2000-\u200b\u3000]/.test(noComment)) fail(n, "fail-text-space");
+      const text = noComment.trim();
+      // one bracket open and not closed (or closed too often) makes every message after it wrong
+      const open = (text.match(/\(/g) ?? []).length - (text.match(/\)/g) ?? []).length;
+      if (open > 0) fail(n, "fail-text-bracket");
+      if (open < 0) fail(n, "fail-text-bracket-extra");
+      if (text.includes(";")) fail(n, "fail-text-semicolon");
+      lines.push({ n, indent: lead.length, text });
     });
+    if ((lines[0]?.indent ?? 0) > 0) fail((lines[0] as Line).n, "fail-text-indent");
     let at = 0;
     const block = (indent: number): Stmt[] => {
       const out: Stmt[] = [];
@@ -165,14 +186,21 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
       const t = line.text;
       const id = `L${line.n}`;
       const head = (word: string): string => {
-        if (!t.endsWith(":")) fail(line.n, "fail-text-colon", { word });
+        // "for i in range(3): vorwaerts()": Python allows it, this workshop wants the body below
+        if (!t.endsWith(":")) fail(line.n, /:\s*\S/.test(t) ? "fail-text-same-line" : "fail-text-colon", { kw: word });
         return t.slice(word.length, -1).trim();
       };
+      // a word of Python with a capital letter (For, While, If, Else)
+      const capital = /^(For|While|If|Else|Elif|Not|And|Or|Pass)\b/.exec(t);
+      if (capital !== null) fail(line.n, "fail-text-capital", { kw: (capital[1] ?? "").toLowerCase() });
       if (/^for\b/.test(t)) {
         allow(line.n, "wiederhole", "for");
-        const m = /^[A-Za-z_]\w*\s+in\s+range\s*\(\s*(\d+)\s*\)$/.exec(head("for"));
+        const m = /^([A-Za-z_]\w*)\s+in\s+range\s*\(\s*(0|[1-9]\d*)\s*\)$/.exec(head("for"));
         if (m === null) fail(line.n, "fail-text-for");
-        const times = Number(m?.[1]);
+        // the name of the counter: no word of Python, no command (it would hide the command)
+        const counter = m?.[1] ?? "";
+        if (KEYWORDS.has(counter) || irOf(counter) !== undefined) fail(line.n, "fail-text-counter", { fn: counter });
+        const times = Number(m?.[2]);
         if (times < 1 || times > MAX_REPEAT) fail(line.n, "fail-text-times", { max: MAX_REPEAT });
         return { s: "repeat", times: { e: "num", value: times }, body: inner(line), id };
       }
@@ -181,6 +209,9 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
         return { s: "while", cond: condition(head("while"), line.n), body: inner(line), id };
       }
       if (/^if\b/.test(t)) {
+        // no if in this task at all: say so first, not something about its condition
+        if (!v.toolbox.includes("wenn") && !v.toolbox.includes("wenn-sonst"))
+          fail(line.n, "fail-text-not-here", { fn: "if" });
         const cond = condition(head("if"), line.n);
         const then = inner(line);
         // an else directly after, on the same level
@@ -188,7 +219,7 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
         if (next !== undefined && next.indent === line.indent && /^else\b/.test(next.text)) {
           allow(line.n, "wenn-sonst", "else");
           at++;
-          if (next.text.replace(/\s+/g, "") !== "else:") fail(next.n, "fail-text-colon", { word: "else" });
+          if (next.text.replace(/\s+/g, "") !== "else:") fail(next.n, "fail-text-colon", { kw: "else" });
           return { s: "if", cond, then, else: inner(next), id };
         }
         // a task with only "wenn … sonst": every if has its else
@@ -202,30 +233,46 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
       return command(t, line.n, id);
     };
     const allow = (n: number, block: string, word: string): void => {
-      if (!v.toolbox.includes(block)) fail(n, "fail-text-not-here", { name: word });
+      if (!v.toolbox.includes(block)) fail(n, "fail-text-not-here", { fn: word });
     };
     const command = (t: string, n: number, id: string): Stmt => {
-      const m = /^([A-Za-z_]\w*)\s*(\((.*)\))?$/.exec(t);
+      if (/^(True|False)\b/.test(t)) fail(n, "fail-text-true");
+      const first = /^[a-zäöü]+/i.exec(t)?.[0]?.toLowerCase() ?? "";
+      if (GERMAN[first] !== undefined) fail(n, "fail-text-german", { fn: first, kw: GERMAN[first] ?? "" });
+      // "drehe rechts(60)": a space where the name has "_"; "gehe 50": the number without brackets
+      const two = /^([A-Za-z]+)\s+([A-Za-z]+)/.exec(t);
+      if (two !== null && irOf(`${two[1]}_${two[2]}`) !== undefined)
+        fail(n, "fail-text-underscore", { fn: `${two[1]}_${two[2]}` });
+      const bare = /^([A-Za-z_]\w*)\s+(\d+)$/.exec(t);
+      if (bare !== null && irOf(bare[1] ?? "") !== undefined)
+        fail(n, "fail-text-number-brackets", { fn: bare[1] ?? "", n: bare[2] ?? "" });
+      // a name with ä, ö, ü or ß, or with a capital letter: say how it is written
+      const word = /^([A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*)/.exec(t)?.[1] ?? "";
+      const plain = word.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
+      if (word !== "" && word !== plain && irOf(plain) !== undefined)
+        fail(n, "fail-text-spelling", { fn: word, fnRight: plain });
+      const m = /^([A-Za-z_]\w*)\s*(\(([^()]*)\))?$/.exec(t);
       if (m === null) fail(n, "fail-text-statement");
       const name = m?.[1] ?? "";
       const ir = irOf(name);
-      if (ir !== undefined && v.sensors[ir] !== undefined) fail(n, "fail-text-question", { name });
-      if (ir === undefined || v.commands[ir] === undefined) fail(n, "fail-text-unknown", { name });
-      if (m?.[2] === undefined) fail(n, "fail-text-parens", { name });
+      if (ir !== undefined && v.sensors[ir] !== undefined) fail(n, "fail-text-question", { fn: name });
+      if (ir === undefined || v.commands[ir] === undefined) fail(n, "fail-text-unknown", { fn: name });
+      if (m?.[2] === undefined) fail(n, "fail-text-parens", { fn: name });
       const ir2 = ir as string;
-      if (!v.toolbox.includes(ir2)) fail(n, "fail-text-not-here", { name: `${name}()` });
+      if (!v.toolbox.includes(ir2)) fail(n, "fail-text-not-here", { fn: `${name}()` });
       const raw = (m?.[3] ?? "").trim();
       const args = raw === "" ? [] : raw.split(",").map((a) => a.trim());
       const count = v.commands[ir2] ?? 0;
-      if (args.length !== count) fail(n, count === 0 ? "fail-text-no-args" : "fail-text-args", { name, count });
+      if (args.length !== count) fail(n, count === 0 ? "fail-text-no-args" : "fail-text-args", { fn: name, count });
       return {
         s: "cmd",
         name: ir2,
         args: args.map((a, k) => {
-          if (!/^\d+$/.test(a)) fail(n, "fail-text-number", { name });
-          const value = Number(a);
           const [min, max] = v.ranges?.[ir2]?.[k] ?? [0, 1000];
-          if (value < min || value > max) fail(n, "fail-text-range", { name, min, max });
+          if (/^-\d+$/.test(a)) fail(n, "fail-text-range", { fn: name, min, max });
+          if (!/^(0|[1-9]\d*)$/.test(a)) fail(n, "fail-text-number", { fn: name });
+          const value = Number(a);
+          if (value < min || value > max) fail(n, "fail-text-range", { fn: name, min, max });
           return { e: "num", value };
         }),
         id,
@@ -267,18 +314,23 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
           return e;
         }
         if (t === undefined || !/^[A-Za-z_]\w*$/.test(t)) return fail(n, "fail-text-condition");
+        if (GERMAN[t] !== undefined) return fail(n, "fail-text-german", { fn: t, kw: GERMAN[t] ?? "" });
+        if (t === "True" || t === "False") return fail(n, "fail-text-true");
+        const joined = `${t}_${tokens[k] ?? ""}`;
+        if (/^[A-Za-z]+$/.test(tokens[k] ?? "") && irOf(joined) !== undefined)
+          return fail(n, "fail-text-underscore", { fn: joined });
         const ir = irOf(t);
         if (ir === undefined || v.sensors[ir] === undefined)
           return fail(
             n,
             ir !== undefined && v.commands[ir] !== undefined ? "fail-text-not-question" : "fail-text-unknown",
             {
-              name: t,
+              fn: t,
             },
           );
-        if (tokens[k] !== "(" || tokens[k + 1] !== ")") return fail(n, "fail-text-parens", { name: t });
+        if (tokens[k] !== "(" || tokens[k + 1] !== ")") return fail(n, "fail-text-parens", { fn: t });
         k += 2;
-        if (!v.toolbox.includes(ir)) fail(n, "fail-text-not-here", { name: `${t}()` });
+        if (!v.toolbox.includes(ir)) fail(n, "fail-text-not-here", { fn: `${t}()` });
         return { e: "sense", name: ir, args: [] };
       };
       if (tokens.length === 0) fail(n, "fail-text-condition");
@@ -286,9 +338,8 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
       if (k < tokens.length) fail(n, "fail-text-condition");
       return e;
     };
-    const main = block(lines[0]?.indent ?? 0);
+    const main = block(0);
     if (at < lines.length) fail((lines[at] as Line).n, "fail-text-dedent");
-    if ((lines[0]?.indent ?? 0) > 0) fail((lines[0] as Line).n, "fail-text-indent");
     return { program: { main } };
   } catch (e) {
     if (e instanceof Stop) return { error: e.error };

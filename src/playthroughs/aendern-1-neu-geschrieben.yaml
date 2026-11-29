@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Das Programm neu geschrieben statt geändert: Kiko kommt ans Ziel, aber die Prüfung zählt mehr als eine geänderte
+# Zeile.
+seed: 1
+route: aendern-1
+steps:
+  - inputs:
+      [
+        {
+          kind: action,
+          name: text,
+          value: "vorwaerts()\nvorwaerts()\nvorwaerts()\nvorwaerts()\nlinks()\nvorwaerts()\nvorwaerts()\nlinks()\nvorwaerts()\nvorwaerts()\nvorwaerts()\nvorwaerts()\n",
+        },
+        { kind: action, name: start },
+      ]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict: { ok: false, test: 0, why: { "key": "fail-changed-too-much", "params": { "count": 12, "max": 1 } } },
+      }
+    announce: "Kiko tut das Richtige. Aber du hast 12 Zeilen geändert, nötig sind höchstens 1. Ändere gezielt nur, was nicht stimmt, statt das Programm neu zu schreiben. Mit „Code zurücksetzen“ bekommst du den Startcode wieder."

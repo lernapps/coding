@@ -71,6 +71,23 @@ describe("text: each mistake has its message with the line", () => {
     ["springe()", "fail-text-unknown", 1],
     ["links(2)", "fail-text-no-args", 1],
     ["x = 3", "fail-text-statement", 1],
+    ["for i in range(3):\n    vorwaerts()\n\u00a0   links()", "fail-text-space", 3],
+    ["for i in range(03):\n    links()", "fail-text-for", 1],
+    ["for i in range(3): vorwaerts()", "fail-text-same-line", 1],
+    ["    vorwaerts()\nlinks()", "fail-text-indent", 1],
+    ["For i in range(3):\n    links()", "fail-text-capital", 1],
+    ["Vorwaerts()", "fail-text-spelling", 1],
+    ["vorwärts()", "fail-text-spelling", 1],
+    ["vorwaerts(", "fail-text-bracket", 1],
+    ["vorwaerts())", "fail-text-bracket-extra", 1],
+    ["vorwaerts(); links()", "fail-text-semicolon", 1],
+    ["while True:\n    links()", "fail-text-true", 1],
+    ["True", "fail-text-true", 1],
+    ["for for in range(3):\n    links()", "fail-text-counter", 1],
+    ["for links in range(3):\n    vorwaerts()", "fail-text-counter", 1],
+    ["while nicht am_ziel():\n    links()", "fail-text-german", 1],
+    ["wiederhole 3 mal:", "fail-text-german", 1],
+    ["while not wand voraus():\n    links()", "fail-text-underscore", 1],
   ];
   for (const [text, key, line] of cases)
     it(key, () => {
@@ -85,6 +102,10 @@ describe("text: each mistake has its message with the line", () => {
     });
     expect(parse("gehe(500)", t)).toMatchObject({ error: { why: { key: "fail-text-range" } } });
     expect(parse("gehe(5.5)", t)).toMatchObject({ error: { why: { key: "fail-text-number" } } });
+    expect(parse("gehe(050)", t)).toMatchObject({ error: { why: { key: "fail-text-number" } } });
+    expect(parse("gehe(-50)", t)).toMatchObject({ error: { why: { key: "fail-text-range" } } });
+    expect(parse("gehe 50", t)).toMatchObject({ error: { why: { key: "fail-text-number-brackets" } } });
+    expect(parse("drehe rechts(60)", t)).toMatchObject({ error: { why: { key: "fail-text-underscore" } } });
     expect(parse("move(50)\nturn_left(90)", t)).toMatchObject({
       program: { main: [{ name: "gehe" }, { name: "drehe-links-um" }] },
     });
@@ -97,6 +118,12 @@ describe("text: each mistake has its message with the line", () => {
     });
     expect(parse("if wand_voraus():\n    links()", few)).toMatchObject({
       error: { why: { key: "fail-text-if-else" } },
+    });
+  });
+  it("names no condition when the task has no if at all", () => {
+    const none = vocabulary("labyrinth", ["vorwaerts", "links"]);
+    expect(parse("if wand_voraus():\n    links()", none)).toMatchObject({
+      error: { why: { key: "fail-text-not-here" } },
     });
   });
   it("gives each statement its line as id, for the mark of the line that ran", () =>
