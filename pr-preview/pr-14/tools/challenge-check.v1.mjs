@@ -1,4 +1,4 @@
-// source: c017305addec0315
+// source: 7457a7d6d3175137
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -3276,10 +3276,10 @@ var de_default = {
   "testing-choose": "Mit diesem Rätsel testen",
   "testing-chosen": "Gewählt: {list} ({count} von höchstens {max})",
   "testing-chosen-none": "Noch kein Rätsel gewählt (höchstens {max}).",
-  "phase-testing": "Wähl die Rätsel, mit denen du testest. Dann drück „Start“.",
+  "phase-testing": "Wähl deinen Testfall (höchstens {max}). Dann drück „Start“.",
   "help-testing-read": "Das Programm ist fertig und hat einen Fehler. Du kannst es lesen, aber nicht ändern.",
   "help-testing-choose":
-    "Schau dir die Rätsel an (Reiter über dem Bild). Überleg, in welchem das Programm etwas falsch macht, und wähl es als Testfall. Du darfst nur wenige Rätsel wählen.",
+    "Schau dir die Rätsel an (Reiter über dem Bild). Überleg, in welchem das Programm etwas falsch macht, und wähl es als Testfall. Du darfst höchstens {max} wählen: Ein guter Test zeigt den Fehler gleich.",
   "help-testing-run":
     "„Start“ führt das Programm in deinen Testfällen aus. Ein guter Test ist einer, der einen Fehler zeigt.",
   "tests-explain-testing":
@@ -3935,10 +3935,10 @@ var en_default = {
   "testing-choose": "Test with this puzzle",
   "testing-chosen": "Chosen: {list} ({count} of at most {max})",
   "testing-chosen-none": "No puzzle chosen yet (at most {max}).",
-  "phase-testing": "Choose the puzzles to test with. Then press “Run”.",
+  "phase-testing": "Choose your test case (at most {max}). Then press “Run”.",
   "help-testing-read": "The program is ready and has a mistake. You can read it but not change it.",
   "help-testing-choose":
-    "Look at the puzzles (tabs above the picture). Think about where the program does something wrong, and choose it as your test case. You may choose only a few puzzles.",
+    "Look at the puzzles (tabs above the picture). Think about where the program does something wrong, and choose it as your test case. You may choose at most {max}: a good test shows the mistake at once.",
   "help-testing-run": "“Run” runs the program in your test cases. A good test is one that shows a mistake.",
   "tests-explain-testing":
     "This task has {count} puzzles. The program solves some of them, but not all. With the tabs above the picture you look at each one. A puzzle you test with is called a test case.",
