@@ -1,4 +1,4 @@
-// source: 31ff58dc084efa3a
+// source: 9268e09a5825801a
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -571,6 +571,11 @@ var NAMES = {
   teal: "0,128,128",
   silver: "192,192,192",
   maroon: "128,0,0",
+  darkred: "139,0,0",
+  darkgreen: "0,100,0",
+  lightblue: "173,216,230",
+  lightyellow: "255,255,224",
+  lightgreen: "144,238,144",
   olive: "128,128,0",
   aqua: "0,255,255",
   fuchsia: "255,0,255",
@@ -675,11 +680,11 @@ function check(dom, erwartet) {
           },
         };
       for (const [name, value] of Object.entries(e.attribut ?? {}))
-        if (n.attrs[name] !== value)
+        if (value === "*" ? (n.attrs[name] ?? "").trim() === "" : n.attrs[name] !== value)
           return {
             ok: false,
             why: {
-              key: "fail-html-attr",
+              key: value === "*" ? "fail-html-attr-any" : "fail-html-attr",
               params: {
                 selektor: e.selektor,
                 name,
@@ -721,7 +726,7 @@ var html = {
       ];
     const p = [];
     for (const key of Object.keys(config))
-      if (!["html", "css", "erwartet"].includes(key))
+      if (!["html", "css", "erwartet", "bearbeiten"].includes(key))
         p.push({
           path: `${path}.${key}`,
           key: "problem-unknown-field",
@@ -733,6 +738,11 @@ var html = {
           key: "problem-html-code",
           params: { max: MAX_CODE },
         });
+    if (config["bearbeiten"] !== void 0 && !["beides", "html", "css"].includes(config["bearbeiten"]))
+      p.push({
+        path: `${path}.bearbeiten`,
+        key: "problem-html-edit",
+      });
     const erwartet = config["erwartet"];
     if (!Array.isArray(erwartet) || erwartet.length < 1 || erwartet.length > 20)
       p.push({
@@ -752,6 +762,7 @@ var html = {
   commands: Object.fromEntries([...ELEMENTS, ...PROPERTIES].map((w) => [w, 0])),
   sensors: {},
   checks: {
+    "syntax-ok": () => ({ ok: true }),
     "dom-passt": (s, c) =>
       s.dom === null
         ? {
@@ -907,7 +918,12 @@ var labyrinth = {
     if (wall(s, c, 0))
       return {
         fail: {
-          key: "fail-wall",
+          key: s.trail.some((k) => {
+            const [x, y] = k.split(",").map(Number);
+            return at(c, x ?? -1, y ?? -1) === "Z";
+          })
+            ? "fail-wall-after-goal"
+            : "fail-wall",
           params: field(s),
         },
       };
@@ -1726,7 +1742,7 @@ var de_default = {
   "help-run":
     "„Start“ führt dein Programm aus. „Ein Schritt“ führt nur einen Block aus. In der Arbeitsfläche ist der Block markiert, der gerade dran war.",
   "help-keys":
-    "Mit der Tastatur: Drück Tab, bis du in der Liste der Blöcke bist. Mit den Pfeiltasten gehst du durch die Liste (in einer Reihe mit Pfeil nach rechts). Enter nimmt einen Block. Mit den Pfeiltasten wählst du seinen Platz; ein Screenreader sagt dir, wohin er kommt. Enter legt ihn ab; ohne gewählten Platz kommt er ans Ende des Programms. Mit T kommst du zurück zur Liste. Eine Zahl in einem Block änderst du so: Pfeil nach rechts bis zur Zahl, Enter, Zahl tippen, Enter.",
+    "Mit der Tastatur: Drück Tab, bis du in der Arbeitsfläche bist (ein Screenreader sagt „Stapel von Blöcken“). Drück T: Jetzt bist du in der Liste der Blöcke. Mit den Pfeiltasten gehst du durch die Liste (in einer Reihe mit Pfeil nach rechts). Enter nimmt einen Block. Mit den Pfeiltasten wählst du seinen Platz; ein Screenreader sagt dir, wohin er kommt. Enter legt ihn ab; ohne gewählten Platz kommt er ans Ende des Programms. Mit T kommst du zurück zur Liste. Eine Zahl in einem Block änderst du so: Pfeil nach rechts bis zur Zahl, Enter, Zahl tippen, Enter.",
   "new-blocks": "Blöcke in dieser Aufgabe",
   "explain-wiederhole":
     "„wiederhole … mal“: Die Blöcke darin laufen so oft, wie die Zahl sagt. Ein Block, der andere Blöcke wiederholt, heißt Schleife. Die Zahl änderst du mit einem Klick darauf oder mit der Tastatur.",
@@ -1928,9 +1944,47 @@ var de_default = {
   "html-preview": "Vorschau",
   "html-check": "Prüfen",
   "solved-html": "Geschafft! Deine Seite passt.",
-  "html-help":
-    "Schreib HTML und CSS in die Felder. Die Vorschau zeigt sofort, wie die Seite aussieht. „Prüfen“ schaut nach, ob alles da ist und wie es aussieht, nicht, ob der Code Buchstabe für Buchstabe gleich ist.",
   "html-reset": "Code zurücksetzen",
+  "fail-syntax-html-comment": "HTML, Zeile {line}: Der Kommentar <!-- wird nicht mit --> geschlossen.",
+  "fail-syntax-html-no-gt": "HTML, Zeile {line}: Dem Tag <{tag} fehlt das >.",
+  "fail-syntax-html-quote": "HTML, Zeile {line}: Im Tag <{tag}> fehlt ein schließendes Anführungszeichen.",
+  "fail-syntax-html-unknown": "HTML, Zeile {line}: Das Tag <{tag}> gibt es in HTML nicht. Ein Tippfehler?",
+  "fail-syntax-html-void-close": "HTML, Zeile {line}: <{tag}> hat kein End-Tag. Lass </{tag}> weg.",
+  "fail-syntax-html-stray": "HTML, Zeile {line}: Zu </{tag}> gibt es kein offenes <{tag}>.",
+  "fail-syntax-html-nesting":
+    "HTML, Zeile {line}: </{tag}> kommt zu früh. Erst muss <{open}> aus Zeile {openLine} mit </{open}> geschlossen werden.",
+  "fail-syntax-html-unclosed": "HTML, Zeile {line}: <{tag}> wird nicht geschlossen. Es fehlt </{tag}>.",
+  "fail-syntax-css-comment": "CSS, Zeile {line}: Der Kommentar /* wird nicht mit */ geschlossen.",
+  "fail-syntax-css-unclosed": "CSS, Zeile {line}: Diese Regel wird nicht mit } geschlossen.",
+  "fail-syntax-css-selector": "CSS, Zeile {line}: Vor { fehlt der Selektor, zum Beispiel h1.",
+  "fail-syntax-css-stray": "CSS, Zeile {line}: Zu dieser } gibt es keine {.",
+  "fail-syntax-css-brace":
+    "CSS, Zeile {line}: Hier fehlen die geschweiften Klammern: Eigenschaften stehen in { … } hinter dem Selektor.",
+  "fail-syntax-css-colon": "CSS, Zeile {line}: In „{decl}“ fehlt der Doppelpunkt zwischen Eigenschaft und Wert.",
+  "fail-syntax-css-property": "CSS, Zeile {line}: „{property}“ ist kein Name einer Eigenschaft.",
+  "fail-syntax-css-semicolon": "CSS, Zeile {line}: Hinter dem Wert von {property} fehlt ein Semikolon (;).",
+  "fail-syntax-css-value": "CSS, Zeile {line}: {property} hat keinen Wert.",
+  "problem-html-edit": "„bearbeiten“ ist beides, html oder css.",
+  "failed-hidden": "Auf einer anderen Seite mit deinem CSS passt es nicht: {why}",
+  "html-locked": "nur lesen",
+  "help-html": "So funktioniert die Welt HTML und CSS",
+  "help-html-write":
+    "Schreib HTML (was auf der Seite steht) und CSS (wie es aussieht) in die Felder. Die Vorschau zeigt sofort deine Seite. Die Zahlen links sind die Zeilen.",
+  "help-html-check":
+    "„Prüfen“ schaut zuerst, ob dein Code richtig geschrieben ist. Dann schaut es auf die Seite: Was ist da, und wie sieht es aus? Es vergleicht nicht Buchstabe für Buchstabe.",
+  "help-html-syntax":
+    "Findet „Prüfen“ einen Schreibfehler, nennt es die Zeile und den Grund. Browser zeigen eine Seite oft trotz Fehlern; hier musst du jedes Element, das du öffnest, auch schließen.",
+  "help-html-safe":
+    "In der Vorschau läuft kein JavaScript, und sie lädt nichts aus dem Internet. Links öffnen sich hier nicht.",
+  "help-html-keys":
+    "Mit der Tastatur: Tab springt von einem Feld zum nächsten und zu „Prüfen“. Einrücken geht mit Leerzeichen.",
+  "fail-html-attr-any": "„{selektor}“ braucht das Attribut {name} mit einem Wert.",
+  "fail-syntax-html-mismatch":
+    "HTML, Zeile {line}: </{tag}> passt nicht zu <{open}> aus Zeile {openLine}. Start-Tag und End-Tag brauchen denselben Namen.",
+  "fail-wall-after-goal":
+    "Kiko war schon im Ziel, aber das Programm lief weiter: Jetzt steht er in Feld ({x}|{y}) vor einer Wand. Das Ziel beendet das Programm nicht. Lass ihn so oft gehen, wie es bis zum Ziel braucht, oder nimm „solange nicht am Ziel?“.",
+  "help-categories":
+    "Hat eine Aufgabe viele Blöcke, stehen sie links in Gruppen („Bewegen“, „Steuerung“, „Fragen“). Klick auf eine Gruppe, dann siehst du ihre Blöcke.",
 };
 var en_default = {
   app: "Coding workshop",
@@ -2042,7 +2096,7 @@ var en_default = {
   "help-run":
     "“Run” runs your program. “One step” runs just one block. The block that just ran is marked in the work area.",
   "help-keys":
-    "With the keyboard: press Tab until you are in the list of blocks. Use the arrow keys to go through the list (in a row, the right arrow). Enter picks a block. Use the arrow keys to choose its place; a screen reader tells you where it goes. Enter puts it down; without a chosen place it goes to the end of the program. Press T to go back to the list. To change a number in a block: arrow right to the number, Enter, type the number, Enter.",
+    "With the keyboard: press Tab until you are in the work area (a screen reader says “stack of blocks”). Press T: now you are in the list of blocks. Use the arrow keys to go through the list (in a row, the right arrow). Enter picks a block. Use the arrow keys to choose its place; a screen reader tells you where it goes. Enter puts it down; without a chosen place it goes to the end of the program. Press T to go back to the list. To change a number in a block: arrow right to the number, Enter, type the number, Enter.",
   "new-blocks": "Blocks in this task",
   "explain-wiederhole":
     "“repeat … times”: the blocks inside run as many times as the number says. A block that repeats other blocks is called a loop. Change the number by clicking it or with the keyboard.",
@@ -2243,9 +2297,46 @@ var en_default = {
   "html-preview": "Preview",
   "html-check": "Check",
   "solved-html": "Done! Your page fits.",
-  "html-help":
-    "Write HTML and CSS in the fields. The preview shows at once what the page looks like. “Check” looks at what is there and how it looks, not whether the code is the same letter by letter.",
   "html-reset": "Reset code",
+  "fail-syntax-html-comment": "HTML, line {line}: the comment <!-- is not closed with -->.",
+  "fail-syntax-html-no-gt": "HTML, line {line}: the tag <{tag} is missing its >.",
+  "fail-syntax-html-quote": "HTML, line {line}: in the tag <{tag}> a closing quotation mark is missing.",
+  "fail-syntax-html-unknown": "HTML, line {line}: there is no tag <{tag}> in HTML. A typo?",
+  "fail-syntax-html-void-close": "HTML, line {line}: <{tag}> has no end tag. Leave out </{tag}>.",
+  "fail-syntax-html-stray": "HTML, line {line}: there is no open <{tag}> for </{tag}>.",
+  "fail-syntax-html-nesting":
+    "HTML, line {line}: </{tag}> comes too early. First <{open}> from line {openLine} must be closed with </{open}>.",
+  "fail-syntax-html-unclosed": "HTML, line {line}: <{tag}> is not closed. </{tag}> is missing.",
+  "fail-syntax-css-comment": "CSS, line {line}: the comment /* is not closed with */.",
+  "fail-syntax-css-unclosed": "CSS, line {line}: this rule is not closed with }.",
+  "fail-syntax-css-selector": "CSS, line {line}: the selector is missing before {, for example h1.",
+  "fail-syntax-css-stray": "CSS, line {line}: there is no { for this }.",
+  "fail-syntax-css-brace":
+    "CSS, line {line}: the curly brackets are missing: properties go in { … } after the selector.",
+  "fail-syntax-css-colon": "CSS, line {line}: in “{decl}” the colon between property and value is missing.",
+  "fail-syntax-css-property": "CSS, line {line}: “{property}” is not the name of a property.",
+  "fail-syntax-css-semicolon": "CSS, line {line}: a semicolon (;) is missing after the value of {property}.",
+  "fail-syntax-css-value": "CSS, line {line}: {property} has no value.",
+  "problem-html-edit": "“bearbeiten” is beides, html or css.",
+  "failed-hidden": "On another page with your CSS it does not fit: {why}",
+  "html-locked": "read only",
+  "help-html": "How the world HTML and CSS works",
+  "help-html-write":
+    "Write HTML (what is on the page) and CSS (what it looks like) in the fields. The preview shows your page at once. The numbers on the left are the lines.",
+  "help-html-check":
+    "“Check” first looks at whether your code is written correctly. Then it looks at the page: what is there, and what does it look like? It does not compare letter by letter.",
+  "help-html-syntax":
+    "If “Check” finds a writing mistake, it names the line and the reason. Browsers often show a page despite mistakes; here you must close every element you open.",
+  "help-html-safe":
+    "No JavaScript runs in the preview, and it loads nothing from the internet. Links do not open here.",
+  "help-html-keys": "With the keyboard: Tab jumps from one field to the next and to “Check”. Indent with spaces.",
+  "fail-html-attr-any": "“{selektor}” needs the attribute {name} with a value.",
+  "fail-syntax-html-mismatch":
+    "HTML, line {line}: </{tag}> does not match <{open}> from line {openLine}. Start tag and end tag need the same name.",
+  "fail-wall-after-goal":
+    "Kiko was at the goal already, but the program went on: now it stands at square ({x}, {y}) in front of a wall. The goal does not end the program. Let it move as often as it takes to reach the goal, or use “while not at goal?”.",
+  "help-categories":
+    "If a task has many blocks, they are sorted into groups on the left (“Move”, “Control”, “Questions”). Click a group to see its blocks.",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";

@@ -1,0 +1,102 @@
+{
+  "format": 1,
+  "id": "html-8",
+  "title": {
+    "de": "Ein Stil für viele Seiten",
+    "en": "One style for many pages"
+  },
+  "task": {
+    "de": "Alles mit der Klasse „warnung“ soll rot und fett sein, alles andere bleibt schwarz. Dein CSS wird auch auf zwei anderen Seiten ausprobiert, die du nicht siehst: Es muss dort genauso passen.",
+    "en": "Everything with the class “warnung” should be red and bold, everything else stays black. Your CSS is also tried on two other pages you cannot see: it must fit there just as well."
+  },
+  "world": {
+    "type": "html",
+    "version": 1,
+    "config": {
+      "html": "<h1>Ausflug</h1>\n<p class=\"normal\">Wir fahren um 8 Uhr los.</p>\n<p class=\"warnung\">Seid pünktlich am Bus!</p>\n",
+      "css": "",
+      "erwartet": [
+        {
+          "selektor": ".warnung",
+          "stil": {
+            "color": "red",
+            "font-weight": "bold"
+          }
+        },
+        {
+          "selektor": "p.normal",
+          "stil": {
+            "color": "black",
+            "font-weight": "normal"
+          }
+        },
+        {
+          "selektor": "h1",
+          "stil": {
+            "color": "black"
+          }
+        }
+      ],
+      "bearbeiten": "css"
+    }
+  },
+  "toolbox": ["color", "font-weight"],
+  "start": null,
+  "limits": {},
+  "tests": [
+    {
+      "config": {
+        "html": "<h2 class=\"warnung\">Achtung, Glatteis</h2>\n<p class=\"normal\">Streut den Weg.</p>\n",
+        "erwartet": [
+          {
+            "selektor": "h2.warnung",
+            "stil": {
+              "color": "red",
+              "font-weight": "bold"
+            }
+          },
+          {
+            "selektor": "p.normal",
+            "stil": {
+              "color": "black",
+              "font-weight": "normal"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "config": {
+        "html": "<ul>\n  <li class=\"normal\">Brot</li>\n  <li class=\"warnung\">Nüsse (Allergie!)</li>\n</ul>\n",
+        "erwartet": [
+          {
+            "selektor": "li.warnung",
+            "stil": {
+              "color": "red",
+              "font-weight": "bold"
+            }
+          },
+          {
+            "selektor": "li.normal",
+            "stil": {
+              "color": "black",
+              "font-weight": "normal"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "checks": ["syntax-ok", "dom-passt"],
+  "hints": [
+    {
+      "de": "Wähl mit der Klasse aus, nicht mit dem Element: .warnung { … } passt auf jedes Element mit dieser Klasse.",
+      "en": "Select by the class, not by the element: .warnung { … } fits every element with this class."
+    },
+    {
+      "de": "Auf den anderen Seiten kann die Warnung auch in einer Liste oder Überschrift stehen.",
+      "en": "On the other pages the warning may also be in a list or a heading."
+    }
+  ],
+  "view": "text"
+}

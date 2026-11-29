@@ -1,29 +1,36 @@
 <script setup lang="ts">
-// World "html" (spike): two text fields for HTML and CSS and a preview. The preview is an <iframe sandbox> without
-// "allow-scripts" (nothing of the learner's code runs) and with "allow-same-origin" only so that this component can
-// read its DOM; a Content-Security-Policy in its srcdoc forbids every request but inline styles and the app's own
-// images, and the code is cleaned first (no script, meta, base, link, frames, objects). "Prüfen" reads the preview's
-// DOM (elements, attributes, own text, computed styles) and sends it to the core, which checks it.
+// World "html": text fields for HTML and CSS with line numbers, and a preview. The preview is an <iframe sandbox>
+// without "allow-scripts" (nothing of the learner's code runs) and with "allow-same-origin" only so that this component
+// can read its DOM; a Content-Security-Policy in its srcdoc forbids every request but inline styles and the app's own
+// images, and the code is cleaned first (no script, meta, base, link, frames, objects; links open a new window, which
+// the sandbox forbids). "Prüfen" reads the DOM of the preview, and of hidden test pages with the learner's CSS when the
+// task has some, and sends them to the core, which checks the syntax of the code and then the pages.
 import { computed, onMounted, ref, useTemplateRef, watch } from "vue";
 import { STYLES, type Node } from "../../../core/worlds/html.ts";
 import { texts } from "../../texts.ts";
 
+type Code = { html: string; css: string };
 const props = defineProps<{
-  code: { html: string; css: string };
+  code: Code;
+  start: Code;
   lang: string;
-  start: { html: string; css: string };
+  /** What learners may change. */
+  only: "beides" | "html" | "css";
+  /** The HTML of the hidden test pages (the learner's CSS is tried on them too). */
+  pages: readonly string[];
 }>();
-const emit = defineEmits<{ code: [code: { html: string; css: string }]; check: [dom: Node] }>();
+const emit = defineEmits<{ code: [code: Code]; check: [doms: Node[]] }>();
 const { t } = texts(props.lang);
 const frame = useTemplateRef<HTMLIFrameElement>("frame");
+const hidden = useTemplateRef<HTMLIFrameElement[]>("hidden");
 const html = ref(props.code.html);
 const css = ref(props.code.css);
-const srcdoc = ref("");
+const busy = ref(false);
 
 const POLICY = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:";
 const DROP = "script, meta, base, link, iframe, frame, frameset, object, embed, form, noscript, template";
 
-/** The learner's HTML without what could run, load or navigate; event attributes and javascript: links removed. */
+/** The learner's HTML without what could run, load or navigate. */
 function clean(source: string): string {
   const doc = new DOMParser().parseFromString(`<body>${source}</body>`, "text/html");
   for (const el of doc.querySelectorAll(DROP)) el.remove();
@@ -34,29 +41,18 @@ function clean(source: string): string {
   for (const a of doc.body.querySelectorAll("a, area")) a.setAttribute("target", "_blank");
   // Serialized node by node; it goes only into the sandboxed srcdoc, never into this page.
   const out = new XMLSerializer();
-  return [...doc.body.childNodes].map((n) => out.serializeToString(n)).join("");
+  // (the serializer names the namespace on each top element; HTML does not need it)
+  return [...doc.body.childNodes]
+    .map((n) => out.serializeToString(n).replace(/ xmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/g, ""))
+    .join("");
 }
-const build = (): string =>
+/** The app's own images: learners write src="kiko.svg". */
+const IMAGES = new URL("../bilder/", import.meta.url).href;
+const page = (body: string, style: string): string =>
   `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${POLICY}">` +
-  `<style>body{font-family:sans-serif;margin:8px}</style><style>${css.value.replace(/<\/style/gi, "<\\/style")}</style>` +
-  `</head><body>${clean(html.value)}</body></html>`;
-
-let timer: ReturnType<typeof setTimeout> | undefined;
-function changed(): void {
-  emit("code", { html: html.value, css: css.value });
-  clearTimeout(timer);
-  timer = setTimeout(() => (srcdoc.value = build()), 300);
-}
-onMounted(() => (srcdoc.value = build()));
-watch(
-  () => props.code,
-  (c) => {
-    if (c.html === html.value && c.css === css.value) return;
-    html.value = c.html;
-    css.value = c.css;
-    srcdoc.value = build();
-  },
-);
+  `<base href="${IMAGES}">` +
+  `<style>body{font-family:sans-serif;margin:8px}</style><style>${style.replace(/<\/style/gi, "<\\/style")}</style>` +
+  `</head><body>${clean(body)}</body></html>`;
 
 /** The preview's body as a tree: tag, attributes, own text, the computed styles the checks know. */
 function snapshot(el: Element, view: Window): Node {
@@ -74,57 +70,149 @@ function snapshot(el: Element, view: Window): Node {
     children: [...el.children].slice(0, 200).map((c) => snapshot(c, view)),
   };
 }
-function check(): void {
+
+/** The document each frame shows now (after its load). */
+const shown = new WeakMap<HTMLIFrameElement, string>();
+/** Shows a document in a frame and reads its DOM once it is there (at once when it is there already). */
+function render(f: HTMLIFrameElement, doc: string): Promise<Node | null> {
+  return new Promise((resolve) => {
+    const read = (): void => {
+      const d = f.contentDocument;
+      const v = f.contentWindow;
+      resolve(d?.body && v ? snapshot(d.body, v) : null);
+    };
+    if (shown.get(f) === doc && f.contentDocument?.readyState === "complete") {
+      read();
+      return;
+    }
+    f.addEventListener(
+      "load",
+      () => {
+        shown.set(f, doc);
+        read();
+      },
+      { once: true },
+    );
+    f.srcdoc = doc;
+  });
+}
+
+let timer: ReturnType<typeof setTimeout> | undefined;
+function preview(): void {
+  if (frame.value !== null) void render(frame.value, page(html.value, css.value));
+}
+function changed(): void {
+  emit("code", { html: html.value, css: css.value });
   clearTimeout(timer);
-  srcdoc.value = build();
-  // srcdoc renders asynchronously: read the DOM once the frame has loaded
+  timer = setTimeout(preview, 300);
+}
+onMounted(preview);
+watch(
+  () => props.code,
+  (c) => {
+    if (c.html === html.value && c.css === css.value) return;
+    html.value = c.html;
+    css.value = c.css;
+    preview();
+  },
+);
+
+async function check(): Promise<void> {
   const f = frame.value;
-  if (f === null) return;
-  f.addEventListener(
-    "load",
-    () => {
-      const doc = f.contentDocument;
-      const view = f.contentWindow;
-      if (doc !== null && view !== null) emit("check", snapshot(doc.body, view));
-    },
-    { once: true },
+  if (f === null || busy.value) return;
+  busy.value = true;
+  clearTimeout(timer);
+  const own = await render(f, page(html.value, css.value));
+  const others = await Promise.all(
+    props.pages.map((body, i) => {
+      const h = hidden.value?.[i];
+      return h === undefined ? Promise.resolve(null) : render(h, page(body, css.value));
+    }),
   );
+  busy.value = false;
+  const doms = [own, ...others];
+  if (doms.every((d): d is Node => d !== null)) emit("check", doms);
 }
 function reset(): void {
   html.value = props.start.html;
   css.value = props.start.css;
   changed();
 }
-const rows = computed(() => Math.min(14, Math.max(6, html.value.split("\n").length + 1)));
+
+const lines = (text: string): number => Math.max(1, text.split("\n").length);
+const rows = computed(() => Math.min(16, Math.max(7, lines(html.value) + 1, lines(css.value) + 1)));
+/** The line numbers scroll with the text. */
+function sync(event: Event): void {
+  const area = event.target as HTMLTextAreaElement;
+  const gutter = area.previousElementSibling;
+  if (gutter instanceof HTMLElement) gutter.scrollTop = area.scrollTop;
+}
+const numbers = (text: string): string =>
+  Array.from({ length: Math.max(lines(text), rows.value) }, (_, i) => i + 1).join("\n");
 </script>
 
 <template>
   <div class="html-world">
-    <p class="help">{{ t("html-help") }}</p>
     <div class="code">
-      <label>
-        <span>{{ t("html-code") }}</span>
-        <textarea v-model="html" :rows="rows" spellcheck="false" autocapitalize="off" @input="changed" />
-      </label>
-      <label>
-        <span>{{ t("css-code") }}</span>
-        <textarea v-model="css" :rows="rows" spellcheck="false" autocapitalize="off" @input="changed" />
-      </label>
+      <div class="field">
+        <label for="code-html">
+          {{ t("html-code") }} <span v-if="only === 'css'" class="locked">({{ t("html-locked") }})</span>
+        </label>
+        <div class="box">
+          <pre class="gutter" aria-hidden="true">{{ numbers(html) }}</pre>
+          <textarea
+            id="code-html"
+            v-model="html"
+            :rows="rows"
+            :readonly="only === 'css'"
+            wrap="off"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            @input="changed"
+            @scroll="sync"
+          />
+        </div>
+      </div>
+      <div class="field">
+        <label for="code-css">
+          {{ t("css-code") }} <span v-if="only === 'html'" class="locked">({{ t("html-locked") }})</span>
+        </label>
+        <div class="box">
+          <pre class="gutter" aria-hidden="true">{{ numbers(css) }}</pre>
+          <textarea
+            id="code-css"
+            v-model="css"
+            :rows="rows"
+            :readonly="only === 'html'"
+            wrap="off"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            @input="changed"
+            @scroll="sync"
+          />
+        </div>
+      </div>
     </div>
     <p class="actions">
-      <button type="button" class="primary" @click="check">{{ t("html-check") }}</button>
+      <button type="button" class="primary" :aria-disabled="busy" @click="check">{{ t("html-check") }}</button>
       <button type="button" @click="reset">{{ t("html-reset") }}</button>
     </p>
     <section class="preview" :aria-label="t('html-preview')">
       <h3>{{ t("html-preview") }}</h3>
+      <iframe ref="frame" :title="t('html-preview')" sandbox="allow-same-origin" referrerpolicy="no-referrer" />
+    </section>
+    <div class="hidden-pages" aria-hidden="true">
       <iframe
-        ref="frame"
-        :title="t('html-preview')"
+        v-for="(_, i) in pages"
+        :key="i"
+        ref="hidden"
+        tabindex="-1"
         sandbox="allow-same-origin"
         referrerpolicy="no-referrer"
-        :srcdoc="srcdoc"
       />
-    </section>
+    </div>
   </div>
 </template>
 
@@ -134,22 +222,51 @@ const rows = computed(() => Math.min(14, Math.max(6, html.value.split("\n").leng
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
   gap: 0.75rem;
 }
-.code label {
-  display: flex;
-  flex-direction: column;
+.field label {
+  display: block;
   font-weight: 700;
-  gap: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+.locked {
+  font-weight: 400;
+}
+.box {
+  display: flex;
+  border: 1px solid #1f2a44;
+  border-radius: 0.4rem;
+  overflow: hidden;
+  background: #fff;
+}
+.gutter {
+  margin: 0;
+  padding: 0.5rem 0.4rem;
+  min-width: 2ch;
+  text-align: right;
+  color: #5b6170;
+  background: #f1f0ec;
+  font:
+    0.95rem/1.4 ui-monospace,
+    monospace;
+  overflow: hidden;
+  user-select: none;
 }
 textarea {
+  flex: 1;
+  min-width: 0;
   font:
     0.95rem/1.4 ui-monospace,
     monospace;
   padding: 0.5rem;
-  border: 1px solid #1f2a44;
-  border-radius: 0.4rem;
+  border: none;
   resize: vertical;
-  width: 100%;
-  box-sizing: border-box;
+}
+textarea:focus-visible {
+  outline: 3px solid #1f5fbf;
+  outline-offset: -3px;
+}
+textarea[readonly] {
+  background: #f7f7f5;
+  color: #374151;
 }
 .actions {
   display: flex;
@@ -175,11 +292,22 @@ button.primary {
   margin: 0.5rem 0 0.25rem;
   font-size: 1rem;
 }
-iframe {
+.preview iframe {
   width: 100%;
   height: 16rem;
   border: 2px solid #b9b4a5;
   border-radius: 0.4rem;
   background: #fff;
+}
+.hidden-pages {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.hidden-pages iframe {
+  width: 800px;
+  height: 600px;
 }
 </style>

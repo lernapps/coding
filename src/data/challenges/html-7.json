@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "id": "html-7",
+  "title": {
+    "de": "Gestalte die Seite",
+    "en": "Style the page"
+  },
+  "task": {
+    "de": "Das HTML ist fertig. Schreib CSS: Die Überschrift soll grün und zentriert sein, die Absätze 18px groß, und der Absatz mit der Klasse „hinweis“ bekommt einen gelben Hintergrund.",
+    "en": "The HTML is ready. Write CSS: the heading should be green and centred, the paragraphs 18px large, and the paragraph with the class “hinweis” gets a yellow background."
+  },
+  "world": {
+    "type": "html",
+    "version": 1,
+    "config": {
+      "html": "<h1>Unser Schulgarten</h1>\n<p>Im Frühling säen wir Bohnen.</p>\n<p class=\"hinweis\">Gießen nicht vergessen!</p>\n",
+      "css": "",
+      "erwartet": [
+        {
+          "selektor": "h1",
+          "stil": {
+            "color": "green",
+            "text-align": "center"
+          }
+        },
+        {
+          "selektor": "p",
+          "anzahl": 2,
+          "stil": {
+            "font-size": "18px"
+          }
+        },
+        {
+          "selektor": "p.hinweis",
+          "stil": {
+            "background-color": "yellow"
+          }
+        }
+      ],
+      "bearbeiten": "css"
+    }
+  },
+  "toolbox": ["color", "text-align", "font-size", "background-color"],
+  "start": null,
+  "limits": {},
+  "tests": [],
+  "checks": ["syntax-ok", "dom-passt"],
+  "hints": [
+    {
+      "de": "Eine Regel: Selektor, dann Eigenschaften in geschweiften Klammern: h1 { color: green; }",
+      "en": "A rule: selector, then properties in curly brackets: h1 { color: green; }"
+    },
+    {
+      "de": "Eine Klasse wählst du mit einem Punkt aus: .hinweis { … }",
+      "en": "You select a class with a dot: .hinweis { … }"
+    }
+  ],
+  "view": "text"
+}

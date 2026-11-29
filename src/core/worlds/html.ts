@@ -29,6 +29,8 @@ export interface HtmlConfig {
   html: string;
   css: string;
   erwartet: Expectation[];
+  /** What learners may change: both (default), only the HTML, or only the CSS (then hidden test pages can try it). */
+  bearbeiten?: "beides" | "html" | "css";
 }
 export interface HtmlState {
   /** The DOM of the last preview the learner checked; null before. */
@@ -73,6 +75,11 @@ const NAMES: Record<string, string> = {
   teal: "0,128,128",
   silver: "192,192,192",
   maroon: "128,0,0",
+  darkred: "139,0,0",
+  darkgreen: "0,100,0",
+  lightblue: "173,216,230",
+  lightyellow: "255,255,224",
+  lightgreen: "144,238,144",
   olive: "128,128,0",
   aqua: "0,255,255",
   fuchsia: "255,0,255",
@@ -162,8 +169,15 @@ export function check(dom: Node, erwartet: readonly Expectation[]): Verdict {
       if (e.text !== undefined && n.text.trim() !== e.text.trim())
         return { ok: false, why: { key: "fail-html-text", params: { selektor: e.selektor, text: e.text } } };
       for (const [name, value] of Object.entries(e.attribut ?? {}))
-        if (n.attrs[name] !== value)
-          return { ok: false, why: { key: "fail-html-attr", params: { selektor: e.selektor, name, value } } };
+        // "*": the attribute is there and not empty (an alt text, whatever it says)
+        if (value === "*" ? (n.attrs[name] ?? "").trim() === "" : n.attrs[name] !== value)
+          return {
+            ok: false,
+            why: {
+              key: value === "*" ? "fail-html-attr-any" : "fail-html-attr",
+              params: { selektor: e.selektor, name, value },
+            },
+          };
       for (const [prop, value] of Object.entries(e.stil ?? {}))
         if (normal(n.style[prop] ?? "") !== normal(value))
           return {
@@ -186,10 +200,13 @@ export const html: World<HtmlConfig, HtmlState> = {
     if (!isObject(config)) return [{ path, key: "problem-config" }];
     const p: Problem[] = [];
     for (const key of Object.keys(config))
-      if (!["html", "css", "erwartet"].includes(key)) p.push({ path: `${path}.${key}`, key: "problem-unknown-field" });
+      if (!["html", "css", "erwartet", "bearbeiten"].includes(key))
+        p.push({ path: `${path}.${key}`, key: "problem-unknown-field" });
     for (const key of ["html", "css"])
       if (typeof config[key] !== "string" || (config[key] as string).length > MAX_CODE)
         p.push({ path: `${path}.${key}`, key: "problem-html-code", params: { max: MAX_CODE } });
+    if (config["bearbeiten"] !== undefined && !["beides", "html", "css"].includes(config["bearbeiten"] as string))
+      p.push({ path: `${path}.bearbeiten`, key: "problem-html-edit" });
     const erwartet = config["erwartet"];
     if (!Array.isArray(erwartet) || erwartet.length < 1 || erwartet.length > 20)
       p.push({ path: `${path}.erwartet`, key: "problem-html-expect" });
@@ -204,6 +221,8 @@ export const html: World<HtmlConfig, HtmlState> = {
   commands: Object.fromEntries([...ELEMENTS, ...PROPERTIES].map((w) => [w, 0])),
   sensors: {},
   checks: {
+    // Checked on the code by the core (worlds/syntax.ts) before the DOM; here only so that challenges may name it.
+    "syntax-ok": (): Verdict => ({ ok: true }),
     "dom-passt": (s, c): Verdict =>
       s.dom === null ? { ok: false, why: { key: "fail-html-unchecked" } } : check(s.dom, c.erwartet),
   },

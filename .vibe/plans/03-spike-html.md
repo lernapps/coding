@@ -8,7 +8,7 @@ phase: code
 # prePushFailures: failed pre-push runs of this increment, written by the hook.
 prePushFailures: 0
 # failedChecks: failed rules and runs, written by lernapps check and the hooks.
-failedChecks: { checks-pass: 1 }
+failedChecks: { checks-pass: 2 }
 ---
 
 # Increment: spike-html
@@ -161,16 +161,16 @@ mehr Aufgaben, Playthroughs mit DOM, Autorenseite.
 
 ### Tasks
 
-- [ ] `git switch -c increment/<NN>-<short name>` from `main`. Commit this plan on it.
-- [ ] Load skill `lernapps-cli`. Update the app as its section "Update" says. Commit the update alone and fix its
+- [x] `git switch -c increment/<NN>-<short name>` from `main`. Commit this plan on it.
+- [x] Load skill `lernapps-cli`. Update the app as its section "Update" says. Commit the update alone and fix its
       findings before any content. The update replaces the `lernapps-*` skills: read again those you use.
-- [ ] Load skill `lernapps-interactive` and the content guide.
-- [ ] Syntaxprüfung HTML/CSS im Kern (Zeile und Grund, de/en), Prüfung syntax-ok im Schema, Zeilennummern, eigene Hilfe der Welt (allein)
-- [ ] syntaxfehler-finden: html-reparieren-1 (HTML-Tags) und html-reparieren-2 (CSS) mit Playthroughs (allein)
-- [ ] html-grundgeruest: html-geruest-1 und html-geruest-2 mit Playthroughs (allein)
-- [ ] html-attribute-und-links: html-link-1 und html-bild-1 (eingebautes Bild) mit Playthroughs (allein)
-- [ ] css: html-css-1 und html-css-2 (verdeckte Fälle: CSS auf andere Seiten) mit Playthroughs (allein)
-- [ ] Autorenseite für die Welt html (Beispiel, Schema-Doku in app.yaml) (allein)
+- [x] Load skill `lernapps-interactive` and the content guide.
+- [x] Syntaxprüfung HTML/CSS im Kern (Zeile und Grund, de/en), Prüfung syntax-ok im Schema, Zeilennummern, eigene Hilfe der Welt (allein)
+- [x] syntaxfehler-finden: html-reparieren-1 (HTML-Tags) und html-reparieren-2 (CSS) mit Playthroughs (allein)
+- [x] html-grundgeruest: html-geruest-1 und html-geruest-2 mit Playthroughs (allein)
+- [x] html-attribute-und-links: html-link-1 und html-bild-1 (eingebautes Bild) mit Playthroughs (allein)
+- [x] css: html-css-1 und html-css-2 (verdeckte Fälle: CSS auf andere Seiten) mit Playthroughs (allein)
+- [x] Autorenseite für die Welt html (Beispiel, Schema-Doku in app.yaml) (allein)
 <!-- tasks: slices (6 added): one per competency, as written in Plan -->
 - [ ] **Checkpoint:** the pattern page, after the first slice. A slice in a pattern the app already has: show it to
       the creator and go on. A new pattern: load skill `lernapps-learner-check`, do its learner check, fix what it

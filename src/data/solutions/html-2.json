@@ -1,0 +1,97 @@
+{
+  "html": "<h1>Wetter</h1>\n<p>Heute scheint die Sonne.</p>\n<p class=\"tipp\">Nimm eine Mütze mit!</p>\n",
+  "css": "h1 {\n  color: darkred;\n  font-size: 32px;\n}\n\np {\n  color: navy;\n}\n\n.tipp {\n  background-color: yellow;\n}\n",
+  "doms": [
+    {
+      "tag": "body",
+      "attrs": {},
+      "text": "",
+      "style": {
+        "color": "rgb(0, 0, 0)",
+        "background-color": "rgba(0, 0, 0, 0)",
+        "font-size": "16px",
+        "font-weight": "400",
+        "font-style": "normal",
+        "text-align": "start",
+        "text-decoration-line": "none",
+        "display": "block",
+        "border-style": "none",
+        "border-width": "0px",
+        "border-color": "rgb(0, 0, 0)",
+        "width": "1100px",
+        "margin": "8px",
+        "padding": "0px"
+      },
+      "children": [
+        {
+          "tag": "h1",
+          "attrs": {},
+          "text": "Wetter",
+          "style": {
+            "color": "rgb(139, 0, 0)",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "font-size": "32px",
+            "font-weight": "700",
+            "font-style": "normal",
+            "text-align": "start",
+            "text-decoration-line": "none",
+            "display": "block",
+            "border-style": "none",
+            "border-width": "0px",
+            "border-color": "rgb(139, 0, 0)",
+            "width": "1100px",
+            "margin": "21.44px",
+            "padding": "0px"
+          },
+          "children": []
+        },
+        {
+          "tag": "p",
+          "attrs": {},
+          "text": "Heute scheint die Sonne.",
+          "style": {
+            "color": "rgb(0, 0, 128)",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "font-size": "16px",
+            "font-weight": "400",
+            "font-style": "normal",
+            "text-align": "start",
+            "text-decoration-line": "none",
+            "display": "block",
+            "border-style": "none",
+            "border-width": "0px",
+            "border-color": "rgb(0, 0, 128)",
+            "width": "1100px",
+            "margin": "16px",
+            "padding": "0px"
+          },
+          "children": []
+        },
+        {
+          "tag": "p",
+          "attrs": {
+            "class": "tipp"
+          },
+          "text": "Nimm eine Mütze mit!",
+          "style": {
+            "color": "rgb(0, 0, 128)",
+            "background-color": "rgb(255, 255, 0)",
+            "font-size": "16px",
+            "font-weight": "400",
+            "font-style": "normal",
+            "text-align": "start",
+            "text-decoration-line": "none",
+            "display": "block",
+            "border-style": "none",
+            "border-width": "0px",
+            "border-color": "rgb(0, 0, 128)",
+            "width": "1100px",
+            "margin": "16px",
+            "padding": "0px"
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}

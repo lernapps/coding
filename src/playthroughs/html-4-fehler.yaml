@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Nur die Überschrift: Die nummerierte Liste fehlt.
+seed: 1
+route: html-4
+steps:
+  - inputs:
+      [
+        {
+          "kind": "action",
+          "name": "pruefen",
+          "value":
+            [
+              {
+                "tag": "body",
+                "attrs": {},
+                "text": "",
+                "style":
+                  {
+                    "color": "rgb(0, 0, 0)",
+                    "background-color": "rgba(0, 0, 0, 0)",
+                    "font-size": "16px",
+                    "font-weight": "400",
+                    "font-style": "normal",
+                    "text-align": "start",
+                    "text-decoration-line": "none",
+                    "display": "block",
+                    "border-style": "none",
+                    "border-width": "0px",
+                    "border-color": "rgb(0, 0, 0)",
+                    "width": "1100px",
+                    "margin": "8px",
+                    "padding": "0px",
+                  },
+                "children":
+                  [
+                    {
+                      "tag": "h2",
+                      "attrs": {},
+                      "text": "Tee kochen",
+                      "style":
+                        {
+                          "color": "rgb(0, 0, 0)",
+                          "background-color": "rgba(0, 0, 0, 0)",
+                          "font-size": "24px",
+                          "font-weight": "700",
+                          "font-style": "normal",
+                          "text-align": "start",
+                          "text-decoration-line": "none",
+                          "display": "block",
+                          "border-style": "none",
+                          "border-width": "0px",
+                          "border-color": "rgb(0, 0, 0)",
+                          "width": "1100px",
+                          "margin": "19.92px",
+                          "padding": "0px",
+                        },
+                      "children": [],
+                    },
+                  ],
+              },
+            ],
+        },
+      ]
+    state:
+      {
+        "solved": false,
+        "attempts": 1,
+        "verdict":
+          {
+            "ok": false,
+            "test": 1,
+            "why": { "key": "fail-html-count", "params": { "selektor": "ol li", "want": 3, "found": 0 } },
+          },
+      }
+    announce: "Es braucht mindestens 3× „ol li“. Gefunden: 0."

@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "id": "html-3",
+  "title": {
+    "de": "Ein Steckbrief",
+    "en": "A profile"
+  },
+  "task": {
+    "de": "Schreib einen Steckbrief über Kiko: eine Überschrift <h1> mit dem Text „Kiko“, einen Absatz <p> und eine Liste <ul> mit mindestens drei Punkten <li>.",
+    "en": "Write a profile of Kiko: a heading <h1> with the text “Kiko”, a paragraph <p> and a list <ul> with at least three items <li>."
+  },
+  "world": {
+    "type": "html",
+    "version": 1,
+    "config": {
+      "html": "<!-- Schreib hier deinen Steckbrief. -->\n",
+      "css": "",
+      "erwartet": [
+        {
+          "selektor": "h1",
+          "text": "Kiko"
+        },
+        {
+          "selektor": "p"
+        },
+        {
+          "selektor": "ul li",
+          "anzahl": 3
+        }
+      ],
+      "bearbeiten": "html"
+    }
+  },
+  "toolbox": ["h1", "p", "ul", "li"],
+  "start": null,
+  "limits": {},
+  "tests": [],
+  "checks": ["syntax-ok", "dom-passt"],
+  "hints": [
+    {
+      "de": "Eine Liste: <ul> öffnen, darin jeden Punkt als <li>…</li>, dann </ul>.",
+      "en": "A list: open <ul>, inside it each item as <li>…</li>, then </ul>."
+    },
+    {
+      "de": "Die Listenpunkte stehen im <ul>, nicht dahinter.",
+      "en": "The list items go inside the <ul>, not after it."
+    }
+  ],
+  "view": "text"
+}

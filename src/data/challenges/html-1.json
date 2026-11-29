@@ -2,52 +2,49 @@
   "format": 1,
   "id": "html-1",
   "title": {
-    "de": "Deine erste Webseite",
-    "en": "Your first web page"
+    "de": "Repariere das Rezept",
+    "en": "Repair the recipe"
   },
   "task": {
-    "de": "Färbe die Überschrift blau. Schreib unter den Absatz einen zweiten Absatz mit <p> und gib ihm die Klasse „wichtig“. Mach alles mit der Klasse „wichtig“ fett. Dann drück „Prüfen“.",
-    "en": "Colour the heading blue. Below the paragraph, write a second paragraph with <p> and give it the class “wichtig”. Make everything with the class “wichtig” bold. Then press “Check”."
+    "de": "Die Seite hat drei Schreibfehler. Drück „Prüfen“: Die Meldung nennt die Zeile und den Grund. Repariere einen Fehler nach dem anderen.",
+    "en": "The page has three writing mistakes. Press “Check”: the message names the line and the reason. Repair one mistake after the other."
   },
   "world": {
     "type": "html",
     "version": 1,
     "config": {
-      "html": "<h1>Mein Lieblingstier</h1>\n<p>Katzen schlafen viel.</p>\n",
-      "css": "h1 {\n  color: black;\n}\n",
+      "html": "<h1>Pfannkuchen</h2>\n<p>Du brauchst <strong>Mehl, Milch und Eier</p></strong>\n<p>Rühr alles zu einem Teig.\n",
+      "css": "",
       "erwartet": [
         {
           "selektor": "h1",
-          "stil": {
-            "color": "blue"
-          }
+          "text": "Pfannkuchen"
         },
         {
           "selektor": "p",
           "anzahl": 2
         },
         {
-          "selektor": "p.wichtig",
-          "stil": {
-            "font-weight": "bold"
-          }
+          "selektor": "p strong",
+          "text": "Mehl, Milch und Eier"
         }
-      ]
+      ],
+      "bearbeiten": "html"
     }
   },
-  "toolbox": ["h1", "p", "color", "font-weight"],
+  "toolbox": ["h1", "p", "strong"],
   "start": null,
   "limits": {},
   "tests": [],
-  "checks": ["dom-passt"],
+  "checks": ["syntax-ok", "dom-passt"],
   "hints": [
     {
-      "de": "Eine Farbe setzt du in CSS so: color: blue;",
-      "en": "In CSS you set a colour like this: color: blue;"
+      "de": "Ein Element beginnt mit dem Start-Tag <p> und endet mit dem End-Tag </p>. Beide haben denselben Namen.",
+      "en": "An element starts with the start tag <p> and ends with the end tag </p>. Both have the same name."
     },
     {
-      "de": "Ein Absatz mit Klasse: <p class=\"wichtig\">…</p>. In CSS wählst du ihn mit .wichtig { … } aus.",
-      "en": "A paragraph with a class: <p class=\"wichtig\">…</p>. In CSS you select it with .wichtig { … }."
+      "de": "Was zuletzt geöffnet wurde, wird zuerst geschlossen: <p><strong>…</strong></p>.",
+      "en": "What was opened last is closed first: <p><strong>…</strong></p>."
     }
   ],
   "view": "text"

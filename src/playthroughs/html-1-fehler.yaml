@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Der Startcode: Die Syntaxprüfung meldet den ersten Fehler mit Zeile und Grund, vor jeder Prüfung der Seite.
+seed: 1
+route: html-1
+steps:
+  - inputs:
+      [
+        {
+          "kind": "action",
+          "name": "pruefen",
+          "value": [{ "tag": "body", "attrs": {}, "text": "", "style": {}, "children": [] }],
+        },
+      ]
+    state:
+      {
+        "solved": false,
+        "attempts": 1,
+        "verdict":
+          {
+            "ok": false,
+            "test": 0,
+            "why":
+              { "key": "fail-syntax-html-mismatch", "params": { "line": 1, "tag": "h2", "open": "h1", "openLine": 1 } },
+          },
+      }
+    announce: "HTML, Zeile 1: </h2> passt nicht zu <h1> aus Zeile 1. Start-Tag und End-Tag brauchen denselben Namen."

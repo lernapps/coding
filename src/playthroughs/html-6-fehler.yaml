@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Ein typischer Fehler: Das Bild hat kein alt.
+seed: 1
+route: html-6
+steps:
+  - inputs:
+      [
+        {
+          "kind": "action",
+          "name": "code",
+          "value": { "html": "<h1>Das ist Kiko</h1>\n<img src=\"kiko.svg\">\n", "css": "" },
+        },
+        {
+          "kind": "action",
+          "name": "pruefen",
+          "value":
+            [
+              {
+                "tag": "body",
+                "attrs": {},
+                "text": "",
+                "style":
+                  {
+                    "color": "rgb(0, 0, 0)",
+                    "background-color": "rgba(0, 0, 0, 0)",
+                    "font-size": "16px",
+                    "font-weight": "400",
+                    "font-style": "normal",
+                    "text-align": "start",
+                    "text-decoration-line": "none",
+                    "display": "block",
+                    "border-style": "none",
+                    "border-width": "0px",
+                    "border-color": "rgb(0, 0, 0)",
+                    "width": "1100px",
+                    "margin": "8px",
+                    "padding": "0px",
+                  },
+                "children":
+                  [
+                    {
+                      "tag": "h1",
+                      "attrs": {},
+                      "text": "Das ist Kiko",
+                      "style":
+                        {
+                          "color": "rgb(0, 0, 0)",
+                          "background-color": "rgba(0, 0, 0, 0)",
+                          "font-size": "32px",
+                          "font-weight": "700",
+                          "font-style": "normal",
+                          "text-align": "start",
+                          "text-decoration-line": "none",
+                          "display": "block",
+                          "border-style": "none",
+                          "border-width": "0px",
+                          "border-color": "rgb(0, 0, 0)",
+                          "width": "1100px",
+                          "margin": "21.44px",
+                          "padding": "0px",
+                        },
+                      "children": [],
+                    },
+                    {
+                      "tag": "img",
+                      "attrs": { "src": "kiko.svg" },
+                      "text": "",
+                      "style":
+                        {
+                          "color": "rgb(0, 0, 0)",
+                          "background-color": "rgba(0, 0, 0, 0)",
+                          "font-size": "16px",
+                          "font-weight": "400",
+                          "font-style": "normal",
+                          "text-align": "start",
+                          "text-decoration-line": "none",
+                          "display": "inline",
+                          "border-style": "none",
+                          "border-width": "0px",
+                          "border-color": "rgb(0, 0, 0)",
+                          "width": "176px",
+                          "margin": "0px",
+                          "padding": "0px",
+                        },
+                      "children": [],
+                    },
+                  ],
+              },
+            ],
+        },
+      ]
+    state:
+      {
+        "solved": false,
+        "attempts": 1,
+        "verdict":
+          {
+            "ok": false,
+            "test": 1,
+            "why": { "key": "fail-html-attr-any", "params": { "selektor": "img", "name": "alt", "value": "*" } },
+          },
+      }
+    announce: "„img“ braucht das Attribut alt mit einem Wert."

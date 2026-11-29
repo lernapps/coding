@@ -73,7 +73,14 @@ export const labyrinth: World<LabyrinthConfig, LabyrinthState> = {
   command(s, c, name): LabyrinthState | Failure {
     if (name === "links") return { ...s, facing: turn(s.facing, -1) };
     if (name === "rechts") return { ...s, facing: turn(s.facing, 1) };
-    if (wall(s, c, 0)) return { fail: { key: "fail-wall", params: field(s) } };
+    if (wall(s, c, 0)) {
+      // Reaching the goal does not end the program (#495): if Kiko was there already, the feedback says so.
+      const passed = s.trail.some((k) => {
+        const [x, y] = k.split(",").map(Number);
+        return at(c, x ?? -1, y ?? -1) === "Z";
+      });
+      return { fail: { key: passed ? "fail-wall-after-goal" : "fail-wall", params: field(s) } };
+    }
     const [dx, dy] = DELTA[s.facing];
     const x = s.x + dx;
     const y = s.y + dy;

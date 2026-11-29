@@ -5,7 +5,8 @@
 import { computed, defineAsyncComponent, h, nextTick, onMounted, ref, watch } from "vue";
 import { announce, prefersReducedMotion } from "@lernapps/tooling/a11y";
 import type { Input, Json } from "@lernapps/app-templates/interactive";
-import { configAt, testCount } from "../core/challenge.ts";
+import { configAt, testCount, type Challenge } from "../core/challenge.ts";
+import type { HtmlConfig } from "../core/worlds/html.ts";
 import type { State } from "../core/index.ts";
 import { currentBlock } from "../core/interpreter.ts";
 import type { Program } from "../core/ir.ts";
@@ -126,6 +127,17 @@ const wrongField = computed(() => {
   const py = why.params?.["py"];
   return typeof px === "number" && typeof py === "number" ? `${px - 1},${py - 1}` : null;
 });
+/** World html: the start code, what learners may change, and the hidden test pages (HTML only). */
+const htmlConfig = computed(() =>
+  c.value?.world.type === "html" ? (c.value.world.config as unknown as HtmlConfig) : null,
+);
+const htmlStart = computed(() => ({ html: htmlConfig.value?.html ?? "", css: htmlConfig.value?.css ?? "" }));
+const htmlOnly = computed(() => htmlConfig.value?.bearbeiten ?? "beides");
+const htmlPages = computed(() =>
+  c.value === null || htmlConfig.value === null
+    ? []
+    : c.value.tests.map((_, i) => (configAt(c.value as Challenge, i + 2) as unknown as HtmlConfig).html),
+);
 /** The pictures to choose from on the puzzle shown, and the one chosen (turtle). */
 const pictures = computed(() =>
   predicting.value && c.value !== null && c.value.world.type === "turtle"
@@ -176,6 +188,7 @@ const highlight = computed(() =>
 const verdictText = computed(() => {
   const v = props.state.verdict;
   if (v === null) return "";
+  if (v.ok && c.value?.world.type === "html") return t("solved-html");
   if (v.ok && predicting.value)
     return tests.value > 1
       ? tests.value === 2
@@ -189,6 +202,7 @@ const verdictText = computed(() => {
         ? t("solved-all", { count: tests.value })
         : t(`solved-${c.value?.world.type ?? "labyrinth"}` as Key);
   const why = say(v.why ?? ({ key: "fail-limit" } as Msg));
+  if (c.value?.world.type === "html") return v.test > 1 ? t("failed-hidden", { why }) : why;
   return v.test === 0 || tests.value === 1 ? why : t("failed-test", { n: v.test, why });
 });
 /** Explanations of the blocks of this task that are more than a command. */
@@ -371,6 +385,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             <li>{{ t("help-robot") }}</li>
             <li>{{ t(`help-map-${c.world.type}` as Key) }}</li>
             <li>{{ t("help-run") }}</li>
+            <li v-if="c.toolbox.length > 6">{{ t("help-categories") }}</li>
             <li>{{ t("help-keys") }}</li>
           </ul>
         </details>
@@ -382,12 +397,24 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
         </details>
       </header>
       <div v-if="c.world.type === 'html' && state.code !== null" class="html-task">
+        <details class="help" :open="firstOfWorld">
+          <summary>{{ t("help-html") }}</summary>
+          <ul>
+            <li>{{ t("help-html-write") }}</li>
+            <li>{{ t("help-html-check") }}</li>
+            <li>{{ t("help-html-syntax") }}</li>
+            <li>{{ t("help-html-safe") }}</li>
+            <li>{{ t("help-html-keys") }}</li>
+          </ul>
+        </details>
         <HtmlWorkbench
           :code="state.code"
-          :start="{ html: (c.world.config as any).html, css: (c.world.config as any).css }"
+          :start="htmlStart"
+          :only="htmlOnly"
+          :pages="htmlPages"
           :lang="lang"
           @code="(code) => act('code', code)"
-          @check="(dom) => act('pruefen', dom as unknown as Json)"
+          @check="(doms) => act('pruefen', doms as unknown as Json)"
         />
         <div v-if="state.verdict !== null" class="verdict" :class="state.verdict.ok ? 'ok' : 'fail'">
           <p>{{ verdictText }}</p>

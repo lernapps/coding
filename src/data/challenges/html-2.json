@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "id": "html-2",
+  "title": {
+    "de": "Repariere die Farben",
+    "en": "Repair the colours"
+  },
+  "task": {
+    "de": "Im CSS stecken drei Schreibfehler, deshalb sieht die Seite falsch aus. Drück „Prüfen“ und repariere einen Fehler nach dem anderen. Das HTML bleibt, wie es ist.",
+    "en": "There are three writing mistakes in the CSS, so the page looks wrong. Press “Check” and repair one mistake after the other. The HTML stays as it is."
+  },
+  "world": {
+    "type": "html",
+    "version": 1,
+    "config": {
+      "html": "<h1>Wetter</h1>\n<p>Heute scheint die Sonne.</p>\n<p class=\"tipp\">Nimm eine Mütze mit!</p>\n",
+      "css": "h1 {\n  color: darkred\n  font-size: 32px;\n}\n\np {\n  color navy;\n}\n\n.tipp {\n  background-color: yellow;\n",
+      "erwartet": [
+        {
+          "selektor": "h1",
+          "stil": {
+            "color": "darkred",
+            "font-size": "32px"
+          }
+        },
+        {
+          "selektor": "p",
+          "anzahl": 2,
+          "stil": {
+            "color": "navy"
+          }
+        },
+        {
+          "selektor": "p.tipp",
+          "stil": {
+            "background-color": "yellow"
+          }
+        }
+      ],
+      "bearbeiten": "css"
+    }
+  },
+  "toolbox": ["color", "font-size", "background-color"],
+  "start": null,
+  "limits": {},
+  "tests": [],
+  "checks": ["syntax-ok", "dom-passt"],
+  "hints": [
+    {
+      "de": "Jede Eigenschaft hat die Form „name: wert;“, mit Doppelpunkt und Semikolon.",
+      "en": "Each property has the form “name: value;”, with a colon and a semicolon."
+    },
+    {
+      "de": "Jede Regel beginnt mit { und endet mit }.",
+      "en": "Each rule starts with { and ends with }."
+    }
+  ],
+  "view": "text"
+}

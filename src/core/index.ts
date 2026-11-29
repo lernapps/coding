@@ -27,6 +27,7 @@ import {
 } from "./prediction.ts";
 import { worldOf } from "./worlds/index.ts";
 import { check as checkDom, MAX_CODE, type HtmlConfig, type Node } from "./worlds/html.ts";
+import { syntaxError } from "./worlds/syntax.ts";
 import { BUILT_IN, ROUTES } from "../data/index.ts";
 
 export type Phase = "edit" | "running" | "paused" | "done";
@@ -249,20 +250,34 @@ function stepHtml(state: State, c: Challenge, name: string, value: Json | undefi
     const css = v?.["css"];
     if (typeof html !== "string" || typeof css !== "string" || html.length > MAX_CODE || css.length > MAX_CODE)
       return state;
-    return { ...state, code: { html, css }, verdict: null, phase: "edit" };
+    // What the challenge does not let learners change stays as it is.
+    const only = (c.world.config as unknown as HtmlConfig).bearbeiten ?? "beides";
+    const code = {
+      html: only === "css" ? (state.code?.html ?? html) : html,
+      css: only === "html" ? (state.code?.css ?? css) : css,
+    };
+    return { ...state, code, verdict: null, phase: "edit" };
   }
   if (name === "pruefen") {
-    const dom = domOf(value);
-    if (dom === null) return state;
-    const verdict = checkDom(dom, (c.world.config as unknown as HtmlConfig).erwartet);
-    const why = verdict.ok ? {} : { why: verdict.why };
-    return {
+    // One DOM per test case: the page of the learner, then (CSS only) the hidden pages with the learner's CSS.
+    const doms = (Array.isArray(value) ? value : [value]).map((v) => domOf(v));
+    if (doms.length !== testCount(c) || doms.some((d) => d === null) || state.code === null) return state;
+    const failed = (test: number, why: Msg): State => ({
       ...state,
       attempts: state.attempts + 1,
       phase: "done",
-      verdict: { ok: verdict.ok, test: 1, ...why },
-      solved: state.solved || verdict.ok,
-    };
+      verdict: { ok: false, test, why },
+      results: [],
+    });
+    if (c.checks.includes("syntax-ok")) {
+      const error = syntaxError(state.code.html, state.code.css);
+      if (error !== null) return failed(0, error.why);
+    }
+    for (let n = 1; n <= testCount(c); n++) {
+      const verdict = checkDom(doms[n - 1] as Node, (configAt(c, n) as unknown as HtmlConfig).erwartet);
+      if (!verdict.ok) return failed(n, verdict.why);
+    }
+    return { ...state, attempts: state.attempts + 1, phase: "done", verdict: { ok: true, test: 1 }, solved: true };
   }
   return state;
 }

@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "html-4",
+  "title": {
+    "de": "Schritt für Schritt",
+    "en": "Step by step"
+  },
+  "task": {
+    "de": "Schreib eine Anleitung: eine Überschrift <h2> und eine nummerierte Liste <ol> mit drei Schritten. Im zweiten Schritt soll ein wichtiges Wort fett sein: <strong> im Listenpunkt.",
+    "en": "Write instructions: a heading <h2> and a numbered list <ol> with three steps. In the second step one important word should be bold: <strong> inside the list item."
+  },
+  "world": {
+    "type": "html",
+    "version": 1,
+    "config": {
+      "html": "<h2>Tee kochen</h2>\n",
+      "css": "",
+      "erwartet": [
+        {
+          "selektor": "h2"
+        },
+        {
+          "selektor": "ol li",
+          "anzahl": 3
+        },
+        {
+          "selektor": "ol li strong"
+        }
+      ],
+      "bearbeiten": "html"
+    }
+  },
+  "toolbox": ["h2", "ol", "li", "strong"],
+  "start": null,
+  "limits": {},
+  "tests": [],
+  "checks": ["syntax-ok", "dom-passt"],
+  "hints": [
+    {
+      "de": "<ol> ist eine Liste mit Nummern; die Punkte heißen auch hier <li>.",
+      "en": "<ol> is a list with numbers; its items are also called <li>."
+    },
+    {
+      "de": "Das fette Wort steht im Listenpunkt: <li>Gieß <strong>heißes</strong> Wasser auf.</li>",
+      "en": "The bold word is inside the list item: <li>Pour <strong>hot</strong> water.</li>"
+    }
+  ],
+  "view": "text"
+}

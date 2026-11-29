@@ -877,7 +877,7 @@ path: src/core/prediction.ts
 
 ### Worlds
 
-The kinds of task, each a pure module by type and version (labyrinth 1, turtle 1, html 1 as a spike: learners write HTML and CSS, the UI sends a snapshot of the preview's DOM and the world checks it by selectors and computed styles; the turtle compares pictures on a grid with a tolerance of 2 units, its target pictures at most 200 lines). Old versions stay so that old links keep working; the views are in the UI (`dec-world-view-apart`).
+The kinds of task, each a pure module by type and version (labyrinth 1, turtle 1, html 1: learners write HTML and CSS, the core checks their syntax on the text (`syntax.ts`, line and reason), then the UI sends a snapshot of the preview's DOM (and of hidden test pages) and the world checks it by selectors and computed styles; the turtle compares pictures on a grid with a tolerance of 2 units, its target pictures at most 200 lines). Old versions stay so that old links keep working; the views are in the UI (`dec-world-view-apart`).
 
 ```arc42
 :::building-block

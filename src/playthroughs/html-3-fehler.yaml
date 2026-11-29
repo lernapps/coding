@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Noch nichts geschrieben: Die Seite hat keine Überschrift.
+seed: 1
+route: html-3
+steps:
+  - inputs:
+      [
+        {
+          "kind": "action",
+          "name": "pruefen",
+          "value": [{ "tag": "body", "attrs": {}, "text": "", "style": {}, "children": [] }],
+        },
+      ]
+    state:
+      {
+        "solved": false,
+        "attempts": 1,
+        "verdict":
+          {
+            "ok": false,
+            "test": 1,
+            "why": { "key": "fail-html-count", "params": { "selektor": "h1", "want": 1, "found": 0 } },
+          },
+      }
+    announce: "Es braucht mindestens 1× „h1“. Gefunden: 0."

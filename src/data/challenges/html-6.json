@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "html-6",
+  "title": {
+    "de": "Ein Bild",
+    "en": "A picture"
+  },
+  "task": {
+    "de": "Füg unter der Überschrift das Bild kiko.svg ein: mit <img> und den Attributen src und alt. In alt beschreibst du das Bild für Menschen, die es nicht sehen.",
+    "en": "Insert the picture kiko.svg below the heading: with <img> and the attributes src and alt. In alt you describe the picture for people who cannot see it."
+  },
+  "world": {
+    "type": "html",
+    "version": 1,
+    "config": {
+      "html": "<h1>Das ist Kiko</h1>\n",
+      "css": "",
+      "erwartet": [
+        {
+          "selektor": "img",
+          "attribut": {
+            "src": "kiko.svg",
+            "alt": "*"
+          }
+        }
+      ],
+      "bearbeiten": "html"
+    }
+  },
+  "toolbox": ["h1", "img"],
+  "start": null,
+  "limits": {},
+  "tests": [],
+  "checks": ["syntax-ok", "dom-passt"],
+  "hints": [
+    {
+      "de": "<img> hat kein End-Tag: <img src=\"kiko.svg\" alt=\"…\">.",
+      "en": "<img> has no end tag: <img src=\"kiko.svg\" alt=\"…\">."
+    },
+    {
+      "de": "In alt steht, was man auf dem Bild sieht, zum Beispiel „Ein kleiner Roboter“.",
+      "en": "alt says what you see in the picture, for example “A small robot”."
+    }
+  ],
+  "view": "text"
+}

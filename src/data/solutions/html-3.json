@@ -1,0 +1,162 @@
+{
+  "html": "<h1>Kiko</h1>\n<p>Kiko ist ein kleiner Roboter.</p>\n<ul>\n  <li>läuft durch Labyrinthe</li>\n  <li>malt Bilder</li>\n  <li>dreht sich nach links und rechts</li>\n</ul>\n",
+  "css": "",
+  "doms": [
+    {
+      "tag": "body",
+      "attrs": {},
+      "text": "",
+      "style": {
+        "color": "rgb(0, 0, 0)",
+        "background-color": "rgba(0, 0, 0, 0)",
+        "font-size": "16px",
+        "font-weight": "400",
+        "font-style": "normal",
+        "text-align": "start",
+        "text-decoration-line": "none",
+        "display": "block",
+        "border-style": "none",
+        "border-width": "0px",
+        "border-color": "rgb(0, 0, 0)",
+        "width": "1100px",
+        "margin": "8px",
+        "padding": "0px"
+      },
+      "children": [
+        {
+          "tag": "h1",
+          "attrs": {},
+          "text": "Kiko",
+          "style": {
+            "color": "rgb(0, 0, 0)",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "font-size": "32px",
+            "font-weight": "700",
+            "font-style": "normal",
+            "text-align": "start",
+            "text-decoration-line": "none",
+            "display": "block",
+            "border-style": "none",
+            "border-width": "0px",
+            "border-color": "rgb(0, 0, 0)",
+            "width": "1100px",
+            "margin": "21.44px",
+            "padding": "0px"
+          },
+          "children": []
+        },
+        {
+          "tag": "p",
+          "attrs": {},
+          "text": "Kiko ist ein kleiner Roboter.",
+          "style": {
+            "color": "rgb(0, 0, 0)",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "font-size": "16px",
+            "font-weight": "400",
+            "font-style": "normal",
+            "text-align": "start",
+            "text-decoration-line": "none",
+            "display": "block",
+            "border-style": "none",
+            "border-width": "0px",
+            "border-color": "rgb(0, 0, 0)",
+            "width": "1100px",
+            "margin": "16px",
+            "padding": "0px"
+          },
+          "children": []
+        },
+        {
+          "tag": "ul",
+          "attrs": {},
+          "text": "",
+          "style": {
+            "color": "rgb(0, 0, 0)",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "font-size": "16px",
+            "font-weight": "400",
+            "font-style": "normal",
+            "text-align": "start",
+            "text-decoration-line": "none",
+            "display": "block",
+            "border-style": "none",
+            "border-width": "0px",
+            "border-color": "rgb(0, 0, 0)",
+            "width": "1060px",
+            "margin": "16px",
+            "padding": "0px"
+          },
+          "children": [
+            {
+              "tag": "li",
+              "attrs": {},
+              "text": "läuft durch Labyrinthe",
+              "style": {
+                "color": "rgb(0, 0, 0)",
+                "background-color": "rgba(0, 0, 0, 0)",
+                "font-size": "16px",
+                "font-weight": "400",
+                "font-style": "normal",
+                "text-align": "start",
+                "text-decoration-line": "none",
+                "display": "list-item",
+                "border-style": "none",
+                "border-width": "0px",
+                "border-color": "rgb(0, 0, 0)",
+                "width": "1060px",
+                "margin": "0px",
+                "padding": "0px"
+              },
+              "children": []
+            },
+            {
+              "tag": "li",
+              "attrs": {},
+              "text": "malt Bilder",
+              "style": {
+                "color": "rgb(0, 0, 0)",
+                "background-color": "rgba(0, 0, 0, 0)",
+                "font-size": "16px",
+                "font-weight": "400",
+                "font-style": "normal",
+                "text-align": "start",
+                "text-decoration-line": "none",
+                "display": "list-item",
+                "border-style": "none",
+                "border-width": "0px",
+                "border-color": "rgb(0, 0, 0)",
+                "width": "1060px",
+                "margin": "0px",
+                "padding": "0px"
+              },
+              "children": []
+            },
+            {
+              "tag": "li",
+              "attrs": {},
+              "text": "dreht sich nach links und rechts",
+              "style": {
+                "color": "rgb(0, 0, 0)",
+                "background-color": "rgba(0, 0, 0, 0)",
+                "font-size": "16px",
+                "font-weight": "400",
+                "font-style": "normal",
+                "text-align": "start",
+                "text-decoration-line": "none",
+                "display": "list-item",
+                "border-style": "none",
+                "border-width": "0px",
+                "border-color": "rgb(0, 0, 0)",
+                "width": "1060px",
+                "margin": "0px",
+                "padding": "0px"
+              },
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

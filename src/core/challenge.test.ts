@@ -28,6 +28,20 @@ describe("built-in challenges", () => {
   }
 });
 
+describe("labyrinth", () => {
+  it("says that Kiko was at the goal already when it runs on into a wall (#495)", () => {
+    const fw = { s: "cmd", name: "vorwaerts", args: [] } as const;
+    const program = { main: [{ s: "repeat", times: { e: "num", value: 5 }, body: [fw] }] } as never;
+    const run = runToEnd(
+      program,
+      labyrinth as never,
+      { map: ["######", "#S.Z.#", "######"], facing: "east" } as never,
+      100,
+    );
+    expect(run.why).toEqual({ key: "fail-wall-after-goal", params: { x: 5, y: 2 } });
+  });
+});
+
 describe("challenge validation", () => {
   const good = BUILT_IN["labyrinth-1"];
   it("names the field of a problem", () => {
