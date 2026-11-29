@@ -1,4 +1,4 @@
-// source: 8b0f7c8d5edcd738
+// source: db52a8b1eca6e0ee
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -15,7 +15,7 @@ function translator(messages, locale = "de-DE") {
 // src/core/fits.ts
 /** The range of the number in "wiederhole … mal". */
 var REPEAT_RANGE = [1, 99];
-function fitProblems(program, world, path) {
+function fitProblems(program, world, path, text = false) {
   const problems = [];
   const bad = (at, name) => {
     problems.push(
@@ -32,6 +32,7 @@ function fitProblems(program, world, path) {
     );
   };
   const literal = (e, [min, max], at) => {
+    if (text && e.e !== "num") return number(e, at);
     if (e.e !== "num" || !Number.isFinite(e.value) || e.value < min || e.value > max)
       problems.push({
         path: at,
@@ -42,9 +43,25 @@ function fitProblems(program, world, path) {
         },
       });
   };
+  const number = (e, at) => {
+    if (e.e === "num" || e.e === "var") return;
+    if (e.e === "arith") {
+      number(e.a, `${at}.a`);
+      return number(e.b, `${at}.b`);
+    }
+    bad(at);
+  };
   const expr = (e, at) => {
     if (e.e === "empty") return;
     if (e.e === "not") return expr(e.a, `${at}.a`);
+    if (text && (e.e === "and" || e.e === "or")) {
+      expr(e.a, `${at}.a`);
+      return expr(e.b, `${at}.b`);
+    }
+    if (text && e.e === "cmp") {
+      number(e.a, `${at}.a`);
+      return number(e.b, `${at}.b`);
+    }
     if (e.e === "sense" && e.name in world.sensors && e.args.length === 0) return;
     bad(at, e.e === "sense" ? e.name : void 0);
   };
@@ -69,6 +86,9 @@ function fitProblems(program, world, path) {
           block(s.then, `${here}.then`);
           if (s.else !== void 0) block(s.else, `${here}.else`);
           return;
+        case "set":
+          if (text) return number(s.value, `${here}.value`);
+          return bad(here);
         default:
           return bad(here);
       }
@@ -415,11 +435,23 @@ function evaluate(e, run, world, config) {
       });
     case "var": {
       const v = lookup(run, e.name);
-      if (v === void 0)
-        throw new RunError({
-          key: "fail-unknown-variable",
-          params: { name: e.name },
-        });
+      if (v === void 0) {
+        const near = Object.keys(run.vars).find((k) => close(k, e.name));
+        throw new RunError(
+          near === void 0
+            ? {
+                key: "fail-unknown-variable",
+                params: { name: e.name },
+              }
+            : {
+                key: "fail-unknown-variable-typo",
+                params: {
+                  name: e.name,
+                  known: near,
+                },
+              },
+        );
+      }
       return v;
     }
     case "sense":
@@ -460,6 +492,19 @@ function evaluate(e, run, world, config) {
       }[e.op];
     }
   }
+}
+/** Whether two names differ in at most two letters (a typo: one missing, added, swapped or wrong). */
+function close(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return false;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      const row = d[i];
+      const up = d[i - 1];
+      row[j] = Math.min((up[j] ?? 0) + 1, (row[j - 1] ?? 0) + 1, (up[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+  return (d[a.length][b.length] ?? 9) <= 2;
 }
 function lookup(run, name) {
   for (let i = run.frames.length - 1; i >= 0; i--) {
@@ -516,6 +561,14 @@ function advance(start, program, world, config, limit) {
       switch (s.s) {
         case "repeat": {
           const n = Number(evaluate(s.times, run, world, config));
+          if (!Number.isFinite(n) || n > 100)
+            throw new RunError({
+              key: "fail-value-times",
+              params: {
+                value: String(n),
+                max: 100,
+              },
+            });
           if (n >= 1 && s.body.length > 0)
             run.frames.push({
               body: s.body,
@@ -550,6 +603,14 @@ function advance(start, program, world, config, limit) {
         }
         case "set": {
           const value = Number(evaluate(s.value, run, world, config));
+          if (!Number.isFinite(value) || Math.abs(value) > 1e6)
+            throw new RunError({
+              key: "fail-value-big",
+              params: {
+                name: s.name,
+                max: 1e6,
+              },
+            });
           const frame = [...run.frames].reverse().find((f) => f.loop?.k === "proc" && s.name in f.loop.vars);
           if (frame?.loop?.k === "proc")
             frame.loop = {
@@ -560,7 +621,7 @@ function advance(start, program, world, config, limit) {
               },
             };
           else run.vars[s.name] = value;
-          continue;
+          return run;
         }
         case "call": {
           const proc = program.procs?.find((p) => p.name === s.name);
@@ -591,6 +652,19 @@ function advance(start, program, world, config, limit) {
               params: { name: s.name },
             });
           const args = s.args.map((a) => Number(evaluate(a, run, world, config)));
+          args.forEach((value, i) => {
+            const [min, max] = world.ranges?.[s.name]?.[i] ?? [-1e6, 1e6];
+            if (!Number.isFinite(value) || value < min || value > max)
+              throw new RunError({
+                key: "fail-value-range",
+                params: {
+                  block: s.name,
+                  value: String(value),
+                  min,
+                  max,
+                },
+              });
+          });
           const next = world.command(run.world, config, s.name, args);
           run.commands++;
           if (isFailure(next))
@@ -1533,6 +1607,8 @@ var LANGUAGES = ["de", "en"];
 var MAX_LINK = 2e3;
 /** Blocks of the workshop, in every world. */
 var CONTROL_BLOCKS = ["wiederhole", "solange", "wenn", "wenn-sonst", "nicht"];
+/** What only the text knows (no block of its own yet): variables, calculating, comparing. */
+var TEXT_BLOCKS = ["setze", "variable", "rechne", "vergleich"];
 var ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** A path on lernapps.net, with an optional query; no fragment (the workshop adds #werkstatt=…). */
 var BACK_URL = /^\/[a-z0-9/-]*\/(\?[a-z0-9=&-]*)?$/;
@@ -1606,7 +1682,8 @@ function viewProblems(value, world) {
     else {
       const syntax = programProblems(v["programm"], "vorlage.programm");
       p.push(...syntax);
-      if (syntax.length === 0 && world !== void 0) p.push(...fitProblems(v["programm"], world, "vorlage.programm"));
+      if (syntax.length === 0 && world !== void 0)
+        p.push(...fitProblems(v["programm"], world, "vorlage.programm", value["view"] === "text"));
     }
   }
   const checks = Array.isArray(value["checks"]) ? value["checks"] : [];
@@ -1680,7 +1757,14 @@ function challengeProblems(value) {
     p.push(...(world?.configProblems(w["config"], "world.config") ?? []));
   }
   const known =
-    world === void 0 ? [] : [...CONTROL_BLOCKS, ...Object.keys(world.commands), ...Object.keys(world.sensors)];
+    world === void 0
+      ? []
+      : [
+          ...CONTROL_BLOCKS,
+          ...(value["view"] === "text" ? TEXT_BLOCKS : []),
+          ...Object.keys(world.commands),
+          ...Object.keys(world.sensors),
+        ];
   const toolbox = value["toolbox"];
   if (!Array.isArray(toolbox) || toolbox.length < 1 || toolbox.length > 30)
     p.push({
@@ -1699,7 +1783,8 @@ function challengeProblems(value) {
   if (value["start"] !== null && value["start"] !== void 0) {
     const syntax = programProblems(value["start"], "start");
     p.push(...syntax);
-    if (syntax.length === 0 && world !== void 0) p.push(...fitProblems(value["start"], world, "start"));
+    if (syntax.length === 0 && world !== void 0)
+      p.push(...fitProblems(value["start"], world, "start", value["view"] === "text"));
   }
   const limits = value["limits"];
   if (!isObject(limits))
@@ -1759,7 +1844,9 @@ function challengeProblems(value) {
         (WORKSHOP_CHECKS.includes(c) ||
           (world !== void 0 && c in world.checks) ||
           (c.startsWith("benutzt-block:") && known.includes(c.slice(14))) ||
-          /^hoechstens-geaendert:[1-9]\d?$/.test(c));
+          /^hoechstens-geaendert:[1-9]\d?$/.test(c) ||
+          /^wert:[a-z_]\w*=\d+$/.test(c) ||
+          (/^zaehlt-felder:[a-z_]\w*$/.test(c) && world?.id === "labyrinth"));
       if (world !== void 0 && !ok)
         p.push({
           path: `checks[${i}]`,
@@ -1831,6 +1918,34 @@ function judgeRun(c, world, n, run) {
       return {
         ok: false,
         why: verdict.why,
+      };
+  }
+  for (const name of c.checks) {
+    const fixed = /^wert:([a-z_]\w*)=(\d+)$/.exec(name);
+    const fields = /^zaehlt-felder:([a-z_]\w*)$/.exec(name);
+    const variable = fixed?.[1] ?? fields?.[1];
+    if (variable === void 0) continue;
+    const want = fixed !== null ? Number(fixed[2]) : (run.world.trail?.length ?? 1) - 1;
+    const got = run.vars[variable];
+    if (got === void 0)
+      return {
+        ok: false,
+        why: {
+          key: "fail-variable-missing",
+          params: { name: variable },
+        },
+      };
+    if (got !== want)
+      return {
+        ok: false,
+        why: {
+          key: fixed !== null ? "fail-variable-value" : "fail-variable-fields",
+          params: {
+            name: variable,
+            want,
+            got,
+          },
+        },
       };
   }
   return { ok: true };
@@ -1999,7 +2114,11 @@ var GERMAN = {
   oder: "or",
 };
 /** Words of Python a counter may not be named. */
-var KEYWORDS = new Set("for in range while if else elif not and or pass True False None def return print".split(" "));
+var KEYWORDS = new Set(
+  "False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print range".split(
+    " ",
+  ),
+);
 /** The longest text the workshop reads. */
 var MAX_TEXT = 4e3;
 /** The most times a counting loop may run (as the number field of the block). */
@@ -2052,6 +2171,8 @@ function parse(text, v) {
     });
     if ((lines[0]?.indent ?? 0) > 0) fail(lines[0].n, "fail-text-indent");
     let at = 0;
+    /** The names of the counters of the loops (they count, but the workshop does not give them a value). */
+    const counters = /* @__PURE__ */ new Set();
     const block = (indent) => {
       const out = [];
       while (at < lines.length) {
@@ -2081,18 +2202,17 @@ function parse(text, v) {
       if (capital !== null) fail(line.n, "fail-text-capital", { kw: (capital[1] ?? "").toLowerCase() });
       if (/^for\b/.test(t)) {
         allow(line.n, "wiederhole", "for");
-        const m = /^([A-Za-z_]\w*)\s+in\s+range\s*\(\s*(0|[1-9]\d*)\s*\)$/.exec(head("for"));
+        const m = /^([A-Za-z_]\w*)\s+in\s+range\s*\((.+)\)$/.exec(head("for"));
         if (m === null) fail(line.n, "fail-text-for");
         const counter = m?.[1] ?? "";
         if (KEYWORDS.has(counter) || irOf(counter) !== void 0) fail(line.n, "fail-text-counter", { fn: counter });
-        const times = Number(m?.[2]);
-        if (times < 1 || times > MAX_REPEAT) fail(line.n, "fail-text-times", { max: MAX_REPEAT });
+        counters.add(counter);
+        const times = expression(m?.[2] ?? "", line.n, "number");
+        if (times.e === "num" && (times.value < 1 || times.value > MAX_REPEAT))
+          fail(line.n, "fail-text-times", { max: MAX_REPEAT });
         return {
           s: "repeat",
-          times: {
-            e: "num",
-            value: times,
-          },
+          times,
           body: inner(line),
           id,
         };
@@ -2136,6 +2256,54 @@ function parse(text, v) {
       if (/^elif\b/.test(t)) fail(line.n, "fail-text-elif");
       if (/^else\b/.test(t)) fail(line.n, before.at(-1)?.s === "if" ? "fail-text-else-indent" : "fail-text-else");
       if (t === "pass") return null;
+      const set = /^([\p{L}_][\p{L}\p{N}_]*)\s*(\+=|-=|\*=|=)(?!=)\s*(.*)$/u.exec(t);
+      if (set !== null) {
+        allow(line.n, "setze", "=");
+        const name = set[1] ?? "";
+        if (/^\+/.test(set[3] ?? "") && set[2] === "=") fail(line.n, "fail-text-plus-equals", { fn: name });
+        if (
+          /^[A-Za-z_]\w*$/.test(name) &&
+          name !== name.toLowerCase() &&
+          !KEYWORDS.has(name) &&
+          irOf(name.toLowerCase()) === void 0
+        )
+          fail(line.n, "fail-text-variable-lower", {
+            fn: name,
+            fnRight: name.toLowerCase(),
+          });
+        if (!/^[a-z_]\w*$/.test(name) || KEYWORDS.has(name) || irOf(name) !== void 0 || counters.has(name))
+          fail(line.n, "fail-text-variable-name", { fn: name });
+        if ((set[3] ?? "") === "") fail(line.n, "fail-text-number-expected");
+        const value = expression(set[3] ?? "", line.n, "number");
+        if (set[2] === "=")
+          return {
+            s: "set",
+            name,
+            value,
+            id,
+          };
+        allow(line.n, "rechne", set[2] ?? "");
+        return {
+          s: "set",
+          name,
+          value: {
+            e: "arith",
+            op: set[2] === "+=" ? "+" : set[2] === "-=" ? "-" : "*",
+            a: {
+              e: "var",
+              name,
+            },
+            b: value,
+          },
+          id,
+        };
+      }
+      if (
+        v.toolbox.includes("setze") &&
+        /^[a-z_]\w*\s*(\+|-|\*|==|=)/.test(t) &&
+        irOf(/^\w+/.exec(t)?.[0] ?? "") === void 0
+      )
+        fail(line.n, "fail-text-assign");
       return command(t, line.n, id);
     };
     const allow = (n, block, word) => {
@@ -2193,34 +2361,37 @@ function parse(text, v) {
               min,
               max,
             });
-          if (!/^(0|[1-9]\d*)$/.test(a)) fail(n, "fail-text-number", { fn: name });
-          const value = Number(a);
-          if (value < min || value > max)
+          if (/^\d+[.,]\d*$|^\d+\s*[a-z%°]+$|^0\d+$/i.test(a)) fail(n, "fail-text-number", { fn: name });
+          const e = expression(a, n, "number");
+          if (e.e === "num" && (e.value < min || e.value > max))
             fail(n, "fail-text-range", {
               fn: name,
               min,
               max,
             });
-          return {
-            e: "num",
-            value,
-          };
+          return e;
         }),
         id,
       };
     };
-    const condition = (src, n) => {
-      const tokens = src.match(/\(|\)|[A-Za-z_]\w*|\S/g) ?? [];
+    /** Whether an expression is a question (yes or no) or a number. */
+    const isQuestion = (e) => e.e === "sense" || e.e === "not" || e.e === "and" || e.e === "or" || e.e === "cmp";
+    /** An expression: a question (`want` "question") or a number (`want` "number"). */
+    const expression = (src, n, want) => {
+      if (/(^|[^=!<>])=([^=]|$)/.test(src)) fail(n, "fail-text-equals");
+      const tokens = src.match(/\d+|==|!=|<=|>=|[A-Za-z_]\w*|\S/g) ?? [];
       let k = 0;
       const peek = () => tokens[k];
+      const question = (e) => (isQuestion(e) ? e : fail(n, "fail-text-condition"));
+      const number = (e) => (isQuestion(e) ? fail(n, "fail-text-number-expected") : e);
       const or = () => {
         let a = and();
         while (peek() === "or") {
           k++;
           a = {
             e: "or",
-            a,
-            b: and(),
+            a: question(a),
+            b: question(and()),
           };
         }
         return a;
@@ -2231,8 +2402,8 @@ function parse(text, v) {
           k++;
           a = {
             e: "and",
-            a,
-            b: not(),
+            a: question(a),
+            b: question(not()),
           };
         }
         return a;
@@ -2243,10 +2414,62 @@ function parse(text, v) {
           allow(n, "nicht", "not");
           return {
             e: "not",
-            a: not(),
+            a: question(not()),
           };
         }
-        return atom();
+        return compare();
+      };
+      const OPS = {
+        "<": "<",
+        "<=": "<=",
+        "==": "=",
+        "!=": "!=",
+        ">=": ">=",
+        ">": ">",
+      };
+      const compare = () => {
+        const a = sum();
+        const op = OPS[peek() ?? ""];
+        if (op === void 0) return a;
+        k++;
+        allow(n, "vergleich", "==, <, >");
+        const cmp = {
+          e: "cmp",
+          op,
+          a: number(a),
+          b: number(sum()),
+        };
+        if (OPS[peek() ?? ""] !== void 0) fail(n, "fail-text-chain");
+        return cmp;
+      };
+      const sum = () => {
+        let a = product();
+        while (peek() === "+" || peek() === "-") {
+          const op = tokens[k++];
+          allow(n, "rechne", op);
+          a = {
+            e: "arith",
+            op,
+            a: number(a),
+            b: number(product()),
+          };
+        }
+        return a;
+      };
+      const product = () => {
+        let a = atom();
+        if (peek() === "/" || peek() === "%") fail(n, "fail-text-divide");
+        while (peek() === "*") {
+          k++;
+          allow(n, "rechne", "*");
+          a = {
+            e: "arith",
+            op: "*",
+            a: number(a),
+            b: number(atom()),
+          };
+        }
+        return a;
       };
       const atom = () => {
         const t = tokens[k++];
@@ -2255,7 +2478,30 @@ function parse(text, v) {
           if (tokens[k++] !== ")") fail(n, "fail-text-condition");
           return e;
         }
-        if (t === void 0 || !/^[A-Za-z_]\w*$/.test(t)) return fail(n, "fail-text-condition");
+        if (t === "-") {
+          allow(n, "rechne", "-");
+          const a = atom();
+          return {
+            e: "arith",
+            op: "-",
+            a: {
+              e: "num",
+              value: 0,
+            },
+            b: number(a),
+          };
+        }
+        if (t !== void 0 && /^\d+$/.test(t) && tokens[k] === ".") return fail(n, "fail-text-whole");
+        if (t !== void 0 && /^\d+$/.test(t)) {
+          if (!/^(0|[1-9]\d*)$/.test(t)) fail(n, "fail-text-whole");
+          return {
+            e: "num",
+            value: Number(t),
+          };
+        }
+        if (t === "/" || t === "%") return fail(n, "fail-text-divide");
+        if (t === void 0 || !/^[A-Za-z_]\w*$/.test(t))
+          return fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
         if (GERMAN[t] !== void 0)
           return fail(n, "fail-text-german", {
             fn: t,
@@ -2266,6 +2512,15 @@ function parse(text, v) {
         if (/^[A-Za-z]+$/.test(tokens[k] ?? "") && irOf(joined) !== void 0)
           return fail(n, "fail-text-underscore", { fn: joined });
         const ir = irOf(t);
+        if (counters.has(t)) return fail(n, "fail-text-counter-use", { fn: t });
+        if (ir === void 0 && tokens[k] !== "(" && v.toolbox.includes("variable")) {
+          if (KEYWORDS.has(t))
+            return fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
+          return {
+            e: "var",
+            name: t,
+          };
+        }
         if (ir === void 0 || v.sensors[ir] === void 0)
           return fail(n, ir !== void 0 && v.commands[ir] !== void 0 ? "fail-text-not-question" : "fail-text-unknown", {
             fn: t,
@@ -2279,11 +2534,12 @@ function parse(text, v) {
           args: [],
         };
       };
-      if (tokens.length === 0) fail(n, "fail-text-condition");
+      if (tokens.length === 0) fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
       const e = or();
-      if (k < tokens.length) fail(n, "fail-text-condition");
-      return e;
+      if (k < tokens.length) fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
+      return want === "question" ? question(e) : number(e);
     };
+    const condition = (src, n) => expression(src, n, "question");
     const main = block(0);
     if (at < lines.length) fail(lines[at].n, "fail-text-dedent");
     return { program: { main } };
@@ -2335,7 +2591,8 @@ var de_default = {
   "fail-too-many-blocks": "Du hast {used} Blöcke benutzt. Erlaubt sind höchstens {max}.",
   "fail-missing-block": "Benutz den Block „{block}“.",
   "fail-unknown-block": "Den Block „{name}“ kennt diese Welt nicht.",
-  "fail-unknown-variable": "Die Variable „{name}“ hat noch keinen Wert.",
+  "fail-unknown-variable":
+    "Die Variable {name} hat noch keinen Wert. Ist der Name richtig geschrieben? Sonst gib ihr weiter oben einen Wert, zum Beispiel {name} = 0.",
   "fail-divide-by-zero": "Durch 0 kann man nicht teilen.",
   "describe-labyrinth": "Labyrinth. Kiko steht in Feld ({x}|{y}) und schaut nach {facing}.",
   "describe-labyrinth-goal": "Kiko ist im Ziel.",
@@ -2887,6 +3144,44 @@ var de_default = {
   "explain-text-vorwaerts": "„vorwaerts()“: Kiko geht ein Feld nach vorn.",
   "explain-text-links":
     "„links()“ und „rechts()“: Kiko dreht sich auf der Stelle nach links oder rechts, ohne zu gehen.",
+  "fail-text-whole": "Zeile {line}: Eine Zahl ist hier eine ganze Zahl, ohne Komma und ohne 0 am Anfang.",
+  "fail-text-equals":
+    "Zeile {line}: Zum Vergleichen schreibst du zwei Gleichheitszeichen: ==. Ein einzelnes = gibt einer Variablen einen Wert, in einer eigenen Zeile.",
+  "fail-text-number-expected":
+    "Zeile {line}: Hier gehört eine Zahl hin: eine Zahl wie 5, eine Variable oder eine Rechnung wie seite + 10.",
+  "fail-text-divide": "Zeile {line}: Teilen (/ und %) gibt es hier nicht. Rechne mit +, - und *.",
+  "fail-text-variable-name":
+    "Zeile {line}: {fn} geht nicht als Name einer Variablen. Nimm ein kleines Wort ohne ä, ö, ü, das kein Wort von Python und kein Befehl ist, zum Beispiel seite oder schritte.",
+  "fail-variable-missing":
+    "Am Ende gibt es die Variable {name} nicht. Gib ihr am Anfang einen Wert, zum Beispiel {name} = 0.",
+  "fail-variable-value": "Am Ende ist {name} = {got}. Richtig wäre {want}.",
+  "fail-variable-fields":
+    "Kiko ist am Ende {want}-mal ein Feld weitergegangen, aber {name} ist {got}. Zählt dein Programm bei jedem Schritt mit, in der Schleife? Eine feste Zahl passt nur in einen der Gänge.",
+  "variables-label": "Variablen",
+  "variables-none": "Sobald Kiko läuft, siehst du hier jede Variable mit ihrem Wert.",
+  "variables-number": "Zahl",
+  "explain-text-setze":
+    "„punkte = 0“: Die Variable punkte bekommt den Wert 0. Das = heißt hier nicht „ist gleich“ wie in Mathe, sondern „bekommt den Wert“: Erst wird rechts gerechnet, dann kommt das Ergebnis in die Kiste links. So heißt „punkte = punkte + 5“: punkte wird um 5 größer. Kurz: punkte += 5.",
+  "explain-text-rechne": "„+ - *“: Rechnen mit Zahlen und Variablen, zum Beispiel seite * 2.",
+  "text-subset-vars":
+    "Du schreibst einen kleinen Teil der Sprache Python: for i in range(4):, while …:, if …: und else:, not, and, or, und # für eine Bemerkung. Was zu einer Zeile mit „:“ gehört, steht darunter, 4 Leerzeichen weiter eingerückt. Schreib alles klein und ohne ä, ö, ü (vorwaerts()), nur ganze Zahlen, ein Befehl pro Zeile. Eine Variable bekommt mit = einen Wert (seite = 20); seite += 10 heißt „um 10 größer“. Rechnen kannst du mit +, - und *. print und elif gibt es hier nicht. Die Eingabetaste rückt von selbst ein, die Rücktaste rückt um eine Stufe aus. Englische Namen wie forward() versteht die Werkstatt auch.",
+  "fail-text-counter-use":
+    "Zeile {line}: Den Zähler {fn} der Wiederholung kannst du hier nicht benutzen. Nimm eine eigene Variable, zum Beispiel zahl = 0 vor der Schleife und zahl = zahl + 1 darin.",
+  "fail-text-chain":
+    "Zeile {line}: Zwei Vergleiche hintereinander gehen hier nicht. Schreib sie mit and: 1 < x and x < 5",
+  "fail-text-plus-equals":
+    "Zeile {line}: {fn} =+ … gibt {fn} einen neuen Wert. Meinst du {fn} += …, also „um … größer“?",
+  "fail-text-variable-lower": "Zeile {line}: Namen von Variablen schreibst du hier klein: {fnRight}",
+  "fail-value-range": "Eine Rechnung ergibt jetzt {value}. In {block} geht nur eine Zahl von {min} bis {max}.",
+  "fail-value-times": "Die Wiederholung soll {value}-mal laufen. Es gehen höchstens {max}.",
+  "fail-value-big": "Die Variable {name} wird zu groß (mehr als {max}). Wächst sie in jeder Runde zu schnell?",
+  "text-subset-compare": "Vergleichen kannst du mit ==, !=, <, >, <= und >=, zum Beispiel while schritte < zahl:",
+  "variables-legend": "(# = Zahl)",
+  "fail-text-assign":
+    "Zeile {line}: Hier wird gerechnet oder verglichen, aber das Ergebnis kommt in keine Kiste. Eine Variable bekommt einen Wert so: links nur ihr Name, dann ein =, rechts die Rechnung: name = …",
+  "fail-unknown-variable-typo":
+    "Die Variable {name} hat noch keinen Wert. Meinst du {known}? Prüf, wie der Name geschrieben ist.",
+  "phase-paused-text": "Angehalten. Ausgeführte Befehle: {commands}",
 };
 var en_default = {
   app: "Coding workshop",
@@ -2931,7 +3226,8 @@ var en_default = {
   "fail-too-many-blocks": "You used {used} blocks. At most {max} are allowed.",
   "fail-missing-block": "Use the block “{block}”.",
   "fail-unknown-block": "This world does not know the block “{name}”.",
-  "fail-unknown-variable": "The variable “{name}” has no value yet.",
+  "fail-unknown-variable":
+    "The variable {name} has no value yet. Is the name written correctly? Otherwise give it a value further up, for example {name} = 0.",
   "fail-divide-by-zero": "You cannot divide by 0.",
   "describe-labyrinth": "Maze. Kiko is at square ({x}, {y}) and faces {facing}.",
   "describe-labyrinth-goal": "Kiko is at the goal.",
@@ -3475,6 +3771,44 @@ var en_default = {
     "“Run” runs your program. “One step” runs only one command. On the left of the text field the line that ran last is marked; a line with a writing mistake is red.",
   "explain-text-vorwaerts": "“forward()”: Kiko moves one square forward.",
   "explain-text-links": "“left()” and “right()”: Kiko turns on the spot to the left or right, without moving.",
+  "fail-text-whole":
+    "Line {line}: A number here is a whole number, without a decimal point and without a 0 at the start.",
+  "fail-text-equals":
+    "Line {line}: To compare, write two equals signs: ==. A single = gives a variable a value, on a line of its own.",
+  "fail-text-number-expected":
+    "Line {line}: A number belongs here: a number like 5, a variable or a calculation like seite + 10.",
+  "fail-text-divide": "Line {line}: Dividing (/ and %) is not part of this. Calculate with +, - and *.",
+  "fail-text-variable-name":
+    "Line {line}: {fn} does not work as the name of a variable. Use a small word that is no word of Python and no command, for example seite or schritte.",
+  "fail-variable-missing":
+    "At the end there is no variable {name}. Give it a value at the start, for example {name} = 0.",
+  "fail-variable-value": "At the end {name} = {got}. It should be {want}.",
+  "fail-variable-fields":
+    "At the end Kiko moved one square forward {want} times, but {name} is {got}. Does your program count along with every step, inside the loop? A fixed number fits only one of the corridors.",
+  "variables-label": "Variables",
+  "variables-none": "As soon as Kiko runs, you see each variable with its value here.",
+  "variables-number": "number",
+  "explain-text-setze":
+    "“punkte = 0”: the variable punkte gets the value 0. Here = does not mean “is equal” as in maths but “gets the value”: first the right side is worked out, then the result goes into the box on the left. So “punkte = punkte + 5” means: punkte grows by 5. Short: punkte += 5.",
+  "explain-text-rechne": "“+ - *”: calculating with numbers and variables, for example seite * 2.",
+  "text-subset-vars":
+    "You write a small part of the language Python: for i in range(4):, while …:, if …: and else:, not, and, or, and # for a note. What belongs to a line with “:” stands below it, indented 4 spaces further. Write everything in small letters, whole numbers only, one command per line. A variable gets a value with = (seite = 20); seite += 10 means “bigger by 10”. You can calculate with +, - and *. print and elif are not part of it. The Enter key indents on its own, Backspace goes back one level. The workshop also understands German names like vorwaerts().",
+  "fail-text-counter-use":
+    "Line {line}: You cannot use the counter {fn} of the loop here. Use a variable of your own, for example number = 0 before the loop and number = number + 1 inside it.",
+  "fail-text-chain": "Line {line}: Two comparisons in a row do not work here. Write them with and: 1 < x and x < 5",
+  "fail-text-plus-equals":
+    "Line {line}: {fn} =+ … gives {fn} a new value. Do you mean {fn} += …, that is “bigger by …”?",
+  "fail-text-variable-lower": "Line {line}: Names of variables are written in small letters here: {fnRight}",
+  "fail-value-range": "A calculation now gives {value}. {block} takes only a number from {min} to {max}.",
+  "fail-value-times": "The loop is to run {value} times. At most {max} are possible.",
+  "fail-value-big": "The variable {name} gets too big (more than {max}). Does it grow too fast in each round?",
+  "text-subset-compare": "You can compare with ==, !=, <, >, <= and >=, for example while schritte < zahl:",
+  "variables-legend": "(# = number)",
+  "fail-text-assign":
+    "Line {line}: Something is calculated or compared here, but the result goes into no box. A variable gets a value like this: on the left only its name, then =, on the right the calculation: name = …",
+  "fail-unknown-variable-typo":
+    "The variable {name} has no value yet. Do you mean {known}? Check how the name is written.",
+  "phase-paused-text": "Paused. Commands run: {commands}",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";
