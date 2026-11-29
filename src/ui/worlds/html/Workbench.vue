@@ -154,7 +154,7 @@ const numbers = (text: string): string =>
 <template>
   <div class="html-world">
     <div class="code">
-      <div class="field">
+      <div v-if="!(only === 'css' && html.trim() === '')" class="field">
         <label for="code-html">
           {{ t("html-code") }} <span v-if="only === 'css'" class="locked">({{ t("html-locked") }})</span>
         </label>
@@ -174,7 +174,7 @@ const numbers = (text: string): string =>
           />
         </div>
       </div>
-      <div class="field">
+      <div v-if="!(only === 'html' && css.trim() === '')" class="field">
         <label for="code-css">
           {{ t("css-code") }} <span v-if="only === 'html'" class="locked">({{ t("html-locked") }})</span>
         </label>
