@@ -299,8 +299,8 @@ const COLOURS = new Set(
   ).split(" "),
 );
 
-/** What may stand in <head>; everything else belongs into <body>. */
-const HEAD = new Set(["title", "meta", "style", "link", "base"]);
+/** What may stand in <head> (of the tags this workshop knows); everything else belongs into <body>. */
+const HEAD = new Set(["title", "meta", "style"]);
 
 /**
  * In the document mode, after `htmlError` found none: the frame of a whole document. First <!DOCTYPE html>, then
@@ -312,11 +312,17 @@ export function documentError(text: string): SyntaxError | null {
     const line = lineAt(text, Math.max(0, index));
     return { part: "html", line, why: { key, params: { line, ...params } } };
   };
-  // the text without comments (each replaced by spaces, so that the lines stay)
-  const plain = text.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, " "));
+  // the text without comments and without the content of <style> and <title> (each replaced by spaces, so that the
+  // lines stay); the content of <title> is kept as one letter, so that an empty title still counts as text there
+  const blank = (c: string): string => c.replace(/[^\n]/g, " ");
+  const plain = text
+    .replace(/<!--[\s\S]*?-->/g, blank)
+    .replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style)/gi, (_, a: string, b: string, c: string) => a + blank(b) + c)
+    .replace(/(<title\b[^>]*>)([\s\S]*?)(<\/title)/gi, (_, a: string, b: string, c: string) => a + blank(b) + c);
   const first = plain.search(/\S/);
   if (first < 0 || !/^<!doctype\s+html\s*>/i.test(plain.slice(first))) return err(first, "fail-syntax-doc-doctype");
-  const tags = [...plain.matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)[^>]*>/g)];
+  // a tag: its name, then attributes whose quoted values may hold ">"
+  const tags = [...plain.matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)(?:[^>"']|"[^"]*"|'[^']*')*>/g)];
   const afterDoctype = plain.indexOf(">", first) + 1;
   const htmlTag = tags[0];
   if (htmlTag === undefined || htmlTag[2]?.toLowerCase() !== "html" || htmlTag[1] === "/")
@@ -331,38 +337,45 @@ export function documentError(text: string): SyntaxError | null {
   // the children of <html>: <head>, then <body>; text or other tags there are out of place
   let depth = 0;
   let part: "" | "head" | "body" = "";
-  let seenHead = false;
+  let headAt = htmlTag.index ?? 0;
   let seenBody = false;
   let titles = 0;
   let last = (htmlTag.index ?? 0) + htmlTag[0].length;
+  const textBetween = (to: number): number | null => {
+    const i = plain.slice(last, to).search(/\S/);
+    return i < 0 ? null : last + i;
+  };
   for (const t of tags.slice(1, closeAt)) {
     const at = t.index ?? 0;
     const tag = (t[2] ?? "").toLowerCase();
     const closing = t[1] === "/";
-    if (depth === 0 && /\S/.test(plain.slice(last, at))) return err(last, "fail-syntax-doc-outside", { tag: "Text" });
+    const loose = textBetween(at);
+    if (loose !== null && depth === 0) return err(loose, "fail-syntax-doc-text");
+    // text right in <head> (the browser ends the head there)
+    if (loose !== null && depth === 1 && part === "head") return err(loose, "fail-syntax-doc-text-head");
     last = at + t[0].length;
     if (tag === "html") return err(at, "fail-syntax-doc-html-twice");
     if (depth === 0 && !closing) {
-      if (tag === "head" && !seenHead && !seenBody) [part, seenHead] = ["head", true];
+      if (tag === "head" && part === "") [part, headAt] = ["head", at];
       else if (tag === "body" && !seenBody) {
-        if (!seenHead) return err(at, "fail-syntax-doc-head");
+        if (part === "") return err(at, "fail-syntax-doc-head");
         [part, seenBody] = ["body", true];
       } else if (tag === "head" || tag === "body") return err(at, "fail-syntax-doc-twice", { tag });
+      // a title or meta data before any <head>: the head is missing (it does not belong into <body>)
+      else if (HEAD.has(tag) && part === "") return err(at, "fail-syntax-doc-head");
       else return err(at, "fail-syntax-doc-outside", { tag });
     } else if (depth === 1 && !closing) {
       if (part === "head" && !HEAD.has(tag)) return err(at, "fail-syntax-doc-in-head", { tag });
-      if (part === "body" && (tag === "title" || tag === "meta" || tag === "base"))
-        return err(at, "fail-syntax-doc-in-body", { tag });
+      if (part === "body" && (tag === "title" || tag === "meta")) return err(at, "fail-syntax-doc-in-body", { tag });
     }
-    if (tag === "title" && !closing) titles++;
+    if (tag === "title" && !closing && ++titles > 1) return err(at, "fail-syntax-doc-title-twice");
     if (!VOID.has(tag) && !/\/\s*>$/.test(t[0])) depth += closing ? -1 : 1;
-    // the content of <style> is CSS (already checked by htmlError to end)
   }
-  if (depth === 0 && /\S/.test(plain.slice(last, close.index)))
-    return err(last, "fail-syntax-doc-outside", { tag: "Text" });
-  if (!seenHead) return err(htmlTag.index ?? 0, "fail-syntax-doc-head");
-  if (!seenBody) return err(htmlTag.index ?? 0, "fail-syntax-doc-body");
-  if (titles !== 1) return err(htmlTag.index ?? 0, "fail-syntax-doc-title", { count: titles });
+  const loose = textBetween(close.index ?? 0);
+  if (loose !== null && depth === 0) return err(loose, "fail-syntax-doc-text");
+  if (part === "") return err(htmlTag.index ?? 0, "fail-syntax-doc-head");
+  if (!seenBody) return err(close.index ?? 0, "fail-syntax-doc-body");
+  if (titles === 0) return err(headAt, "fail-syntax-doc-title");
   return null;
 }
 

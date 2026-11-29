@@ -107,11 +107,24 @@ describe("document mode", () => {
     expect(key(doc("<title>T</title>\n<h1>A</h1>", "<p>x</p>"))).toBe("fail-syntax-doc-in-head");
     expect(key(doc("<title>T</title>", "<title>U</title>"))).toBe("fail-syntax-doc-in-body");
     expect(key(doc("", "<p>x</p>"))).toBe("fail-syntax-doc-title");
-    expect(key(doc("<title>T</title><title>U</title>", "<p>x</p>"))).toBe("fail-syntax-doc-title");
+    expect(key(doc("<title>T</title><title>U</title>", "<p>x</p>"))).toBe("fail-syntax-doc-title-twice");
+    expect(key(doc("Schulfest\n<title>T</title>", "<p>x</p>"))).toBe("fail-syntax-doc-text-head");
+    expect(key('<!DOCTYPE html>\n<html lang="de">\n<title>T</title>\n<body><p>x</p></body>\n</html>')).toBe(
+      "fail-syntax-doc-head",
+    );
+    expect(key(doc("<title>T</title>", "<p>x</p>").replace("</head>", "</head>\nHallo"))).toBe("fail-syntax-doc-text");
     expect(key(`${doc("<title>T</title>", "<p>x</p>")}<p>y</p>`)).toBe("fail-syntax-doc-after");
     expect(key(doc("<title>T</title>", "<p>x</p>").replace("</head>", "</head>\n<p>z</p>"))).toBe(
       "fail-syntax-doc-outside",
     );
   });
+  it("names the line of the second title and of a missing one", () => {
+    expect(syntaxError(doc("<title>T</title>\n<title>U</title>", "<p>x</p>"), "", true)?.line).toBe(5);
+    expect(syntaxError(doc("", "<p>x</p>"), "", true)?.line).toBe(3);
+  });
+  it("reads no tags in the title or the CSS, and allows > in quoted values", () =>
+    expect(
+      key(doc("<title>a > c</title>\n<style>p > b { color: red; }</style>", '<img src="a.svg" alt="3 > 2">')),
+    ).toBeUndefined());
   it("does not ask for a frame outside the document mode", () => expect(syntaxError("<h1>A</h1>", "")).toBeNull());
 });

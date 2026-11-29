@@ -1,4 +1,4 @@
-// source: 238ab300403fad81
+// source: 4cee03d0fc2cdbf8
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -2380,9 +2380,15 @@ var de_default = {
     "HTML, Zeile {line}: <{tag}> steht in <head>. In <head> stehen nur Angaben über die Seite wie <title>; was man sieht, gehört in <body>.",
   "fail-syntax-doc-in-body":
     "HTML, Zeile {line}: <{tag}> steht in <body>. Es ist eine Angabe über die Seite und gehört in <head>.",
-  "fail-syntax-doc-title": "HTML, Zeile {line}: In <head> steht genau ein <title>, du hast {count}.",
+  "fail-syntax-doc-title": "HTML, Zeile {line}: In <head> fehlt <title> mit dem Titel der Seite.",
   "problem-html-document":
     '„dokument“ ist true oder false; ein ganzes Dokument geht nicht mit „bearbeiten“: "css" (verdeckte Seiten sind Teile von <body>).',
+  "html-tab-title": "Titel im Reiter des Browsers:",
+  "html-tab-title-none": "(keiner)",
+  "fail-syntax-doc-text": "HTML, Zeile {line}: Hier steht Text direkt in <html>. Text gehört in <body>.",
+  "fail-syntax-doc-text-head":
+    "HTML, Zeile {line}: Hier steht Text direkt in <head>. In <head> steht der Titel nur in <title>; Text, den man sieht, gehört in <body>.",
+  "fail-syntax-doc-title-twice": "HTML, Zeile {line}: Es gibt nur ein <title>. Lösch das zweite.",
 };
 var en_default = {
   app: "Coding workshop",
@@ -2865,9 +2871,15 @@ var en_default = {
     "HTML, line {line}: <{tag}> stands in <head>. Only information about the page like <title> goes in <head>; what you see belongs in <body>.",
   "fail-syntax-doc-in-body":
     "HTML, line {line}: <{tag}> stands in <body>. It is information about the page and belongs in <head>.",
-  "fail-syntax-doc-title": "HTML, line {line}: <head> has exactly one <title>, you have {count}.",
+  "fail-syntax-doc-title": "HTML, line {line}: <title> with the title of the page is missing in <head>.",
   "problem-html-document":
     '“dokument” is true or false; a whole document does not go with “bearbeiten”: "css" (hidden pages are parts of <body>).',
+  "html-tab-title": "Title in the browser tab:",
+  "html-tab-title-none": "(none)",
+  "fail-syntax-doc-text": "HTML, line {line}: There is text right inside <html>. Text belongs in <body>.",
+  "fail-syntax-doc-text-head":
+    "HTML, line {line}: There is text right inside <head>. In <head> the title goes only in <title>; text you see belongs in <body>.",
+  "fail-syntax-doc-title-twice": "HTML, line {line}: There is only one <title>. Delete the second one.",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";

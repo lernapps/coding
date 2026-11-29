@@ -404,6 +404,11 @@
   "fail-syntax-doc-outside": "HTML, line {line}: <{tag}> stands right inside <html>. Only <head> and <body> go there; the content belongs in <body>.",
   "fail-syntax-doc-in-head": "HTML, line {line}: <{tag}> stands in <head>. Only information about the page like <title> goes in <head>; what you see belongs in <body>.",
   "fail-syntax-doc-in-body": "HTML, line {line}: <{tag}> stands in <body>. It is information about the page and belongs in <head>.",
-  "fail-syntax-doc-title": "HTML, line {line}: <head> has exactly one <title>, you have {count}.",
-  "problem-html-document": "“dokument” is true or false; a whole document does not go with “bearbeiten”: \"css\" (hidden pages are parts of <body>)."
+  "fail-syntax-doc-title": "HTML, line {line}: <title> with the title of the page is missing in <head>.",
+  "problem-html-document": "“dokument” is true or false; a whole document does not go with “bearbeiten”: \"css\" (hidden pages are parts of <body>).",
+  "html-tab-title": "Title in the browser tab:",
+  "html-tab-title-none": "(none)",
+  "fail-syntax-doc-text": "HTML, line {line}: There is text right inside <html>. Text belongs in <body>.",
+  "fail-syntax-doc-text-head": "HTML, line {line}: There is text right inside <head>. In <head> the title goes only in <title>; text you see belongs in <body>.",
+  "fail-syntax-doc-title-twice": "HTML, line {line}: There is only one <title>. Delete the second one."
 }

@@ -31,6 +31,8 @@ const hidden = useTemplateRef<HTMLIFrameElement[]>("hidden");
 const html = ref(props.code.html);
 const css = ref(props.code.css);
 const busy = ref(false);
+/** The document mode: the title of the learner's document, which a browser shows in its tab. */
+const tabTitle = ref("");
 
 const POLICY = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:";
 // <meta charset> and <meta name> say something about the page and stay; <meta http-equiv> could set a policy or reload
@@ -42,12 +44,20 @@ const OWN = "data-werkstatt";
 function cleaned(source: string, whole: boolean): Document {
   const doc = new DOMParser().parseFromString(whole ? source : `<body>${source}</body>`, "text/html");
   for (const el of doc.querySelectorAll(DROP)) el.remove();
-  for (const el of doc.querySelectorAll("*"))
+  // no comments: nothing of the learner's may stand where the workshop's head goes, not even hidden in a comment
+  const walker = doc.createTreeWalker(doc, NodeFilter.SHOW_COMMENT);
+  const comments: globalThis.Node[] = [];
+  while (walker.nextNode()) comments.push(walker.currentNode);
+  for (const c of comments) c.parentNode?.removeChild(c);
+  for (const el of doc.querySelectorAll("*")) {
+    // the workshop's own mark is the workshop's: a learner's element with it would hide from the check
+    el.removeAttribute(OWN);
     for (const attr of [...el.attributes])
       if (/^on/i.test(attr.name) || /^\s*javascript:/i.test(attr.value)) el.removeAttribute(attr.name);
+  }
   // A link must not open (also not with Ctrl-click into a new, unsandboxed tab): its address moves to data-href, which
   // the snapshot reads as href again.
-  for (const el of doc.body.querySelectorAll("[href], [xlink\\:href]")) {
+  for (const el of doc.querySelectorAll("[href], [xlink\\:href]")) {
     el.setAttribute("data-href", el.getAttribute("href") ?? el.getAttribute("xlink:href") ?? "");
     el.removeAttribute("href");
     el.removeAttribute("xlink:href");
@@ -56,31 +66,53 @@ function cleaned(source: string, whole: boolean): Document {
 }
 // Serialized node by node; it goes only into the sandboxed srcdoc, never into this page.
 // (the serializer names the namespace on each top element; HTML does not need it)
-const serialized = (n: globalThis.Node): string =>
-  new XMLSerializer().serializeToString(n).replace(/ xmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/g, "");
-function clean(source: string): string {
-  return [...cleaned(source, false).body.childNodes].map(serialized).join("");
+// The CSS of each <style> goes in as raw text afterwards (the serializer would escape the ">" of "ul > li").
+function serialized(nodes: readonly globalThis.Node[]): string {
+  const css: string[] = [];
+  for (const n of nodes)
+    for (const el of n instanceof Element ? [...(n.matches("style") ? [n] : []), ...n.querySelectorAll("style")] : []) {
+      css.push(el.textContent ?? "");
+      el.textContent = `\u0001${css.length - 1}\u0001`;
+    }
+  const out = new XMLSerializer();
+  return nodes
+    .map((n) => out.serializeToString(n).replace(/ xmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/g, ""))
+    .join("")
+    .replace(/\u0001(\d+)\u0001/g, (_, i: string) => (css[Number(i)] ?? "").replace(/<\/style/gi, "<\\/style"));
 }
 /** The app's own images: learners write src="kiko.svg". */
 const IMAGES = new URL("../bilder/", import.meta.url).href;
-const ownHead = (style: string): string =>
-  `<meta ${OWN} http-equiv="Content-Security-Policy" content="${POLICY}"><base ${OWN} href="${IMAGES}">` +
-  `<style ${OWN}>body{font-family:sans-serif;margin:8px}:where(a[data-href]){color:#0645ad;text-decoration:underline}</style>` +
-  `<style ${OWN}>${style.replace(/<\/style/gi, "<\\/style")}</style>`;
+const BASIC = "body{font-family:sans-serif;margin:8px}:where(a[data-href]){color:#0645ad;text-decoration:underline}";
+/** The workshop's head: the policy, the base of the images, the basic style and the learner's CSS, each marked. */
+function ownHead(doc: Document, style: string): Element[] {
+  const el = (tag: string, attrs: Record<string, string>, text = ""): Element => {
+    const e = doc.createElement(tag);
+    e.setAttribute(OWN, "");
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    e.textContent = text;
+    return e;
+  };
+  return [
+    el("meta", { "http-equiv": "Content-Security-Policy", content: POLICY }),
+    el("base", { href: IMAGES }),
+    el("style", {}, BASIC),
+    el("style", {}, style),
+  ];
+}
 /** A piece of a body in the workshop's frame; in the document mode the learner's document with the workshop's head. */
 function page(body: string, style: string): string {
-  if (!props.dokument) return `<!doctype html><html><head>${ownHead(style)}</head><body>${clean(body)}</body></html>`;
-  const doc = cleaned(body, true);
-  // <style> of the learner's document as raw text (the serializer would escape the ">" of "ul > li")
-  const styles = [...doc.querySelectorAll("style")].map((el) => {
-    el.remove();
-    return `<style>${(el.textContent ?? "").replace(/<\/style/gi, "<\\/style")}</style>`;
-  });
-  const html = serialized(doc.documentElement);
-  // the workshop's part first in <head> (the policy holds before anything else); a document without <!DOCTYPE html>
-  // stays without it (the browser shows it in quirks mode, as it would)
-  const withOwn = html.replace(/<head(\s[^>]*)?>/i, (h) => `${h}${ownHead(style)}${styles.join("")}`);
-  return `${doc.doctype === null ? "" : "<!doctype html>"}${withOwn}`;
+  const doc = cleaned(body, props.dokument === true);
+  if (!props.dokument) {
+    // the learner's piece in a new document of the workshop
+    const shell = new DOMParser().parseFromString("", "text/html");
+    shell.head.append(...ownHead(shell, style));
+    shell.body.append(...[...(doc.body?.childNodes ?? [])].map((n) => shell.importNode(n, true)));
+    return `<!doctype html>${serialized([shell.documentElement])}`;
+  }
+  // the workshop's part first in <head>, in the DOM (the policy holds before anything else); a document without
+  // <!DOCTYPE html> stays without it (the browser shows it in quirks mode, as it would)
+  doc.head.prepend(...ownHead(doc, style));
+  return `${doc.doctype === null ? "" : "<!doctype html>"}${serialized([doc.documentElement])}`;
 }
 
 /** The preview's body (in the document mode: its document from <html>) as a tree: tag, attributes, own text, styles. */
@@ -112,6 +144,7 @@ function render(f: HTMLIFrameElement, doc: string): Promise<Node | null> {
       const d = f.contentDocument;
       const v = f.contentWindow;
       if (!d?.body || !v) return resolve(null);
+      if (f === frame.value) tabTitle.value = d.title;
       // the document mode: a root above <html>, so that the selector "html" finds it
       resolve(
         props.dokument
@@ -164,15 +197,20 @@ async function check(): Promise<void> {
   if (f === null || busy.value) return;
   busy.value = true;
   clearTimeout(timer);
-  const own = await render(f, page(html.value, css.value));
-  const others = await Promise.all(
-    props.pages.map((body, i) => {
-      const h = hidden.value?.[i];
-      return h === undefined ? Promise.resolve(null) : render(h, page(body, css.value));
-    }),
-  );
-  busy.value = false;
-  const doms = [own, ...others];
+  let doms: (Node | null)[] = [];
+  try {
+    const own = await render(f, page(html.value, css.value));
+    const others = await Promise.all(
+      props.pages.map((body, i) => {
+        const h = hidden.value?.[i];
+        return h === undefined ? Promise.resolve(null) : render(h, page(body, css.value));
+      }),
+    );
+    doms = [own, ...others];
+  } finally {
+    // a page the preview cannot show must not leave "Prüfen" disabled
+    busy.value = false;
+  }
   if (doms.every((d): d is Node => d !== null)) emit("check", doms);
 }
 function reset(): void {
@@ -244,6 +282,9 @@ const numbers = (text: string): string =>
     <div class="previews" :class="{ two: target !== undefined }">
       <section class="preview" :aria-label="t('html-preview')">
         <h3>{{ target === undefined ? t("html-preview") : t("html-yours") }}</h3>
+        <p v-if="dokument" class="tab-title">
+          {{ t("html-tab-title") }} <strong>{{ tabTitle === "" ? t("html-tab-title-none") : tabTitle }}</strong>
+        </p>
         <iframe ref="frame" :title="t('html-preview')" sandbox="allow-same-origin" referrerpolicy="no-referrer" />
       </section>
       <section v-if="target !== undefined" class="preview target" :aria-label="t('html-target')">

@@ -404,6 +404,11 @@
   "fail-syntax-doc-outside": "HTML, Zeile {line}: <{tag}> steht direkt in <html>. Dort stehen nur <head> und <body>; der Inhalt gehört in <body>.",
   "fail-syntax-doc-in-head": "HTML, Zeile {line}: <{tag}> steht in <head>. In <head> stehen nur Angaben über die Seite wie <title>; was man sieht, gehört in <body>.",
   "fail-syntax-doc-in-body": "HTML, Zeile {line}: <{tag}> steht in <body>. Es ist eine Angabe über die Seite und gehört in <head>.",
-  "fail-syntax-doc-title": "HTML, Zeile {line}: In <head> steht genau ein <title>, du hast {count}.",
-  "problem-html-document": "„dokument“ ist true oder false; ein ganzes Dokument geht nicht mit „bearbeiten“: \"css\" (verdeckte Seiten sind Teile von <body>)."
+  "fail-syntax-doc-title": "HTML, Zeile {line}: In <head> fehlt <title> mit dem Titel der Seite.",
+  "problem-html-document": "„dokument“ ist true oder false; ein ganzes Dokument geht nicht mit „bearbeiten“: \"css\" (verdeckte Seiten sind Teile von <body>).",
+  "html-tab-title": "Titel im Reiter des Browsers:",
+  "html-tab-title-none": "(keiner)",
+  "fail-syntax-doc-text": "HTML, Zeile {line}: Hier steht Text direkt in <html>. Text gehört in <body>.",
+  "fail-syntax-doc-text-head": "HTML, Zeile {line}: Hier steht Text direkt in <head>. In <head> steht der Titel nur in <title>; Text, den man sieht, gehört in <body>.",
+  "fail-syntax-doc-title-twice": "HTML, Zeile {line}: Es gibt nur ein <title>. Lösch das zweite."
 }
