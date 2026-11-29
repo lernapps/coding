@@ -799,7 +799,7 @@ path: src/core/interpreter.ts
 
 ### Challenge
 
-A challenge of format 1: its validator (the rules of the published schema; programs from outside must fit the world, with numbers in the editor's ranges, `fits.ts`), its test cases, the checks of the program (block limit, blocks used) and of each run, a prediction through `bb-prediction`. `start(seed, route, params)` reads a challenge from the address parameter `c` with its own raw-DEFLATE reader (`inflate.ts`, `dec-own-inflate`), because the runtime starts the core synchronously; that challenge holds for the whole visit (`concept-workshop-address-visit`).
+A challenge of format 1: its validator (the rules of the published schema; programs from outside must fit the world, with numbers in the editor's ranges, `fits.ts`), its test cases, the checks of the program (block limit, blocks used) and of each run, after all runs the same structure as a template (`wie-vorlage`: the first block, box or line that differs, and whether only its place in a loop differs, from `differenceOf` in `ir.ts`), a prediction through `bb-prediction`. `start(seed, route, params)` reads a challenge from the address parameter `c` with its own raw-DEFLATE reader (`inflate.ts`, `dec-own-inflate`), because the runtime starts the core synchronously; that challenge holds for the whole visit (`concept-workshop-address-visit`).
 
 ```arc42
 :::building-block
@@ -832,8 +832,10 @@ path: src/core/challenge.ts
 The check `vorhersage`: the program of the challenge is fixed, the learner predicts the run (labyrinth: the fields in
 order; turtle: one of several pictures, the wrong ones programs of the author, shuffled by the seed), and the run
 stops at the first step or line where it parts from the prediction, which the verdict names (the rest of the way stays
-hidden). Its validator refuses a prediction it could not judge: a
-run that does not end, a wrong picture that is the right one.
+hidden). A choice of a view (`vorhersage.ansicht`, any world) gives the given program and the wrong ones in an order
+drawn from the seed and the challenge's id, and names the first block or line where the chosen one differs. Its
+validator refuses a prediction it could not judge: a run that does not end, a wrong picture or program that is the
+right one.
 
 ```arc42
 :::building-block
@@ -849,13 +851,13 @@ implements: concept-workshop-challenges
 
 #### Prediction interface
 
-Adds a field to a way, gives the pictures in the order shown, names a missing prediction, judges a run against a
+Adds a field to a way, gives the pictures or the programs of a view choice in the order shown, names a missing prediction, judges a run against a
 prediction, and checks the part of a challenge that belongs to it.
 
 ```arc42
 :::interface
 id: if-prediction
-title: withField, picturesOf, missingPrediction, judgePrediction, predictionProblems
+title: withField, picturesOf, optionsOf, missingPrediction, judgePrediction, predictionProblems
 provider: bb-prediction
 protocol: TypeScript functions
 path: src/core/prediction.ts
@@ -977,6 +979,7 @@ flowchart LR
     subgraph bb-interactive-ui["UI"]
         bb-editor["Block editor"]
         bb-world-views["World views"]
+        bb-program-views["Program views"]
     end
 ```
 
@@ -1031,6 +1034,35 @@ title: World view component (config, state, crashed, label, still, predicted, hi
 provider: bb-world-views
 protocol: Vue props
 path: src/ui/worlds/index.ts
+:::
+```
+### Program views
+
+A program drawn from the IR as a structogram (DIN 66261), a flowchart (DIN 66001) or pseudocode: pure layout functions (`struktogramm.ts`, `pap.ts`, `pseudocode.ts`, with the words of the blocks from `words.ts`) and `ProgramView.vue`, which renders them as SVG and marks the block that ran. Each diagram carries its pseudocode as a hidden list, its text alternative. `ViewTabs.vue` shows the learner's own program in the views a challenge names, as tabs under the blocks.
+
+```arc42
+:::building-block
+id: bb-program-views
+title: Program views
+parent: bb-interactive-ui
+technology: Vue, SVG (no library)
+path: src/ui/views
+requires: if-program
+implements: concept-workshop-ir
+:::
+```
+
+#### Program views interface
+
+The root component shows a template (`vorlage`), the tabs (`ansichten`) and, through `ViewChoice.vue` (the views as radio buttons, in `src/ui/`), the views to choose from.
+
+```arc42
+:::interface
+id: if-program-view
+title: Program view component (program, kind, lang, highlight)
+provider: bb-program-views
+protocol: Vue props
+path: src/ui/views/ProgramView.vue
 :::
 ```
 <!-- app: end ui -->

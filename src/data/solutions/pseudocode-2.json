@@ -1,0 +1,53 @@
+{
+  "main": [
+    {
+      "s": "repeat",
+      "times": {
+        "e": "num",
+        "value": 2
+      },
+      "body": [
+        {
+          "s": "cmd",
+          "name": "gehe",
+          "args": [
+            {
+              "e": "num",
+              "value": 120
+            }
+          ]
+        },
+        {
+          "s": "cmd",
+          "name": "drehe-rechts-um",
+          "args": [
+            {
+              "e": "num",
+              "value": 90
+            }
+          ]
+        },
+        {
+          "s": "cmd",
+          "name": "gehe",
+          "args": [
+            {
+              "e": "num",
+              "value": 60
+            }
+          ]
+        },
+        {
+          "s": "cmd",
+          "name": "drehe-rechts-um",
+          "args": [
+            {
+              "e": "num",
+              "value": 90
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

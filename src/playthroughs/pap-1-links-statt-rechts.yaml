@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Ein Plan mit der Drehung nach links: Der 4. Kasten von oben ist anders („Start“ ist der 1.).
+# Bei Seed 1 ist es die C. Kiko führt das Programm aus; die Rückmeldung nennt die Stelle.
+seed: 1
+route: pap-1
+steps:
+  - inputs: [{ kind: action, name: ansicht, value: 2 }, { kind: action, name: start }]
+    ticks: 400
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict:
+          { ok: false, test: 1, why: { "key": "fail-choice-pap", "params": { "at": 4, "from": "from-bloecke" } } },
+      }
+    announce: "Dieser Programmablaufplan passt nicht zu den Blöcken: Der 4. Kasten von oben ist anders („Start“ ist der 1.). Folge den Pfeilen und vergleiche."

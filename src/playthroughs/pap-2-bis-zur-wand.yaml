@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Die zweite Schleife fragt „nicht Wand voraus?“ statt „nicht am Ziel?“: Kiko bleibt am Ziel stehen, weil dahinter eine
+# Wand ist. Der Aufbau ist aber anders als im Plan; die Werkstatt nennt den 5. Kasten.
+seed: 1
+route: pap-2
+steps:
+  - inputs:
+      [
+        {
+          kind: action,
+          name: programm,
+          value:
+            {
+              "main":
+                [
+                  {
+                    "s": "while",
+                    "cond": { "e": "not", "a": { "e": "sense", "name": "wand-voraus", "args": [] } },
+                    "body": [{ "s": "cmd", "name": "vorwaerts", "args": [] }],
+                  },
+                  { "s": "cmd", "name": "rechts", "args": [] },
+                  {
+                    "s": "while",
+                    "cond": { "e": "not", "a": { "e": "sense", "name": "wand-voraus", "args": [] } },
+                    "body": [{ "s": "cmd", "name": "vorwaerts", "args": [] }],
+                  },
+                ],
+            },
+        },
+        { kind: action, name: start },
+      ]
+    ticks: 400
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict: { ok: false, test: 0, why: { "key": "fail-not-like-pap", "params": { "at": 5 } } },
+      }
+    announce: "Kiko tut das Richtige. Aber dein Programm ist anders aufgebaut als der Programmablaufplan: Ab dem 5. Kasten von oben ist es anders („Start“ ist der 1.). Hier soll es genau wie die Vorlage sein."

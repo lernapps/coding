@@ -9,6 +9,7 @@ import {
   MAX_LINK,
   judgeRun,
   programVerdict,
+  templateVerdict,
   testCount,
   type Challenge,
 } from "./challenge.ts";
@@ -17,6 +18,8 @@ import { blocksOf, EMPTY, programProblems, type Program } from "./ir.ts";
 import type { Msg, Problem } from "./json.ts";
 import {
   isPrediction,
+  isViewChoice,
+  optionsOf,
   judgePrediction,
   missingPrediction,
   numbered,
@@ -188,6 +191,16 @@ function settle(state: State, c: Challenge): State {
     };
   }
   if (state.test < testCount(c)) return begun({ ...state, results, test: state.test + 1 }, c);
+  // Every test case passed: a template's structure is checked last, so that the run showed what the program does.
+  const template = isPrediction(c) ? null : templateVerdict(c, state.program);
+  if (template !== null)
+    return {
+      ...state,
+      results,
+      attempts: state.attempts + 1,
+      phase: "done",
+      verdict: { ok: false, test: 0, why: template },
+    };
   return {
     ...state,
     results,
@@ -296,6 +309,9 @@ function predict(state: State, c: Challenge, name: string, value: Json | undefin
   else if (name === "bild") {
     const i = Number(value);
     if (Number.isInteger(i) && i >= 0 && i < picturesOf(c, n, state.seed).length && i !== now) next = i;
+  } else if (name === "ansicht" && isViewChoice(c)) {
+    const i = Number(value);
+    if (Number.isInteger(i) && i >= 0 && i < optionsOf(c, state.seed).length && i !== now) next = i;
   }
   if (next === undefined) return state;
   const predictions = Array.from({ length: testCount(c) }, (_, i) => state.predictions[i] ?? null);
@@ -357,6 +373,7 @@ export function step(state: State, input: Input): State {
     case "zurueck":
     case "leeren":
     case "bild":
+    case "ansicht":
       return predict(state, c, input.name, input.value);
     case "start":
       if (state.phase === "paused") return { ...state, phase: "running" };

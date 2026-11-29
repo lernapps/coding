@@ -3,6 +3,7 @@ import { BUILT_IN, PREDICTIONS, SOLUTIONS } from "../data/index.ts";
 import { challengeProblems, firstFailure, testCount } from "./challenge.ts";
 import { isPrediction, judgePrediction, runOf } from "./prediction.ts";
 import { runToEnd } from "./interpreter.ts";
+import { firstDifference } from "./ir.ts";
 import { labyrinth } from "./worlds/labyrinth.ts";
 
 describe("built-in challenges", () => {
@@ -137,4 +138,89 @@ describe("hostile challenges", () => {
     const start = { main: [{ s: "repeat", times: num(1e9), body: [] }] };
     expect(challengeProblems({ ...l, start })[0]?.key).toBe("problem-number");
   });
+});
+
+describe("template (wie-vorlage)", () => {
+  const c = BUILT_IN["struktogramm-2"];
+  const solution = SOLUTIONS["struktogramm-2"];
+  it("accepts the program of the template and refuses one that reaches the goal another way", () => {
+    expect(c).toBeDefined();
+    if (c === undefined || solution === undefined) return;
+    expect(firstFailure(c, solution)).toBeNull();
+    // the question turned round ("wenn nicht Wand voraus dann vorwärts sonst links"): Kiko reaches the goal, but the
+    // second block from the top differs
+    const other = JSON.parse(
+      JSON.stringify(solution).replace(
+        '{"e":"sense","name":"wand-voraus","args":[]},"then":[{"s":"cmd","name":"links","args":[]}],"else":[{"s":"cmd","name":"vorwaerts","args":[]}]',
+        '{"e":"not","a":{"e":"sense","name":"wand-voraus","args":[]}},"then":[{"s":"cmd","name":"vorwaerts","args":[]}],"else":[{"s":"cmd","name":"links","args":[]}]',
+      ),
+    );
+    expect(firstFailure(c, other)).toEqual({ test: 0, why: { key: "fail-not-like-struktogramm", params: { at: 2 } } });
+  });
+  it("counts the lines of the pseudocode with their ends", () => {
+    const fw = { s: "cmd", name: "vorwaerts", args: [] };
+    const a = { main: [{ s: "repeat", times: { e: "num", value: 2 }, body: [fw] }, fw] } as never;
+    const b = { main: [{ s: "repeat", times: { e: "num", value: 2 }, body: [fw] }] } as never;
+    expect(firstDifference(a, b)).toBe(4);
+    expect(firstDifference(a, b, "blocks")).toBe(3);
+    expect(firstDifference(a, a)).toBeNull();
+  });
+  it("needs a template for the check", () => {
+    if (c === undefined) return;
+    const { vorlage: _, ...without } = c;
+    expect(challengeProblems(without).map((p) => p.key)).toContain("problem-template-missing");
+  });
+});
+
+describe("every program one step from a template's program fails (wie-vorlage)", () => {
+  // Wrong programs derived from the right one: each number ±1, left and right swapped, a condition negated or its
+  // "not" dropped, the last block of a body moved out, a block removed. Each must fail.
+  const variants = (program: unknown): unknown[] => {
+    const text = JSON.stringify(program);
+    const out = new Set<string>();
+    for (const m of text.matchAll(/"value":(\d+)/g)) {
+      const at = m.index ?? 0;
+      for (const d of [-1, 1])
+        out.add(text.slice(0, at) + `"value":${Number(m[1]) + d}` + text.slice(at + m[0].length));
+    }
+    const swaps: [string, string][] = [
+      ['"links"', '"rechts"'],
+      ['"rechts"', '"links"'],
+      ["drehe-rechts-um", "drehe-links-um"],
+      ['{"e":"not","a":{"e":"sense","name":"am-ziel","args":[]}}', '{"e":"sense","name":"am-ziel","args":[]}'],
+      ['{"e":"not","a":{"e":"sense","name":"wand-voraus","args":[]}}', '{"e":"sense","name":"wand-voraus","args":[]}'],
+      [
+        '{"e":"sense","name":"wand-voraus","args":[]},"then"',
+        '{"e":"not","a":{"e":"sense","name":"wand-voraus","args":[]}},"then"',
+      ],
+    ];
+    for (const [a, b] of swaps) if (text.includes(a)) out.add(text.replace(a, b));
+    const walk = (body: unknown[], root: unknown): void => {
+      body.forEach((_, i) => {
+        const one = JSON.stringify(body[i]);
+        const all = JSON.stringify(root);
+        // the block out of its list (the only one: the list empty)
+        out.add(
+          all.includes(`${one},`)
+            ? all.replace(`${one},`, "")
+            : all.includes(`,${one}`)
+              ? all.replace(`,${one}`, "")
+              : all.replace(`[${one}]`, "[]"),
+        );
+      });
+      for (const s of body as { body?: unknown[]; then?: unknown[]; else?: unknown[] }[])
+        for (const inner of [s.body, s.then, s.else]) if (inner !== undefined) walk(inner, root);
+    };
+    walk((program as { main: unknown[] }).main, program);
+    out.delete(text);
+    return [...out].map((t) => JSON.parse(t));
+  };
+  for (const [id, c] of Object.entries(BUILT_IN).filter(([, c]) => c.checks.includes("wie-vorlage")))
+    it(id, () => {
+      const solution = SOLUTIONS[id];
+      expect(solution).toBeDefined();
+      const wrong = variants(solution);
+      expect(wrong.length).toBeGreaterThan(3);
+      for (const w of wrong) expect(firstFailure(c, w as never), JSON.stringify(w)).not.toBeNull();
+    });
 });

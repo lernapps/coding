@@ -2,7 +2,7 @@
 // checks. This validator follows the schema and is the one the workshop runs (no schema library: those compile code
 // with `new Function`); src/core/challenge.test.ts keeps both alike.
 import { fitProblems } from "./fits.ts";
-import { blocksOf, emptySlot, programProblems, type Program } from "./ir.ts";
+import { blocksOf, emptySlot, programProblems, countOf, differenceOf, type Program } from "./ir.ts";
 import { runToEnd, type Run } from "./interpreter.ts";
 import { isInt, isObject, type Json, type Msg, type Problem } from "./json.ts";
 import { predictionProblems } from "./prediction.ts";
@@ -10,6 +10,9 @@ import { newestVersion, worldOf, WORLDS } from "./worlds/index.ts";
 import type { World } from "./worlds/types.ts";
 
 export type Text = { de: string; en?: string };
+/** The views of a program besides the blocks. */
+export const VIEWS = ["struktogramm", "pap", "pseudocode"] as const;
+export type ViewName = (typeof VIEWS)[number];
 export interface Challenge {
   format: 1;
   id: string;
@@ -25,8 +28,12 @@ export interface Challenge {
   /** "bloecke" for the worlds of commands; "text" for the world html, which learners write as code. */
   view: "bloecke" | "text";
   back?: { url: string | Text; label: Text };
-  /** With the check "vorhersage" in a turtle world: the programs of the wrong pictures to choose from. */
-  vorhersage?: { bilder: Program[] };
+  /** With the check "vorhersage": the wrong pictures (turtle) or the wrong programs of a view choice (any world). */
+  vorhersage?: { bilder?: Program[]; ansicht?: ViewName; programme?: Program[] };
+  /** A program shown fixed in a view (structogram, flowchart, pseudocode): learners translate it into another one. */
+  vorlage?: { ansicht: ViewName; programm: Program };
+  /** The views of the learner's program shown as tabs beside the blocks. */
+  ansichten?: ViewName[];
 }
 
 export const LANGUAGES = ["de", "en"] as const;
@@ -52,8 +59,10 @@ const KEYS = [
   "view",
   "back",
   "vorhersage",
+  "vorlage",
+  "ansichten",
 ];
-const WORKSHOP_CHECKS = ["hoechstens-bloecke", "vorhersage"];
+const WORKSHOP_CHECKS = ["hoechstens-bloecke", "vorhersage", "wie-vorlage"];
 
 function textProblems(value: unknown, path: string, max: number): Problem[] {
   if (!isObject(value)) return [{ path, key: "problem-text" }];
@@ -66,6 +75,35 @@ function textProblems(value: unknown, path: string, max: number): Problem[] {
       problems.push({ path: `${path}.${lang}`, key: "problem-text-length", params: { max } });
   }
   return problems;
+}
+
+/** Problems of the views: `ansichten` (tabs) and `vorlage` (a program shown in a view; needed by "wie-vorlage"). */
+function viewProblems(value: Record<string, unknown>, world: World | undefined): Problem[] {
+  const p: Problem[] = [];
+  const tabs = value["ansichten"];
+  if (tabs !== undefined && (!Array.isArray(tabs) || tabs.some((t) => !(VIEWS as readonly unknown[]).includes(t))))
+    p.push({ path: "ansichten", key: "problem-views" });
+  const v = value["vorlage"];
+  if (v !== undefined) {
+    if (
+      !isObject(v) ||
+      !(VIEWS as readonly unknown[]).includes(v["ansicht"]) ||
+      Object.keys(v).some((k) => k !== "ansicht" && k !== "programm")
+    )
+      p.push({ path: "vorlage", key: "problem-template" });
+    else {
+      const syntax = programProblems(v["programm"], "vorlage.programm");
+      p.push(...syntax);
+      if (syntax.length === 0 && world !== undefined)
+        p.push(...fitProblems(v["programm"] as Program, world, "vorlage.programm"));
+    }
+  }
+  const checks = Array.isArray(value["checks"]) ? (value["checks"] as unknown[]) : [];
+  if (checks.includes("wie-vorlage") && v === undefined) p.push({ path: "checks", key: "problem-template-missing" });
+  const field = value["vorhersage"];
+  if (v !== undefined && checks.includes("vorhersage") && !(isObject(field) && "ansicht" in field))
+    p.push({ path: "vorlage", key: "problem-template-predict" });
+  return p;
 }
 
 /** The config of test case `i` (or of the world itself with -1): the test's fields laid over the world's. */
@@ -167,6 +205,7 @@ export function challengeProblems(value: unknown): Problem[] {
       p.push({ path: "back.url", key: "problem-back-url" });
     else p.push(...textProblems(back["label"], "back.label", 60));
   }
+  p.push(...viewProblems(value, world));
   p.push(...predictionProblems(value, world, p.length === 0));
   return p;
 }
@@ -216,5 +255,18 @@ export function firstFailure(c: Challenge, program: Program): { test: number; wh
     const result = judgeRun(c, world, n, run);
     if (!result.ok) return { test: n, why: result.why ?? { key: "fail-limit" }, run };
   }
-  return null;
+  const template = templateVerdict(c, program);
+  return template === null ? null : { test: 0, why: template };
+}
+
+/**
+ * The check "wie-vorlage", after every test case passed (so that learners see what their program does first): the
+ * first part where the program is built otherwise than the template, and whether only its place differs.
+ */
+export function templateVerdict(c: Challenge, program: Program): Msg | null {
+  const template = c.checks.includes("wie-vorlage") ? c.vorlage : undefined;
+  if (template === undefined) return null;
+  const d = differenceOf(program, template.programm, countOf(template.ansicht));
+  if (d === null) return null;
+  return { key: `fail-not-like-${d.nesting ? "nesting-" : ""}${template.ansicht}`, params: { at: d.at } };
 }

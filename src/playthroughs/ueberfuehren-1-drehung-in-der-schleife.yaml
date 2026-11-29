@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Ein Plan, in dem die Drehung in der Schleife mit der Frage steht.
+# Bei Seed 1 ist es die A. Kiko führt das Programm aus; die Rückmeldung nennt die Stelle.
+seed: 1
+route: ueberfuehren-1
+steps:
+  - inputs: [{ kind: action, name: ansicht, value: 0 }, { kind: action, name: start }]
+    ticks: 400
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict:
+          {
+            ok: false,
+            test: 1,
+            why: { "key": "fail-choice-nesting-pap", "params": { "at": 5, "from": "from-struktogramm" } },
+          },
+      }
+    announce: "Dieser Programmablaufplan passt nicht zum Struktogramm: Der 5. Kasten von oben („Start“ ist der 1.) hat die richtigen Worte, steht aber an einer anderen Stelle: in einer Schleife statt danach, oder umgekehrt. Folge den Pfeilen: Wohin geht es nach diesem Kasten?"

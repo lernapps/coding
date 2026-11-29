@@ -1,0 +1,151 @@
+{
+  "format": 1,
+  "id": "pseudocode-2",
+  "title": {
+    "de": "Bau nach dem Pseudocode",
+    "en": "Build from the pseudocode"
+  },
+  "task": {
+    "de": "Die Vorlage ist Pseudocode. Bau mit den Blöcken genau dieses Programm. Alles zwischen WIEDERHOLE und ENDE WIEDERHOLE kommt in den Block „wiederhole“. Unter den Blöcken siehst du dein Programm auch als Pseudocode.",
+    "en": "The template is pseudocode. Build exactly this program with the blocks. Everything between REPEAT and END REPEAT goes into the “repeat” block. Below the blocks you also see your program as pseudocode."
+  },
+  "world": {
+    "type": "turtle",
+    "version": 1,
+    "config": {
+      "ziel": {
+        "main": [
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 2
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "gehe",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 120
+                  }
+                ]
+              },
+              {
+                "s": "cmd",
+                "name": "drehe-rechts-um",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 90
+                  }
+                ]
+              },
+              {
+                "s": "cmd",
+                "name": "gehe",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 60
+                  }
+                ]
+              },
+              {
+                "s": "cmd",
+                "name": "drehe-rechts-um",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 90
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "start": {
+        "x": 70,
+        "y": 160,
+        "winkel": 0
+      }
+    }
+  },
+  "toolbox": ["gehe", "drehe-links-um", "drehe-rechts-um", "wiederhole"],
+  "start": null,
+  "limits": {
+    "steps": 200
+  },
+  "tests": [],
+  "checks": ["bild-gleich", "wie-vorlage"],
+  "hints": [
+    {
+      "de": "Zähl die eingerückten Zeilen: So viele Blöcke kommen in „wiederhole“.",
+      "en": "Count the indented lines: that many blocks go into “repeat”."
+    },
+    {
+      "de": "Lies die Zahlen in den eingerückten Zeilen genau. Stimmt die Reihenfolge der Blöcke in deiner Wiederholung mit den Zeilen überein?",
+      "en": "Read the numbers in the indented lines closely. Is the order of the blocks in your repeat the same as the order of the lines?"
+    }
+  ],
+  "view": "bloecke",
+  "vorlage": {
+    "ansicht": "pseudocode",
+    "programm": {
+      "main": [
+        {
+          "s": "repeat",
+          "times": {
+            "e": "num",
+            "value": 2
+          },
+          "body": [
+            {
+              "s": "cmd",
+              "name": "gehe",
+              "args": [
+                {
+                  "e": "num",
+                  "value": 120
+                }
+              ]
+            },
+            {
+              "s": "cmd",
+              "name": "drehe-rechts-um",
+              "args": [
+                {
+                  "e": "num",
+                  "value": 90
+                }
+              ]
+            },
+            {
+              "s": "cmd",
+              "name": "gehe",
+              "args": [
+                {
+                  "e": "num",
+                  "value": 60
+                }
+              ]
+            },
+            {
+              "s": "cmd",
+              "name": "drehe-rechts-um",
+              "args": [
+                {
+                  "e": "num",
+                  "value": 90
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ansichten": ["pseudocode"]
+}

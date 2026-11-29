@@ -1,8 +1,8 @@
 # yaml-language-server: $schema=../node_modules/@lernapps/app-templates/runtime/interactive/interactive.v1.schema.json
 title: { de: Programmierwerkstatt, en: Coding workshop }
 description:
-  de: "Du programmierst mit Blöcken. Kiko, ein Roboter, führt dein Programm aus, Befehl für Befehl: Er läuft durch Labyrinthe und zeichnet Bilder. Du sagst voraus, was ein Programm tut, und schreibst Webseiten mit HTML und CSS. Für Klasse 7 bis 10."
-  en: "You program with blocks. Kiko, a robot, runs your program, one command after another: it walks through mazes and draws pictures. You predict what a program does, and you write web pages with HTML and CSS. For year 7 to 10 (age 12 to 16)."
+  de: "Du programmierst mit Blöcken. Kiko, ein Roboter, führt dein Programm aus, Befehl für Befehl: Er läuft durch Labyrinthe und zeichnet Bilder. Du sagst voraus, was ein Programm tut, liest und baust Programme als Struktogramm, Programmablaufplan und Pseudocode und schreibst Webseiten mit HTML und CSS. Für Klasse 7 bis 10."
+  en: "You program with blocks. Kiko, a robot, runs your program, one command after another: it walks through mazes and draws pictures. You predict what a program does, read and build programs as structograms, flowcharts and pseudocode, and you write web pages with HTML and CSS. For year 7 to 10 (age 12 to 16)."
 howto:
   de: |
     - Wähl eine Aufgabe.
@@ -10,6 +10,7 @@ howto:
     - Drück „Start“. Mit „Ein Schritt“ siehst du jeden Befehl einzeln.
     - Manche Aufgaben probieren dein Programm in mehreren Labyrinthen aus. Es muss in allen klappen.
     - In den Vorhersage-Aufgaben ist das Programm fertig: Du sagst voraus, was Kiko tut, dann vergleichst du mit „Start“.
+    - In den Darstellen-Aufgaben wählst du das Struktogramm, den Programmablaufplan oder den Pseudocode, der zu einem Programm passt, oder du baust ein Programm nach einer Vorlage.
     - In den Webseiten-Aufgaben schreibst du HTML und CSS als Text; „Prüfen“ zeigt Schreibfehler mit Zeile und schaut, ob die Seite passt.
   en: |
     - Choose a task.
@@ -17,6 +18,7 @@ howto:
     - Press “Run”. With “One step” you see each command on its own.
     - Some tasks try your program in several mazes. It has to work in all of them.
     - In the prediction tasks the program is ready: you predict what Kiko does, then you compare with “Run”.
+    - In the views tasks you choose the structogram, flowchart or pseudocode that matches a program, or you build a program from a template.
     - In the web page tasks you write HTML and CSS as text; “Check” shows writing mistakes with their line and looks at whether the page fits.
 competencies:
   - de: Ich kann Befehle in die richtige Reihenfolge bringen (Sequenz).
@@ -29,6 +31,14 @@ competencies:
     en: I can use “if … then … else” to choose what happens depending on a condition (a choice).
   - de: Ich kann einen Algorithmus Schritt für Schritt von Hand ausführen und so sein Ergebnis ermitteln.
     en: I can carry out an algorithm step by step by hand and so find its result.
+  - de: Ich kann einen Algorithmus als Struktogramm darstellen und ein Struktogramm lesen.
+    en: I can show an algorithm as a structogram (Nassi-Shneiderman diagram) and read a structogram.
+  - de: Ich kann einen Algorithmus als Programmablaufplan (PAP) darstellen und einen PAP lesen.
+    en: I can show an algorithm as a flowchart and read a flowchart.
+  - de: Ich kann einen Algorithmus in Pseudocode aufschreiben.
+    en: I can write down an algorithm in pseudocode.
+  - de: Ich kann einen Algorithmus von einer Darstellungsform in eine andere übertragen, zum Beispiel vom Struktogramm in Programmcode.
+    en: I can carry an algorithm over from one form of representation into another, for example from a structogram into program code.
   - de: Ich kann Syntaxfehler in einem Quelltext finden, Fehlermeldungen deuten und die Fehler beheben.
     en: I can find syntax errors in source code, interpret error messages and fix the errors.
   - de: Ich kann eine einfache Webseite in HTML schreiben und dabei Elemente mit Start- und End-Tags richtig verschachteln.
@@ -61,6 +71,22 @@ routes:
     title: { de: "Vorhersage 2: Wohin führt das Programm?", en: "Prediction 2: Where does the program lead?" }
   - id: vorhersage-3
     title: { de: "Vorhersage 3: Welches Bild malt Kiko?", en: "Prediction 3: Which picture does Kiko draw?" }
+  - id: struktogramm-1
+    title: { de: "Darstellen 1: Welches Struktogramm passt?", en: "Views 1: Which structogram matches?" }
+  - id: struktogramm-2
+    title: { de: "Darstellen 2: Bau nach dem Struktogramm", en: "Views 2: Build from the structogram" }
+  - id: pap-1
+    title: { de: "Darstellen 3: Welcher Programmablaufplan passt?", en: "Views 3: Which flowchart matches?" }
+  - id: pap-2
+    title: { de: "Darstellen 4: Bau nach dem Programmablaufplan", en: "Views 4: Build from the flowchart" }
+  - id: pseudocode-1
+    title: { de: "Darstellen 5: Welcher Pseudocode passt?", en: "Views 5: Which pseudocode matches?" }
+  - id: pseudocode-2
+    title: { de: "Darstellen 6: Bau nach dem Pseudocode", en: "Views 6: Build from the pseudocode" }
+  - id: ueberfuehren-1
+    title: { de: "Darstellen 7: Vom Struktogramm zum Programmablaufplan", en: "Views 7: From structogram to flowchart" }
+  - id: ueberfuehren-2
+    title: { de: "Darstellen 8: Vom Pseudocode zum Struktogramm", en: "Views 8: From pseudocode to structogram" }
   - id: html-1
     title: { de: "Webseite 1: Repariere das Rezept", en: "Web page 1: Repair the recipe" }
   - id: html-2

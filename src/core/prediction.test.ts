@@ -8,7 +8,17 @@ import { challengeProblems, configAt, testCount, type Challenge } from "./challe
 import { start, step, type State } from "./index.ts";
 import type { Program, Stmt } from "./ir.ts";
 import type { Json } from "./json.ts";
-import { isPrediction, judgePrediction, orderOf, picturesOf, runOf, withField, type Prediction } from "./prediction.ts";
+import {
+  isPrediction,
+  isViewChoice,
+  judgePrediction,
+  optionsOf,
+  orderOf,
+  picturesOf,
+  runOf,
+  withField,
+  type Prediction,
+} from "./prediction.ts";
 
 const cmd = (name: string, ...args: number[]): Stmt => ({
   s: "cmd",
@@ -238,7 +248,7 @@ describe("every wrong prediction of the built-in tasks gets its own feedback", (
         expect(run?.status).toBe("done");
         if (run === null) continue;
         const wrong: Prediction[] = [];
-        if (c.world.type === "labyrinth") {
+        if (c.world.type === "labyrinth" && !isViewChoice(c)) {
           const right = (PREDICTIONS[id]?.[n - 1] ?? []) as string[];
           for (let k = 1; k < right.length; k++) wrong.push(right.slice(0, k));
           for (const extra of neighbours(c, n, right)) wrong.push([...right, extra]);
@@ -246,17 +256,43 @@ describe("every wrong prediction of the built-in tasks gets its own feedback", (
             for (const other of neighbours(c, n, right.slice(0, k)))
               if (other !== right[k]) wrong.push([...right.slice(0, k), other]);
         } else
-          picturesOf(c, n, 1).forEach((_, i) => {
+          (isViewChoice(c) ? optionsOf(c, 1) : picturesOf(c, n, 1)).forEach((_, i) => {
             if (i !== PREDICTIONS[id]?.[n - 1]) wrong.push(i);
           });
         for (const p of wrong) {
           const verdict = judgePrediction(c, n, run, p, 1);
           expect(verdict.ok, JSON.stringify(p)).toBe(false);
-          expect(verdict.why?.key).toMatch(/^fail-predict-/);
+          expect(verdict.why?.key).toMatch(isViewChoice(c) ? /^fail-choice-/ : /^fail-predict-/);
           filled(verdict.why?.key ?? "", verdict.why?.params ?? {});
           tried++;
         }
       }
       expect(tried).toBeGreaterThan(2);
     });
+});
+
+describe("view choice", () => {
+  const c = BUILT_IN["struktogramm-1"] as Challenge;
+  it("shows the given program and the wrong ones, each once", () => {
+    const options = optionsOf(c, 1);
+    expect(options).toHaveLength(4);
+    expect(options.filter((p) => JSON.stringify(p) === JSON.stringify(c.start))).toHaveLength(1);
+  });
+  it("names the first block from the top where the chosen structogram differs", () => {
+    const run = runOf(c, 1);
+    expect(run).not.toBeNull();
+    if (run === null) return;
+    const options = optionsOf(c, 1);
+    const wrongTurn = options.findIndex((p) => JSON.stringify(p).includes('"rechts"'));
+    const verdict = judgePrediction(c, 1, run, wrongTurn, 1);
+    // repeat (1), forward (2), then the turn (3)
+    expect(verdict).toEqual({
+      ok: false,
+      why: { key: "fail-choice-struktogramm", params: { at: 3, from: "from-bloecke" } },
+    });
+  });
+  it("refuses a wrong program that says the same as the given one", () => {
+    const same = { ...c, vorhersage: { ansicht: "struktogramm" as const, programme: [c.start, c.start] as never } };
+    expect(challengeProblems(same).map((p) => p.key)).toContain("problem-choice-same");
+  });
 });

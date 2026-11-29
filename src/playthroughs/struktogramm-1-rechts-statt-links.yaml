@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Ein Struktogramm mit „drehe dich nach rechts“: Der 3. Strukturblock von oben ist anders.
+# Bei Seed 1 ist es die A. Kiko führt das Programm aus; die Rückmeldung nennt die Stelle.
+seed: 1
+route: struktogramm-1
+steps:
+  - inputs: [{ kind: action, name: ansicht, value: 0 }, { kind: action, name: start }]
+    ticks: 400
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict:
+          {
+            ok: false,
+            test: 1,
+            why: { "key": "fail-choice-struktogramm", "params": { "at": 3, "from": "from-bloecke" } },
+          },
+      }
+    announce: "Dieses Struktogramm passt nicht zu den Blöcken: Der 3. Strukturblock (von oben, links vor rechts) ist anders. Vergleiche Kasten für Kasten."

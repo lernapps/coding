@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "id": "struktogramm-2",
+  "title": {
+    "de": "Bau nach dem Struktogramm",
+    "en": "Build from the structogram"
+  },
+  "task": {
+    "de": "Die Vorlage ist ein Struktogramm. Bau mit den Blöcken genau dieses Programm. Eine Schleife mit „solange“ sieht aus wie eine mit „wiederhole“: oben steht die Bedingung, rechts vom Balken, was wiederholt wird. Der Kasten mit dem Dreieck ist eine Verzweigung: links steht, was bei „ja“ passiert, rechts, was bei „nein“ passiert. Unter den Blöcken siehst du dein eigenes Struktogramm.",
+    "en": "The template is a structogram. Build exactly this program with the blocks. A loop with “while” looks like one with “repeat”: the condition is at the top, what is repeated right of the bar. The box with the triangle is a selection: on the left what happens for “yes”, on the right for “no”. Below the blocks you see your own structogram."
+  },
+  "world": {
+    "type": "labyrinth",
+    "version": 1,
+    "config": {
+      "map": ["#######", "#Z....#", "#####.#", "#S....#", "#######"],
+      "facing": "east"
+    }
+  },
+  "toolbox": ["vorwaerts", "links", "rechts", "solange", "wenn-sonst", "nicht", "wand-voraus", "am-ziel"],
+  "start": null,
+  "limits": {
+    "steps": 200
+  },
+  "tests": [],
+  "checks": ["ziel-erreicht", "wie-vorlage"],
+  "hints": [
+    {
+      "de": "Der äußere Kasten ist „solange nicht am Ziel“. Alles rechts von seinem Balken steht in der Schleife.",
+      "en": "The outer box is “while not at the goal”. Everything right of its bar is inside the loop."
+    },
+    {
+      "de": "Schau in den Kasten mit dem Dreieck: Was steht in der linken Spalte unter „ja“, was in der rechten unter „nein“? Welcher Block hat zwei solche Fächer?",
+      "en": "Look at the box with the triangle: what is in the left column under “yes”, what in the right one under “no”? Which block has two such slots?"
+    }
+  ],
+  "view": "bloecke",
+  "vorlage": {
+    "ansicht": "struktogramm",
+    "programm": {
+      "main": [
+        {
+          "s": "while",
+          "cond": {
+            "e": "not",
+            "a": {
+              "e": "sense",
+              "name": "am-ziel",
+              "args": []
+            }
+          },
+          "body": [
+            {
+              "s": "if",
+              "cond": {
+                "e": "sense",
+                "name": "wand-voraus",
+                "args": []
+              },
+              "then": [
+                {
+                  "s": "cmd",
+                  "name": "links",
+                  "args": []
+                }
+              ],
+              "else": [
+                {
+                  "s": "cmd",
+                  "name": "vorwaerts",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ansichten": ["struktogramm"]
+}

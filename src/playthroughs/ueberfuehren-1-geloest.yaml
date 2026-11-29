@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Die richtige Darstellung: Bei Seed 1 ist es die C. „Start“ lässt Kiko das Programm ausführen,
+# dann sagt die Werkstatt, dass die Wahl passt.
+seed: 1
+route: ueberfuehren-1
+steps:
+  - inputs: [{ kind: action, name: ansicht, value: 2 }, { kind: action, name: start }]
+    ticks: 400
+    state: { phase: done, solved: true, attempts: 1, verdict: { ok: true, test: 1 } }
+    announce: "Richtig! Beide Darstellungen sagen genau dasselbe. Kiko macht deshalb in beiden Fällen dasselbe."

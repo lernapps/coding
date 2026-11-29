@@ -199,6 +199,77 @@ function children(node: Stmt | Expr): (Stmt | Expr)[] {
 }
 
 /** The blocks a program uses, one entry per block (for `hoechstens-bloecke` and `benutzt-block`). */
+/** How a view counts the parts of a program: lines of pseudocode, blocks of a structogram, boxes of a flowchart. */
+export type Count = "lines" | "blocks" | "boxes";
+
+/**
+ * The parts of a program in reading order (commands first, then the main program), ids aside, as a view shows them:
+ * `lines` with the lines that close a loop, a selection or a command; `blocks` each block with its depth; `boxes` the
+ * boxes of a flowchart (start, the end symbol of a counting loop, end), with the depth too. Markers that start with
+ * "-" are no part of their own: they tell a block in the else part from one after the selection.
+ */
+function partsOf(program: Program, by: Count): string[] {
+  const out: string[] = [];
+  const lines = by === "lines";
+  const boxes = by === "boxes";
+  const key = (v: unknown): string =>
+    JSON.stringify(v, (k, x: unknown) => (k === "id" || k === "locked" ? undefined : x));
+  const body = (stmts: readonly Stmt[], depth: number): void => {
+    for (const s of stmts) {
+      if (s.s === "repeat" || s.s === "while") {
+        out.push(key({ s: s.s, head: s.s === "repeat" ? s.times : s.cond, depth }));
+        body(s.body, depth + 1);
+        if (lines || (boxes && s.s === "repeat")) out.push(`end-${s.s}-${depth}`);
+      } else if (s.s === "if") {
+        out.push(key({ s: "if", cond: s.cond, depth }));
+        body(s.then, depth + 1);
+        if (lines) {
+          if (s.else !== undefined) out.push("else");
+        } else out.push(`-else-${depth}`);
+        body(s.else ?? [], depth + 1);
+        if (lines) out.push("end-if");
+      } else out.push(key({ ...s, depth }));
+    }
+  };
+  for (const p of program.procs ?? []) {
+    out.push(key({ proc: p.name, params: p.params }));
+    body(p.body, 1);
+    if (by !== "blocks") out.push("end-proc");
+  }
+  if (boxes) out.push("start");
+  body(program.main, 0);
+  return out;
+}
+
+/**
+ * Where two programs first differ, from 1, counted as the view shows them (see `Count`); null when they have the same
+ * structure.
+ */
+export function firstDifference(a: Program, b: Program, by: Count = "lines"): number | null {
+  return differenceOf(a, b, by)?.at ?? null;
+}
+
+/**
+ * Where two programs first differ (as `firstDifference`), and whether the part there says the same and only stands at
+ * another depth: inside a loop or a selection instead of after it, or the reverse.
+ */
+export function differenceOf(a: Program, b: Program, by: Count = "lines"): { at: number; nesting: boolean } | null {
+  const x = partsOf(a, by);
+  const y = partsOf(b, by);
+  const count = (list: string[], i: number): number => list.slice(0, i).filter((k) => !k.startsWith("-")).length;
+  const bare = (k: string | undefined): string | undefined => k?.replace(/,?"depth":\d+/, "");
+  for (let i = 0; i < Math.max(x.length, y.length); i++)
+    if (x[i] !== y[i]) {
+      const nesting = x[i]?.startsWith("{") === true && bare(x[i]) === bare(y[i]);
+      return { at: count(x, i) + 1, nesting };
+    }
+  return null;
+}
+
+/** How the view `ansicht` counts its parts. */
+export const countOf = (ansicht: string): Count =>
+  ansicht === "pseudocode" ? "lines" : ansicht === "pap" ? "boxes" : "blocks";
+
 export function blocksOf(program: Program): string[] {
   const out: string[] = [];
   const walk = (node: Stmt | Expr): void => {

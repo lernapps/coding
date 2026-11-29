@@ -11,7 +11,7 @@ import type { State } from "../core/index.ts";
 import { currentBlock } from "../core/interpreter.ts";
 import type { Program } from "../core/ir.ts";
 import type { Msg } from "../core/json.ts";
-import { isPrediction, picturesOf, withField } from "../core/prediction.ts";
+import { isPrediction, isViewChoice, optionsOf, picturesOf, withField } from "../core/prediction.ts";
 import type { LabyrinthConfig } from "../core/worlds/labyrinth.ts";
 import { worldOf } from "../core/worlds/index.ts";
 import { BUILT_IN, ROUTES } from "../data/index.ts";
@@ -23,6 +23,9 @@ import Authoring from "./Authoring.vue";
 import PredictPicture from "./PredictPicture.vue";
 import PredictWay from "./PredictWay.vue";
 import ProgramText from "./ProgramText.vue";
+import ViewChoice from "./ViewChoice.vue";
+import ProgramView from "./views/ProgramView.vue";
+import ViewTabs from "./views/ViewTabs.vue";
 import HtmlWorkbench from "./worlds/html/Workbench.vue";
 
 const props = defineProps<{ state: State; lang: string }>();
@@ -144,6 +147,9 @@ const pictures = computed(() =>
     ? picturesOf(c.value, props.state.test, props.state.seed)
     : [],
 );
+/** A view choice: the views to choose from (structogram, flowchart, pseudocode of the given and the wrong programs). */
+const choosing = computed(() => isViewChoice(c.value));
+const options = computed(() => (choosing.value && c.value !== null ? optionsOf(c.value, props.state.seed) : []));
 const chosenPicture = computed(() => {
   const p = props.state.predictions[props.state.test - 1];
   return typeof p === "number" ? p : null;
@@ -189,6 +195,10 @@ const verdictText = computed(() => {
   const v = props.state.verdict;
   if (v === null) return "";
   if (v.ok && c.value?.world.type === "html") return t("solved-html");
+  if (v.ok && choosing.value)
+    return c.value?.vorlage !== undefined
+      ? t("solved-choice-template")
+      : t(`solved-choice-${c.value?.vorhersage?.ansicht ?? "pseudocode"}` as Key);
   if (v.ok && predicting.value)
     return tests.value > 1
       ? tests.value === 2
@@ -244,6 +254,7 @@ const statusText = computed(() => {
   if (s.phase === "paused")
     return t(predicting.value ? "phase-paused-predict" : "phase-paused", { commands: s.run?.commands ?? 0 });
   if (s.phase !== "edit") return "";
+  if (choosing.value) return t(c.value?.vorlage !== undefined ? "phase-choice-template" : "phase-choice");
   if (predicting.value) return t(c.value?.world.type === "turtle" ? "phase-predict-picture" : "phase-predict");
   return t("phase-edit");
 });
@@ -379,7 +390,16 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
         </p>
         <details v-if="c.world.type !== 'html'" class="help" :open="firstOfWorld || predicting">
           <summary>{{ t("help") }}</summary>
-          <ul v-if="predicting">
+          <ul v-if="choosing && c.vorlage !== undefined">
+            <li>{{ t("help-choice-template") }}</li>
+            <li>{{ t("help-choice-run-template") }}</li>
+          </ul>
+          <ul v-else-if="choosing">
+            <li>{{ t("help-choice-read") }}</li>
+            <li>{{ t("help-choice-pick") }}</li>
+            <li>{{ t("help-choice-run") }}</li>
+          </ul>
+          <ul v-else-if="predicting">
             <li>{{ t("help-predict-read") }}</li>
             <li>{{ t("help-robot") }}</li>
             <li>{{ t(c.world.type === "turtle" ? "help-map-turtle-predict" : "help-map-labyrinth") }}</li>
@@ -391,6 +411,8 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             <li>{{ t("help-blocks") }}</li>
             <li>{{ t("help-robot") }}</li>
             <li>{{ t(`help-map-${c.world.type}` as Key) }}</li>
+            <li v-if="c.vorlage !== undefined">{{ t(`help-template-${c.vorlage.ansicht}` as Key) }}</li>
+            <li v-if="(c.ansichten ?? []).length > 0">{{ t("help-views") }}</li>
             <li>{{ t("help-run") }}</li>
             <li v-if="c.toolbox.length > 6">{{ t("help-categories") }}</li>
             <li>{{ t("help-keys") }}</li>
@@ -446,7 +468,11 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
           </button>
         </div>
       </div>
-      <div v-else class="columns">
+      <div
+        v-else
+        class="columns"
+        :class="{ wide: choosing && c.vorlage !== undefined, 'blocks-first': choosing && c.vorlage === undefined }"
+      >
         <div class="stage">
           <div v-if="tests > 1" class="tabs" role="tablist" :aria-label="t('tests-label')" @keydown="onTabKey">
             <button
@@ -472,7 +498,11 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
               >
             </button>
           </div>
-          <ProgramText v-if="predicting" :program="state.program" :highlight="highlight" :lang="lang" />
+          <ProgramText v-if="predicting && !choosing" :program="state.program" :highlight="highlight" :lang="lang" />
+          <section v-if="c.vorlage !== undefined" class="template">
+            <h3>{{ t("template-label", { view: t(`view-name-${c.vorlage.ansicht}` as Key) }) }}</h3>
+            <ProgramView :program="c.vorlage.programm" :kind="c.vorlage.ansicht" :lang="lang" />
+          </section>
           <div
             id="raetsel-panel"
             :role="tests > 1 ? 'tabpanel' : undefined"
@@ -486,14 +516,14 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
               :crashed="state.run?.status === 'crashed'"
               :label="description"
               :still="still"
-              :predicted="predicting && c.world.type === 'labyrinth' ? predictedWay : undefined"
+              :predicted="predicting && !choosing && c.world.type === 'labyrinth' ? predictedWay : undefined"
               :hide-target="predicting"
               :wrong="wrongField"
               @field="onField"
             />
           </div>
           <PredictWay
-            v-if="predicting && c.world.type === 'labyrinth' && config !== null"
+            v-if="predicting && !choosing && c.world.type === 'labyrinth' && config !== null"
             :config="config as unknown as LabyrinthConfig"
             :predicted="predictedWay"
             :lang="lang"
@@ -501,8 +531,18 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             :note="fieldNote"
             @act="onPredict"
           />
+          <ViewChoice
+            v-if="choosing && c.vorhersage?.ansicht !== undefined"
+            :options="options"
+            :kind="c.vorhersage.ansicht"
+            :legend="c.vorlage !== undefined ? t('choice-legend-template') : undefined"
+            :chosen="chosenPicture"
+            :lang="lang"
+            :busy="state.phase === 'running' || state.phase === 'paused'"
+            @act="(name: string, value: number) => act(name, value)"
+          />
           <PredictPicture
-            v-if="pictures.length > 0"
+            v-if="pictures.length > 0 && !choosing"
             :pictures="pictures"
             :chosen="chosenPicture"
             :lang="lang"
@@ -565,7 +605,8 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
           </div>
         </div>
         <p v-if="!predicting" class="scroll-hint">{{ t("scroll-hint") }}</p>
-        <div class="workbench">
+        <!-- a choice between two views of the program: the blocks would give the answer away -->
+        <div v-show="!(choosing && c.vorlage !== undefined)" class="workbench">
           <Editor
             :key="`${state.source}:${c.id}:${saved?.key ?? ''}`"
             :lang="lang"
@@ -575,6 +616,18 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             :highlight="highlight"
             :read-only="predicting"
             @program="onProgram"
+          />
+          <details v-if="choosing" class="help">
+            <summary>{{ t("choice-blocks-text") }}</summary>
+            <ProgramText :program="state.program" :highlight="highlight" :lang="lang" />
+          </details>
+          <ViewTabs
+            v-if="(c.ansichten ?? []).length > 0 && !predicting"
+            :key="c.id"
+            :program="state.program"
+            :views="c.ansichten ?? []"
+            :lang="lang"
+            :highlight="highlight"
           />
         </div>
       </div>
@@ -605,6 +658,18 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
 .meta {
   color: var(--muted, #555);
 }
+.template {
+  margin-bottom: 0.75rem;
+  padding: 0.5rem;
+  border: 2px solid #b9b4a5;
+  border-radius: 0.4rem;
+  background: #fff;
+  overflow-x: auto;
+}
+.template h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
 .columns {
   display: grid;
   gap: 1rem;
@@ -614,6 +679,19 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
   .columns {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
     align-items: start;
+  }
+}
+/* a choice between two views has no blocks to show: the stage takes the whole width */
+.columns.wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+.columns.wide #raetsel-panel {
+  max-width: 30rem;
+}
+/* a choice beside blocks, on a narrow screen: the blocks first, so that they stand above the views to compare */
+@media (max-width: 51.99rem) {
+  .columns.blocks-first .workbench {
+    order: -1;
   }
 }
 .scroll-hint {
