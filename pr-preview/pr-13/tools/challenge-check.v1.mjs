@@ -1,4 +1,4 @@
-// source: 3f6177a01c98889c
+// source: db52a8b1eca6e0ee
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -435,11 +435,23 @@ function evaluate(e, run, world, config) {
       });
     case "var": {
       const v = lookup(run, e.name);
-      if (v === void 0)
-        throw new RunError({
-          key: "fail-unknown-variable",
-          params: { name: e.name },
-        });
+      if (v === void 0) {
+        const near = Object.keys(run.vars).find((k) => close(k, e.name));
+        throw new RunError(
+          near === void 0
+            ? {
+                key: "fail-unknown-variable",
+                params: { name: e.name },
+              }
+            : {
+                key: "fail-unknown-variable-typo",
+                params: {
+                  name: e.name,
+                  known: near,
+                },
+              },
+        );
+      }
       return v;
     }
     case "sense":
@@ -480,6 +492,19 @@ function evaluate(e, run, world, config) {
       }[e.op];
     }
   }
+}
+/** Whether two names differ in at most two letters (a typo: one missing, added, swapped or wrong). */
+function close(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return false;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      const row = d[i];
+      const up = d[i - 1];
+      row[j] = Math.min((up[j] ?? 0) + 1, (row[j - 1] ?? 0) + 1, (up[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+  return (d[a.length][b.length] ?? 9) <= 2;
 }
 function lookup(run, name) {
   for (let i = run.frames.length - 1; i >= 0; i--) {
@@ -596,7 +621,7 @@ function advance(start, program, world, config, limit) {
               },
             };
           else run.vars[s.name] = value;
-          continue;
+          return run;
         }
         case "call": {
           const proc = program.procs?.find((p) => p.name === s.name);
@@ -2273,6 +2298,12 @@ function parse(text, v) {
           id,
         };
       }
+      if (
+        v.toolbox.includes("setze") &&
+        /^[a-z_]\w*\s*(\+|-|\*|==|=)/.test(t) &&
+        irOf(/^\w+/.exec(t)?.[0] ?? "") === void 0
+      )
+        fail(line.n, "fail-text-assign");
       return command(t, line.n, id);
     };
     const allow = (n, block, word) => {
@@ -2561,7 +2592,7 @@ var de_default = {
   "fail-missing-block": "Benutz den Block „{block}“.",
   "fail-unknown-block": "Den Block „{name}“ kennt diese Welt nicht.",
   "fail-unknown-variable":
-    "Die Variable {name} hat noch keinen Wert. Gib ihr zuerst einen, zum Beispiel {name} = 0, weiter oben.",
+    "Die Variable {name} hat noch keinen Wert. Ist der Name richtig geschrieben? Sonst gib ihr weiter oben einen Wert, zum Beispiel {name} = 0.",
   "fail-divide-by-zero": "Durch 0 kann man nicht teilen.",
   "describe-labyrinth": "Labyrinth. Kiko steht in Feld ({x}|{y}) und schaut nach {facing}.",
   "describe-labyrinth-goal": "Kiko ist im Ziel.",
@@ -3125,7 +3156,7 @@ var de_default = {
     "Am Ende gibt es die Variable {name} nicht. Gib ihr am Anfang einen Wert, zum Beispiel {name} = 0.",
   "fail-variable-value": "Am Ende ist {name} = {got}. Richtig wäre {want}.",
   "fail-variable-fields":
-    "Kiko ist am Ende {want}-mal ein Feld weitergegangen, aber {name} ist {got}. Zählt dein Programm bei jedem Schritt mit?",
+    "Kiko ist am Ende {want}-mal ein Feld weitergegangen, aber {name} ist {got}. Zählt dein Programm bei jedem Schritt mit, in der Schleife? Eine feste Zahl passt nur in einen der Gänge.",
   "variables-label": "Variablen",
   "variables-none": "Sobald Kiko läuft, siehst du hier jede Variable mit ihrem Wert.",
   "variables-number": "Zahl",
@@ -3146,6 +3177,11 @@ var de_default = {
   "fail-value-big": "Die Variable {name} wird zu groß (mehr als {max}). Wächst sie in jeder Runde zu schnell?",
   "text-subset-compare": "Vergleichen kannst du mit ==, !=, <, >, <= und >=, zum Beispiel while schritte < zahl:",
   "variables-legend": "(# = Zahl)",
+  "fail-text-assign":
+    "Zeile {line}: Hier wird gerechnet oder verglichen, aber das Ergebnis kommt in keine Kiste. Eine Variable bekommt einen Wert so: links nur ihr Name, dann ein =, rechts die Rechnung: name = …",
+  "fail-unknown-variable-typo":
+    "Die Variable {name} hat noch keinen Wert. Meinst du {known}? Prüf, wie der Name geschrieben ist.",
+  "phase-paused-text": "Angehalten. Ausgeführte Befehle: {commands}",
 };
 var en_default = {
   app: "Coding workshop",
@@ -3191,7 +3227,7 @@ var en_default = {
   "fail-missing-block": "Use the block “{block}”.",
   "fail-unknown-block": "This world does not know the block “{name}”.",
   "fail-unknown-variable":
-    "The variable {name} has no value yet. Give it one first, for example {name} = 0, further up.",
+    "The variable {name} has no value yet. Is the name written correctly? Otherwise give it a value further up, for example {name} = 0.",
   "fail-divide-by-zero": "You cannot divide by 0.",
   "describe-labyrinth": "Maze. Kiko is at square ({x}, {y}) and faces {facing}.",
   "describe-labyrinth-goal": "Kiko is at the goal.",
@@ -3748,7 +3784,7 @@ var en_default = {
     "At the end there is no variable {name}. Give it a value at the start, for example {name} = 0.",
   "fail-variable-value": "At the end {name} = {got}. It should be {want}.",
   "fail-variable-fields":
-    "At the end Kiko moved one square forward {want} times, but {name} is {got}. Does your program count along with every step?",
+    "At the end Kiko moved one square forward {want} times, but {name} is {got}. Does your program count along with every step, inside the loop? A fixed number fits only one of the corridors.",
   "variables-label": "Variables",
   "variables-none": "As soon as Kiko runs, you see each variable with its value here.",
   "variables-number": "number",
@@ -3768,6 +3804,11 @@ var en_default = {
   "fail-value-big": "The variable {name} gets too big (more than {max}). Does it grow too fast in each round?",
   "text-subset-compare": "You can compare with ==, !=, <, >, <= and >=, for example while schritte < zahl:",
   "variables-legend": "(# = number)",
+  "fail-text-assign":
+    "Line {line}: Something is calculated or compared here, but the result goes into no box. A variable gets a value like this: on the left only its name, then =, on the right the calculation: name = …",
+  "fail-unknown-variable-typo":
+    "The variable {name} has no value yet. Do you mean {known}? Check how the name is written.",
+  "phase-paused-text": "Paused. Commands run: {commands}",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";
@@ -3876,4 +3917,3 @@ function main(argv) {
   return ok ? 0 : 1;
 }
 process.exitCode = main(process.argv.slice(2));
-export {};
