@@ -31,6 +31,7 @@ import {
 import { worldOf } from "./worlds/index.ts";
 import { check as checkDom, MAX_CODE, type HtmlConfig, type Node } from "./worlds/html.ts";
 import { syntaxError } from "./worlds/syntax.ts";
+import { MAX_TEXT, parse as parseText, print as printText, type TextError } from "./text.ts";
 import { BUILT_IN, ROUTES } from "../data/index.ts";
 
 export type Phase = "edit" | "running" | "paused" | "done";
@@ -66,10 +67,37 @@ export interface State {
   predictions: Prediction[];
   /** World html: the learner's code. */
   code: { html: string; css: string } | null;
+  /**
+   * A challenge written as text (view "text" in a world with commands): the learner's text and its first error; null
+   * until the learner writes (the program is then the start program, which the UI shows as text).
+   */
+  text: { source: string; error: TextError | null } | null;
   hints: number;
   /** 1 (slow) to 5 (fast). */
   tempo: number;
   clock: number;
+}
+
+/** A start program of a text challenge with the line of each statement as its id, as the text shows it. */
+function lined(c: Challenge, program: Program): Program {
+  const world = worldOf(c.world.type, c.world.version);
+  if (world === undefined) return program;
+  const all = [
+    ...Object.keys(world.commands),
+    ...Object.keys(world.sensors),
+    "wiederhole",
+    "solange",
+    "wenn",
+    "wenn-sonst",
+    "nicht",
+  ];
+  const r = parseText(printText(program, "de"), {
+    commands: world.commands,
+    sensors: world.sensors,
+    ...(world.ranges === undefined ? {} : { ranges: world.ranges }),
+    toolbox: all,
+  });
+  return "program" in r ? r.program : program;
 }
 
 /** Ticks (20 ms each) per command, by tempo. */
@@ -79,7 +107,12 @@ export const DEFAULT_TEMPO = 3;
 function fresh(seed: number, source: State["source"], challenge: Challenge | null, problems: Problem[] = []): State {
   // A prediction numbers its program, so the block that ran can be highlighted (a start program has no ids).
   const given = challenge?.start ?? EMPTY;
-  const program = challenge !== null && isPrediction(challenge) ? numbered(given) : given;
+  const program =
+    challenge !== null && isPrediction(challenge)
+      ? numbered(given)
+      : challenge?.view === "text" && challenge.world.type !== "html"
+        ? lined(challenge, given)
+        : given;
   return {
     seed,
     source,
@@ -103,6 +136,7 @@ function fresh(seed: number, source: State["source"], challenge: Challenge | nul
             css: (challenge.world.config as unknown as HtmlConfig).css,
           }
         : null,
+    text: null,
     hints: 0,
     tempo: DEFAULT_TEMPO,
     clock: 0,
@@ -181,7 +215,14 @@ function settle(state: State, c: Challenge): State {
   const results = Array.from({ length: testCount(c) }, (_, i) => state.results[i] ?? null);
   results[state.test - 1] = result.ok ? "ok" : "fail";
   if (!result.ok) {
-    const why = result.why === undefined ? {} : { why: result.why };
+    // a run that fails while the program is built otherwise than its template: the template is the better hint
+    const template = isPrediction(c) ? null : templateVerdict(c, state.program, false);
+    const why =
+      template !== null && template.key.startsWith("fail-not-like")
+        ? { why: template }
+        : result.why === undefined
+          ? {}
+          : { why: result.why };
     return {
       ...state,
       results,
@@ -224,6 +265,15 @@ function launch(state: State, c: Challenge, phase: Phase): State {
   const missing = isPrediction(c) ? missingPrediction(c, state.predictions) : null;
   if (missing !== null)
     return { ...state, test: missing.test, run: null, phase: "done", verdict: { ok: false, ...missing } };
+  // a text with an error: no run, the verdict names the line
+  if (state.text?.error)
+    return {
+      ...state,
+      attempts: state.attempts + 1,
+      run: null,
+      phase: "done",
+      verdict: { ok: false, test: 0, why: state.text.error.why },
+    };
   const pre = programVerdict(c, state.program);
   if (pre !== null)
     return {
@@ -342,6 +392,30 @@ export function step(state: State, input: Input): State {
       return state.draft === null || state.challenge === null
         ? state
         : { ...fresh(state.seed, "route", null), draft: state.draft, problems: draftProblems(state.draft) };
+    case "text": {
+      // the learner's text: parsed at once; the program changes only when the text is valid
+      if (c === null || c.view !== "text" || c.world.type === "html" || typeof input.value !== "string") return state;
+      if (input.value.length > MAX_TEXT || input.value === state.text?.source) return state;
+      const world = worldFor(c);
+      if (world === undefined) return state;
+      const result = parseText(input.value, {
+        commands: world.commands,
+        sensors: world.sensors,
+        ...(world.ranges === undefined ? {} : { ranges: world.ranges }),
+        toolbox: c.toolbox,
+      });
+      const program = "program" in result ? result.program : state.program;
+      return {
+        ...state,
+        text: { source: input.value, error: "error" in result ? result.error : null },
+        program,
+        blocks: blocksOf(program).length,
+        run: null,
+        phase: "edit",
+        verdict: null,
+        results: [],
+      };
+    }
     case "programm": {
       // A prediction keeps the program of the challenge.
       if (c === null || isPrediction(c) || programProblems(input.value).length > 0) return state;

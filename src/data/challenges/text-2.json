@@ -1,0 +1,75 @@
+{
+  "format": 1,
+  "id": "text-2",
+  "title": {
+    "de": "Ein Sechseck als Text",
+    "en": "A hexagon as text"
+  },
+  "task": {
+    "de": "Zeichne das graue Sechseck: sechs Seiten, jede 50 Pixel lang, und nach jeder Seite eine Drehung nach rechts. Schreib das Programm als Text, mit for i in range(…): und höchstens 3 Zeilen.",
+    "en": "Draw the grey hexagon: six sides, each 50 pixels long, and a turn to the right after each side. Write the program as text, with for i in range(…): and at most 3 lines."
+  },
+  "world": {
+    "type": "turtle",
+    "version": 1,
+    "config": {
+      "ziel": {
+        "main": [
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 6
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "gehe",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 50
+                  }
+                ]
+              },
+              {
+                "s": "cmd",
+                "name": "drehe-rechts-um",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 60
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "start": {
+        "x": 55,
+        "y": 135,
+        "winkel": 0
+      }
+    }
+  },
+  "toolbox": ["gehe", "drehe-links-um", "drehe-rechts-um", "wiederhole"],
+  "start": null,
+  "limits": {
+    "blocks": 3,
+    "steps": 200
+  },
+  "tests": [],
+  "checks": ["bild-gleich", "hoechstens-bloecke"],
+  "hints": [
+    {
+      "de": "Ein Befehl mit Zahl hat die Zahl in den Klammern: gehe(50).",
+      "en": "A command with a number has the number in the brackets: move(50)."
+    },
+    {
+      "de": "Nach allen sechs Seiten hat Kiko sich einmal ganz gedreht: 360 Grad. Wie viel ist das je Seite?",
+      "en": "After all six sides Kiko has turned once all the way round: 360 degrees. How much is that per side?"
+    }
+  ],
+  "view": "text"
+}

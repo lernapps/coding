@@ -87,6 +87,16 @@ routes:
     title: { de: "Darstellen 7: Vom Struktogramm zum Programmablaufplan", en: "Views 7: From structogram to flowchart" }
   - id: ueberfuehren-2
     title: { de: "Darstellen 8: Vom Pseudocode zum Struktogramm", en: "Views 8: From pseudocode to structogram" }
+  - id: text-1
+    title: { de: "Text 1: Die Treppe als Text", en: "Text 1: The stairs as text" }
+  - id: text-2
+    title: { de: "Text 2: Ein Sechseck als Text", en: "Text 2: A hexagon as text" }
+  - id: aendern-1
+    title: { de: "Text 3: Ändere das Programm – andersherum", en: "Text 3: Change the program – the other way round" }
+  - id: aendern-2
+    title: { de: "Text 4: Vom Quadrat zum Fünfeck", en: "Text 4: From square to pentagon" }
+  - id: ueberfuehren-3
+    title: { de: "Text 5: Vom Struktogramm zum Programmcode", en: "Text 5: From structogram to program code" }
   - id: html-1
     title: { de: "Webseite 1: Repariere das Rezept", en: "Web page 1: Repair the recipe" }
   - id: html-2

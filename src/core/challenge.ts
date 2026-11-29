@@ -2,7 +2,7 @@
 // checks. This validator follows the schema and is the one the workshop runs (no schema library: those compile code
 // with `new Function`); src/core/challenge.test.ts keeps both alike.
 import { fitProblems } from "./fits.ts";
-import { blocksOf, emptySlot, programProblems, countOf, differenceOf, type Program } from "./ir.ts";
+import { blocksOf, emptySlot, programProblems, changedLines, countOf, differenceOf, type Program } from "./ir.ts";
 import { runToEnd, type Run } from "./interpreter.ts";
 import { isInt, isObject, type Json, type Msg, type Problem } from "./json.ts";
 import { predictionProblems } from "./prediction.ts";
@@ -11,7 +11,7 @@ import type { World } from "./worlds/types.ts";
 
 export type Text = { de: string; en?: string };
 /** The views of a program besides the blocks. */
-export const VIEWS = ["struktogramm", "pap", "pseudocode"] as const;
+export const VIEWS = ["struktogramm", "pap", "pseudocode", "text"] as const;
 export type ViewName = (typeof VIEWS)[number];
 export interface Challenge {
   format: 1;
@@ -180,7 +180,8 @@ export function challengeProblems(value: unknown): Problem[] {
         typeof c === "string" &&
         (WORKSHOP_CHECKS.includes(c) ||
           (world !== undefined && c in world.checks) ||
-          (c.startsWith("benutzt-block:") && known.includes(c.slice(14))));
+          (c.startsWith("benutzt-block:") && known.includes(c.slice(14))) ||
+          /^hoechstens-geaendert:[1-9]\d?$/.test(c));
       if (world !== undefined && !ok)
         p.push({ path: `checks[${i}]`, key: "problem-check", params: { name: String(c) } });
     });
@@ -188,7 +189,11 @@ export function challengeProblems(value: unknown): Problem[] {
   if (!Array.isArray(hints) || hints.length > 3) p.push({ path: "hints", key: "problem-hints" });
   else hints.forEach((h: unknown, i: number) => p.push(...textProblems(h, `hints[${i}]`, 200)));
   const textWorld = isObject(w) && w["type"] === "html";
-  if (value["view"] !== (textWorld ? "text" : "bloecke")) p.push({ path: "view", key: "problem-view" });
+  // html is written as text; the worlds with commands are built in blocks or written as text (not with a prediction,
+  // whose program is given)
+  const checksList = Array.isArray(value["checks"]) ? (value["checks"] as unknown[]) : [];
+  const views = textWorld ? ["text"] : checksList.includes("vorhersage") ? ["bloecke"] : ["bloecke", "text"];
+  if (!views.includes(value["view"] as string)) p.push({ path: "view", key: "problem-view" });
   if (textWorld && value["start"] !== null) p.push({ path: "start", key: "problem-html-start" });
   const back = value["back"];
   if (back !== undefined) {
@@ -237,7 +242,10 @@ export function programVerdict(c: Challenge, program: Program): Msg | null {
   if (slot !== null) return { key: "fail-empty-slot", params: { block: slot } };
   const max = c.limits.blocks;
   if (max !== undefined && blocks.length > max)
-    return { key: "fail-too-many-blocks", params: { used: blocks.length, max } };
+    return {
+      key: c.view === "text" ? "fail-too-many-lines" : "fail-too-many-blocks",
+      params: { used: blocks.length, max },
+    };
   for (const check of c.checks)
     if (check.startsWith("benutzt-block:") && !blocks.includes(check.slice(14)))
       return { key: "fail-missing-block", params: { block: check.slice(14) } };
@@ -263,10 +271,19 @@ export function firstFailure(c: Challenge, program: Program): { test: number; wh
  * The check "wie-vorlage", after every test case passed (so that learners see what their program does first): the
  * first part where the program is built otherwise than the template, and whether only its place differs.
  */
-export function templateVerdict(c: Challenge, program: Program): Msg | null {
+export function templateVerdict(c: Challenge, program: Program, ran = true): Msg | null {
+  // "hoechstens-geaendert:n": a given program is to be changed in at most n lines, not written anew
+  const most = c.checks.find((k) => k.startsWith("hoechstens-geaendert:"));
+  if (most !== undefined && c.start !== null) {
+    const max = Number(most.slice(21));
+    const count = changedLines(c.start, program);
+    if (count > max) return { key: "fail-changed-too-much", params: { count, max } };
+  }
   const template = c.checks.includes("wie-vorlage") ? c.vorlage : undefined;
   if (template === undefined) return null;
   const d = differenceOf(program, template.programm, countOf(template.ansicht));
   if (d === null) return null;
-  return { key: `fail-not-like-${d.nesting ? "nesting-" : ""}${template.ansicht}`, params: { at: d.at } };
+  // "Kiko does the right thing" after a run that passed; "not yet" when it failed
+  const lead = ran ? "lead-ok" : "lead-fail";
+  return { key: `fail-not-like-${d.nesting ? "nesting-" : ""}${template.ansicht}`, params: { at: d.at, lead } };
 }

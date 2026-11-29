@@ -200,7 +200,7 @@ function children(node: Stmt | Expr): (Stmt | Expr)[] {
 
 /** The blocks a program uses, one entry per block (for `hoechstens-bloecke` and `benutzt-block`). */
 /** How a view counts the parts of a program: lines of pseudocode, blocks of a structogram, boxes of a flowchart. */
-export type Count = "lines" | "blocks" | "boxes";
+export type Count = "lines" | "blocks" | "boxes" | "code";
 
 /**
  * The parts of a program in reading order (commands first, then the main program), ids aside, as a view shows them:
@@ -211,10 +211,13 @@ export type Count = "lines" | "blocks" | "boxes";
 function partsOf(program: Program, by: Count): string[] {
   const out: string[] = [];
   const lines = by === "lines";
+  // the lines of the text (Python): no closing lines, "pass" for an empty body
+  const code = by === "code";
   const boxes = by === "boxes";
   const key = (v: unknown): string =>
     JSON.stringify(v, (k, x: unknown) => (k === "id" || k === "locked" ? undefined : x));
   const body = (stmts: readonly Stmt[], depth: number): void => {
+    if (code && stmts.length === 0) out.push(`pass-${depth}`);
     for (const s of stmts) {
       if (s.s === "repeat" || s.s === "while") {
         out.push(key({ s: s.s, head: s.s === "repeat" ? s.times : s.cond, depth }));
@@ -223,10 +226,10 @@ function partsOf(program: Program, by: Count): string[] {
       } else if (s.s === "if") {
         out.push(key({ s: "if", cond: s.cond, depth }));
         body(s.then, depth + 1);
-        if (lines) {
-          if (s.else !== undefined) out.push("else");
+        if (lines || code) {
+          if (s.else !== undefined) out.push(`else-${depth}`);
         } else out.push(`-else-${depth}`);
-        body(s.else ?? [], depth + 1);
+        if (!code || s.else !== undefined) body(s.else ?? [], depth + 1);
         if (lines) out.push("end-if");
       } else out.push(key({ ...s, depth }));
     }
@@ -266,9 +269,18 @@ export function differenceOf(a: Program, b: Program, by: Count = "lines"): { at:
   return null;
 }
 
+/** How many lines of the text of `b` differ from those of `a` (a line added or removed shifts the ones after it). */
+export function changedLines(a: Program, b: Program): number {
+  const x = partsOf(a, "code");
+  const y = partsOf(b, "code");
+  let n = 0;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if (x[i] !== y[i]) n++;
+  return n;
+}
+
 /** How the view `ansicht` counts its parts. */
 export const countOf = (ansicht: string): Count =>
-  ansicht === "pseudocode" ? "lines" : ansicht === "pap" ? "boxes" : "blocks";
+  ansicht === "pseudocode" ? "lines" : ansicht === "pap" ? "boxes" : ansicht === "text" ? "code" : "blocks";
 
 export function blocksOf(program: Program): string[] {
   const out: string[] = [];

@@ -55,6 +55,21 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
     Turtle-Stern 5 × (100, 144°); falsch: 72° (Fünfeck), Drehung nach der Schleife, Reihenfolge vertauscht). Ohne
     Blöcke: verglichen werden nur die zwei Darstellungen.
 
+- Kapitel Text (Routen `text-1/2`, `aendern-1/2`, `ueberfuehren-3`, `view: "text"`; Strang `algorithmen`, Band 9-10,
+  für #495 Kap. 4):
+  - `textbasierte-programmierung` → `text-1` (Labyrinth-Treppe, `for i in range(3):`, höchstens 5 Befehle),
+    `text-2` (Turtle-Sechseck 6 × (50, 60°), höchstens 3 Befehle).
+  - `quelltext-aendern` → `aendern-1` (Startcode dreht rechts, der Gang biegt links: ein Wort ändern), `aendern-2`
+    (Startcode Quadrat → Fünfeck 5 × (60, 72°): drei Zahlen ändern, Grad aus 360 : 5); beide mit
+    `hoechstens-geaendert:n` (geänderte Zeilen gegenüber dem Start, nach dem Lauf geprüft).
+  - `darstellungen-ueberfuehren` → `ueberfuehren-3` (Vorlage Struktogramm → Python-Text, `wie-vorlage`), „vom
+    Struktogramm in Programmcode“ wie in der Karte.
+  - Die Sprache: ein kleiner Teil von Python (`src/core/text.ts`): `for i in range(n):`, `while …:`, `if …:`/`else:`,
+    `not`, `and`, `or`, `pass`, `#`; Kikos Befehle als Funktionen in der Sprache der Seite (`vorwaerts()`/`forward()`,
+    `wand_voraus()`/`wall_ahead()`, `gehe(50)`/`move(50)`, `drehe_rechts(90)`/`turn_right(90)` …; beide Sprachen
+    werden gelesen). Nur Befehle und Formen der Toolbox; gibt es nur `wenn-sonst`, hat jedes `if` ein `else`.
+    Jeder Fehler mit Zeile und Grund (`fail-text-*`, Parameter `fn`/`kw` werden nicht in Blockwörter übersetzt), auch beim Tippen unter dem Feld und rot in der Zeilenleiste; typische Fehler haben eigene Meldungen (Doppelpunkt, Einrückung, besonderes Leerzeichen, Klammern, Großbuchstaben, ä/ö/ü, deutsche Wörter wie „nicht“, Leerzeichen statt „_“, „;“, True/False). Die Seite sagt unter dem Feld, welche Teilmenge es ist. Die Aufgabe verrät die Lösung nicht (Winkel aus 360 : Seiten, Stufe aus der Karte).
+
 - Kapitel Webseiten (Welt html, Routen `html-1` … `html-8`, Daten `src/data/challenges/html-*.json`; Strang
   `sprachen-automaten`, Band 9-10, für den Explainer `informatik-html-css` aus #504):
   - `syntaxfehler-finden` → `html-1` (HTML: falsches End-Tag, falsch verschachtelt, nicht geschlossen), `html-2` (CSS:
@@ -146,6 +161,8 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
 - Koordinaten: de „Feld (4|2)“ bzw. „(50|100)“, en „square (4, 2)“ bzw. „(50, 100)“.
 - Blocktexte: `gehe vorwärts`, `drehe dich nach links`, `drehe dich nach rechts`, `wiederhole … mal`, `solange … tue`, `wenn … dann … sonst`, `Wand voraus?`; en: `move forward`, `turn left`, `turn right`, `repeat … times`, `while … do`, `if … then … else`, `wall ahead?`.
 - Felder heißen nach Spalte und Zeile: „Feld (3|2)“, Zählung ab 1 von links oben.
+- Text: „Dein Programm (Python)“, „Befehle in dieser Aufgabe“, „Zeilen: n von höchstens m“ (statt „Blöcke“; `hoechstens-bloecke` zählt Anweisungen, in den Text-Aufgaben eine je Zeile), Erklärungen
+  `explain-text-<block>` in der Schreibweise des Codes. „Programm“ in der Auswahl (`choice-name-text`).
 - Darstellungen: „Struktogramm“, „Programmablaufplan“ (en „flowchart“), „Pseudocode“; „Vorlage“ (en „template“);
   „Strukturblock“ im Struktogramm, „Kasten“ im PAP („Start“ ist der 1., die untere Schleifenbegrenzung zählt mit), „Zeile“ im Pseudocode; „Schleifenbegrenzung“ (en „loop limit“). Pseudocode-Schlüsselwörter groß:
   WIEDERHOLE n MAL / ENDE WIEDERHOLE, SOLANGE … TUE / ENDE SOLANGE, WENN … DANN / SONST / ENDE WENN, BEFEHL / ENDE BEFEHL;
@@ -174,6 +191,13 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
 - **Nach-Vorlage-bauen-Muster** (`vorlage`, Prüfung `wie-vorlage` plus die Prüfung der Welt, `ansichten` mit derselben
   Ansicht): Lernende bauen das Programm der Vorlage in Blöcken; nach dem Lauf (erst sehen, was das Programm tut) prüft die Werkstatt den Aufbau
   (`fail-not-like-<ansicht>`, mit dem Satz, dass Kiko trotzdem das Richtige tun kann: gleichwertige Programme gelten hier nicht). Hinweise fragen, statt die Vorlage vorzulesen. Modelllösung = `vorlage.programm`. Beispiel `struktogramm-2.json`.
+
+- **Text-Muster** (`view: "text"`, Welt Labyrinth oder Turtle, nicht mit `vorhersage`): Lernende schreiben das Programm
+  als Text; `start` ist der Startcode (die Seite zeigt ihn als Text in ihrer Sprache), `null` heißt leeres Feld.
+  `hoechstens-bloecke` zählt Befehle. Ein Schreibfehler zählt als Versuch und nennt Zeile und Grund; sonst läuft Kiko,
+  die zuletzt gelaufene Zeile ist markiert. Modelllösung als Programm in `src/data/solutions/` (das Prüfskript liest
+  auch `.py`). Beispiel `text-1.json`, Playthroughs `text-1-*.yaml` (Aktion `text`).
+- Ansicht „text“ (Python) gibt es auch als Reiter (`ansichten`), Vorlage und Auswahl; gezählt wird nach Zeilen des Texts.
 
 ## Figures
 

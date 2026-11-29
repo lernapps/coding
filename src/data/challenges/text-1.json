@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "text-1",
+  "title": {
+    "de": "Die Treppe als Text",
+    "en": "The stairs as text"
+  },
+  "task": {
+    "de": "Diesmal schreibst du das Programm als Text, in Python. Kiko steigt eine Treppe mit drei gleichen Stufen hinauf. Schau dir eine Stufe an: Was tut Kiko, bis er wieder nach rechts schaut? Schreib das mit einer Wiederholung: for i in range(3): und darunter, 4 Leerzeichen eingerückt, die Befehle einer Stufe. Höchstens 5 Zeilen.",
+    "en": "This time you write the program as text, in Python. Kiko climbs a staircase with three equal steps. Look at one step: what does Kiko do until it faces right again? Write it with a loop: for i in range(3): and below it, indented by 4 spaces, the commands of one step. At most 5 lines."
+  },
+  "world": {
+    "type": "labyrinth",
+    "version": 1,
+    "config": {
+      "map": ["######", "####Z#", "###..#", "##..##", "#S.###", "######"],
+      "facing": "east"
+    }
+  },
+  "toolbox": ["vorwaerts", "links", "rechts", "wiederhole"],
+  "start": null,
+  "limits": {
+    "blocks": 5
+  },
+  "tests": [],
+  "checks": ["ziel-erreicht", "hoechstens-bloecke"],
+  "hints": [
+    {
+      "de": "Eine Stufe hat vier Befehle: einmal vorwärts, dann eine Drehung, wieder vorwärts, wieder eine Drehung.",
+      "en": "One step has four commands: forward once, then a turn, forward again, another turn."
+    },
+    {
+      "de": "Prüf: Steht hinter range(3) ein Doppelpunkt? Hat jeder Befehl seine Klammern ()? Stehen alle vier Befehle gleich weit eingerückt?",
+      "en": "Check: is there a colon after range(3)? Does each command have its brackets ()? Are all four commands indented the same?"
+    }
+  ],
+  "view": "text"
+}

@@ -40,6 +40,16 @@ import pseudo1_s from "./solutions/pseudocode-1.json" with { type: "json" };
 import pseudo2_s from "./solutions/pseudocode-2.json" with { type: "json" };
 import translate1_s from "./solutions/ueberfuehren-1.json" with { type: "json" };
 import translate2_s from "./solutions/ueberfuehren-2.json" with { type: "json" };
+import txt1 from "./challenges/text-1.json" with { type: "json" };
+import txt2 from "./challenges/text-2.json" with { type: "json" };
+import chg1 from "./challenges/aendern-1.json" with { type: "json" };
+import chg2 from "./challenges/aendern-2.json" with { type: "json" };
+import translate3 from "./challenges/ueberfuehren-3.json" with { type: "json" };
+import txt1S from "./solutions/text-1.json" with { type: "json" };
+import txt2S from "./solutions/text-2.json" with { type: "json" };
+import chg1S from "./solutions/aendern-1.json" with { type: "json" };
+import chg2S from "./solutions/aendern-2.json" with { type: "json" };
+import translate3S from "./solutions/ueberfuehren-3.json" with { type: "json" };
 import s1 from "./solutions/labyrinth-1.json" with { type: "json" };
 import s2 from "./solutions/labyrinth-2.json" with { type: "json" };
 import s3 from "./solutions/labyrinth-3.json" with { type: "json" };
@@ -61,7 +71,7 @@ import p1 from "./solutions/vorhersage-1.json" with { type: "json" };
 import p2 from "./solutions/vorhersage-2.json" with { type: "json" };
 import p3 from "./solutions/vorhersage-3.json" with { type: "json" };
 
-/** In the order of the routes: sequence, count loop, conditional loop, selection, both, then predictions, then the views (structogram, flowchart, pseudocode). */
+/** In the order of the routes: sequence, count loop, conditional loop, selection, both, then predictions, then the views (structogram, flowchart, pseudocode), then text (Python). */
 const list = [
   l1,
   t1,
@@ -82,6 +92,11 @@ const list = [
   pseudo2,
   translate1,
   translate2,
+  txt1,
+  txt2,
+  chg1,
+  chg2,
+  translate3,
   h1,
   h2,
   h3,
@@ -104,6 +119,11 @@ export const SOLUTIONS: Readonly<Record<string, Program>> = {
   "turtle-1": u1 as Program,
   "turtle-2": u2 as Program,
   "turtle-3": u3 as Program,
+  "text-1": txt1S as Program,
+  "text-2": txt2S as Program,
+  "aendern-1": chg1S as Program,
+  "aendern-2": chg2S as Program,
+  "ueberfuehren-3": translate3S as Program,
   "struktogramm-2": nsd2_s as Program,
   "pap-2": pap2_s as Program,
   "pseudocode-2": pseudo2_s as Program,

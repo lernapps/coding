@@ -2,7 +2,9 @@
 // without dependencies, Node 22 or newer): it checks a challenge as the workshop does, the length of its link, and,
 // given a model solution, that the solution passes every test case; it prints the links. For a build step:
 //
-//   node challenge-check.v1.mjs aufgabe.json [loesung.json] [--lang en]
+//   node challenge-check.v1.mjs aufgabe.json [loesung.json | loesung.py] [--lang en]
+//
+// A solution in a .py or .txt file is a text in the workshop's Python (German or English command names).
 //
 // Exit code 0 when everything holds, 1 when not, 2 on a usage error.
 /// <reference types="node" />
@@ -12,6 +14,8 @@ import { translator } from "@lernapps/tooling/i18n";
 import { challengeProblems, firstFailure, MAX_LINK, type Challenge } from "../core/challenge.ts";
 import { blocksOf, programProblems, type Program } from "../core/ir.ts";
 import type { Msg } from "../core/json.ts";
+import { parse as parseText } from "../core/text.ts";
+import { worldOf } from "../core/worlds/index.ts";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 
@@ -25,7 +29,9 @@ function main(argv: readonly string[]): number {
   const say = (m: Msg): string => t(m.key, m.params ?? {});
   const [challengeFile, solutionFile] = files;
   if (challengeFile === undefined) {
-    process.stderr.write("node challenge-check.v1.mjs <challenge.json> [<solution.json>] [--lang en]\n");
+    process.stderr.write(
+      "node challenge-check.v1.mjs <challenge.json> [<solution.json> | <solution.py>] [--lang en]\n",
+    );
     return 2;
   }
   const read = (file: string): unknown => JSON.parse(readFileSync(file, "utf8")) as unknown;
@@ -49,12 +55,31 @@ function main(argv: readonly string[]): number {
   if (packed.length > MAX_LINK) fail(t("problem-too-long", { max: MAX_LINK }));
   if (solutionFile !== undefined) {
     let solution: unknown;
-    try {
-      solution = read(solutionFile);
-    } catch {
-      fail(`${solutionFile}: ${t("problem-json")}`);
-      return 1;
-    }
+    if (/\.(py|txt)$/i.test(solutionFile)) {
+      const c = challenge as Challenge;
+      const world = worldOf(c.world.type, c.world.version);
+      if (world === undefined || c.world.type === "html") {
+        fail(`${solutionFile}: ${t("problem-view")}`);
+        return 1;
+      }
+      const result = parseText(readFileSync(solutionFile, "utf8"), {
+        commands: world.commands,
+        sensors: world.sensors,
+        ...(world.ranges === undefined ? {} : { ranges: world.ranges }),
+        toolbox: c.toolbox,
+      });
+      if ("error" in result) {
+        fail(`${solutionFile}: ${say(result.error.why)}`);
+        return 1;
+      }
+      solution = result.program;
+    } else
+      try {
+        solution = read(solutionFile);
+      } catch {
+        fail(`${solutionFile}: ${t("problem-json")}`);
+        return 1;
+      }
     const wrong = programProblems(solution);
     for (const p of wrong) fail(`${solutionFile}: ${t("problem-at", { path: p.path, what: say(p) })}`);
     const outside =

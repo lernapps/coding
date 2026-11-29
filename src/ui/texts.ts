@@ -22,7 +22,11 @@ export function texts(lang: string): {
   const say = (msg: Msg): string => {
     const params: Record<string, string | number> = {};
     for (const [name, value] of Object.entries(msg.params ?? {}))
-      params[name] = typeof value === "string" && `word-${value}` in messages ? t(`word-${value}`) : value;
+      // names of code (fn, fnRight, kw) stay as they are written: "vorwaerts" is not the block "gehe vorwärts"
+      params[name] =
+        typeof value === "string" && !["fn", "fnRight", "kw"].includes(name) && `word-${value}` in messages
+          ? t(`word-${value}`)
+          : value;
     return t(msg.key, params);
   };
   const text = (value: Text | undefined): string => (value === undefined ? "" : (value[l] ?? value.de));
