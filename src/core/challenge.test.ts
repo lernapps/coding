@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { BUILT_IN, PREDICTIONS, SOLUTIONS } from "../data/index.ts";
 import { challengeProblems, firstFailure, testCount } from "./challenge.ts";
 import { isPrediction, judgePrediction, runOf } from "./prediction.ts";
+import { failsOn, isTesting } from "./testing.ts";
 import { runToEnd } from "./interpreter.ts";
 import { firstDifference } from "./ir.ts";
 import { labyrinth } from "./worlds/labyrinth.ts";
@@ -10,7 +11,13 @@ describe("built-in challenges", () => {
   for (const [id, challenge] of Object.entries(BUILT_IN)) {
     it(`${id} is valid`, () => expect(challengeProblems(challenge)).toEqual([]));
     if (challenge.world.type === "html") continue;
-    if (isPrediction(challenge))
+    if (isTesting(challenge))
+      it(`${id}: the given program fails in some test cases and not in others`, () => {
+        const fails = Array.from({ length: testCount(challenge) }, (_, i) => failsOn(challenge, i + 1));
+        expect(fails).toContain(true);
+        expect(fails).toContain(false);
+      });
+    else if (isPrediction(challenge))
       it(`${id}: the model prediction passes every test case`, () => {
         const model = PREDICTIONS[id];
         expect(model).toHaveLength(testCount(challenge));

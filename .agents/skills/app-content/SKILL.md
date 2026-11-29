@@ -83,6 +83,14 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   - Anzeige: jede Variable als Kiste mit `#` in Blau (#2f5fb3, Datentyp-Farbe „Zahl“ der anderen Apps), Name und Wert,
     unter der Welt (`src/ui/Variables.vue`).
 
+- Kapitel Testen (Routen `testen-1/2`, Blöcke; Strang `algorithmen`, Band 9-10, für #495 Kap. 5):
+  - `programm-testen` → `testen-1` (Programm dreht an Wänden nur rechts; 4 Rätsel, eines verlangt links), `testen-2`
+    (Programm mit festen Zahlen 4 / 2; 4 Rätsel, in einem ist der zweite Gang 3 lang). Je höchstens 1 Rätsel wählen.
+  - Muster: Prüfung `testfall-findet-fehler` mit `testen.auswahl` (weniger als alle) und den Prüfungen der Welt;
+    das Startprogramm ist fest und scheitert in mindestens einem, gelingt in mindestens einem Rätsel. „Start“ läuft nur
+    in den gewählten Rätseln; gelöst, sobald eines den Fehler zeigt („Fehler gefunden! In Rätsel n …“). Aktion
+    `testen` wählt das gezeigte Rätsel (Kästchen unter dem Bild).
+
 - Kapitel Webseiten (Welt html, Routen `html-1` … `html-8`, Daten `src/data/challenges/html-*.json`; Strang
   `sprachen-automaten`, Band 9-10, für den Explainer `informatik-html-css` aus #504):
   - `syntaxfehler-finden` → `html-1` (HTML: falsches End-Tag, falsch verschachtelt, nicht geschlossen), `html-2` (CSS:

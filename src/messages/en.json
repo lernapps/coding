@@ -508,5 +508,22 @@
   "variables-legend": "(# = number)",
   "fail-text-assign": "Line {line}: Something is calculated or compared here, but the result goes into no box. A variable gets a value like this: on the left only its name, then =, on the right the calculation: name = …",
   "fail-unknown-variable-typo": "The variable {name} has no value yet. Do you mean {known}? Check how the name is written.",
-  "phase-paused-text": "Paused. Commands run: {commands}"
+  "phase-paused-text": "Paused. Commands run: {commands}",
+  "fail-testing-none": "First choose a puzzle to test the program with: tick “Test with this puzzle” below the picture.",
+  "fail-testing-nothing": "In your test cases the program does everything right. The mistake has not been found yet. Think: in which maze would the program do something wrong? Choose that puzzle and test again.",
+  "solved-testing": "Mistake found! Puzzle {n} shows what is wrong: {why}",
+  "problem-testing-field": "“testen” only exists with the check “testfall-findet-fehler”.",
+  "problem-testing-checks": "“testfall-findet-fehler” stands without “vorhersage”, “wie-vorlage” and “hoechstens-geaendert”.",
+  "problem-testing-start": "To be tested, the task needs a program with a mistake in “start”.",
+  "problem-testing-choice": "“testen” is { \"auswahl\": n } with n from 1 to less than the number of puzzles.",
+  "problem-testing-mix": "The program must fail in at least one puzzle and succeed in at least one, else there is nothing to choose on purpose.",
+  "testing-choose": "Test with this puzzle",
+  "testing-chosen": "Chosen: {list} ({count} of at most {max})",
+  "testing-chosen-none": "No puzzle chosen yet (at most {max}).",
+  "phase-testing": "Choose the puzzles to test with. Then press “Run”.",
+  "help-testing-read": "The program is ready and has a mistake. You can read it but not change it.",
+  "help-testing-choose": "Look at the puzzles (tabs above the picture). Think about where the program does something wrong, and tick “Test with this puzzle”. You may choose only a few puzzles.",
+  "help-testing-run": "“Run” runs the program in the puzzles you chose. If the mistake shows, you have tested well.",
+  "tests-explain-testing": "This task has {count} puzzles. The program solves some of them, but not all. With the tabs above the picture you look at each puzzle.",
+  "running-testing": "Kiko tests the program with puzzle {n}."
 }

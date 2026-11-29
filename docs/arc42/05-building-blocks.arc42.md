@@ -733,6 +733,7 @@ flowchart LR
         bb-worlds["Worlds"]
         bb-prediction["Prediction"]
         bb-text["Text language"]
+        bb-testing["Testing"]
         bb-check-script["Check script"]
     end
     bb-interpreter -->|"if-program"| bb-program
@@ -743,6 +744,7 @@ flowchart LR
     bb-prediction -->|"if-interpreter"| bb-interpreter
     bb-check-script -->|"if-challenge"| bb-challenge
     bb-text -->|"if-program"| bb-program
+    bb-testing -->|"if-challenge"| bb-challenge
 ```
 
 ```arc42
@@ -766,6 +768,39 @@ title: Program IR v1 (Program, Stmt, Expr, programProblems, blocksOf)
 provider: bb-program
 protocol: TypeScript types, JSON
 path: src/core/ir.ts
+:::
+```
+
+### Testing
+
+The check `testfall-findet-fehler` (`testing.ts`): the given program has a mistake; learners choose a few puzzles,
+a start runs only those, and the task is solved when one of them makes the program fail. Its validator makes sure the
+program fails in some puzzles and not in all.
+
+```arc42
+:::building-block
+id: bb-testing
+title: Testing
+parent: bb-interactive-core
+technology: TypeScript
+path: src/core/testing.ts
+requires: if-challenge
+implements: concept-workshop-challenges
+:::
+```
+
+#### Testing interface
+
+The core asks it whether a challenge is one to test, which puzzles stay chosen after a click, and the challenge's
+validator asks it for the problems of the field `testen`.
+
+```arc42
+:::interface
+id: if-testing
+title: isTesting, toggled, failsOn, testingProblems
+provider: bb-testing
+protocol: TypeScript functions
+path: src/core/testing.ts
 :::
 ```
 

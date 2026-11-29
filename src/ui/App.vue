@@ -11,6 +11,7 @@ import type { State } from "../core/index.ts";
 import { currentBlock } from "../core/interpreter.ts";
 import type { Program } from "../core/ir.ts";
 import type { Msg } from "../core/json.ts";
+import { isTesting } from "../core/testing.ts";
 import { isPrediction, isViewChoice, optionsOf, picturesOf, withField } from "../core/prediction.ts";
 import type { LabyrinthConfig } from "../core/worlds/labyrinth.ts";
 import { worldOf } from "../core/worlds/index.ts";
@@ -152,6 +153,8 @@ const pictures = computed(() =>
 );
 /** A view choice: the views to choose from (structogram, flowchart, pseudocode of the given and the wrong programs). */
 const choosing = computed(() => isViewChoice(c.value));
+/** Testing: the program is given, learners choose the puzzles that would show its mistake. */
+const testing = computed(() => isTesting(c.value));
 const options = computed(() => (choosing.value && c.value !== null ? optionsOf(c.value, props.state.seed) : []));
 const chosenPicture = computed(() => {
   const p = props.state.predictions[props.state.test - 1];
@@ -198,6 +201,7 @@ const verdictText = computed(() => {
   const v = props.state.verdict;
   if (v === null) return "";
   if (v.ok && c.value?.world.type === "html") return t("solved-html");
+  if (v.ok && testing.value) return t("solved-testing", { n: v.test, why: v.why === undefined ? "" : say(v.why) });
   if (v.ok && choosing.value)
     return c.value?.vorlage !== undefined
       ? t("solved-choice-template")
@@ -254,6 +258,7 @@ const next = computed(() => {
 const statusText = computed(() => {
   const s = props.state;
   if (s.verdict !== null) return "";
+  if (s.phase === "running" && testing.value) return t("running-testing", { n: s.test });
   if (s.phase === "running")
     return tests.value > 1
       ? t("running-test", { n: s.test, count: tests.value })
@@ -264,6 +269,7 @@ const statusText = computed(() => {
       { commands: s.run?.commands ?? 0 },
     );
   if (s.phase !== "edit") return "";
+  if (testing.value) return t("phase-testing");
   if (choosing.value) return t(c.value?.vorlage !== undefined ? "phase-choice-template" : "phase-choice");
   if (predicting.value) return t(c.value?.world.type === "turtle" ? "phase-predict-picture" : "phase-predict");
   return t(c.value?.view === "text" ? "phase-edit-text" : "phase-edit");
@@ -353,7 +359,7 @@ watch(
 );
 /** The program the editor starts with: the one saved for this task, else the challenge's own. */
 const editorStart = computed(() => {
-  if (predicting.value) return props.state.program;
+  if (predicting.value || testing.value) return props.state.program;
   const own = saved.value;
   return own !== null && own.key === taskKey.value && own.program !== undefined
     ? own.program
@@ -399,11 +405,20 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
           <span v-if="tests > 1"> · {{ t("test-shown", { count: tests }) }}</span>
         </p>
         <p v-if="tests > 1 && c.world.type !== 'html'">
-          {{ t(predicting ? "tests-explain-predict" : "tests-explain", { count: tests }) }}
+          {{
+            t(testing ? "tests-explain-testing" : predicting ? "tests-explain-predict" : "tests-explain", {
+              count: tests,
+            })
+          }}
         </p>
-        <details v-if="c.world.type !== 'html'" class="help" :open="firstOfWorld || predicting">
+        <details v-if="c.world.type !== 'html'" class="help" :open="firstOfWorld || predicting || testing">
           <summary>{{ t("help") }}</summary>
-          <ul v-if="choosing && c.vorlage !== undefined">
+          <ul v-if="testing">
+            <li>{{ t("help-testing-read") }}</li>
+            <li>{{ t("help-testing-choose") }}</li>
+            <li>{{ t("help-testing-run") }}</li>
+          </ul>
+          <ul v-else-if="choosing && c.vorlage !== undefined">
             <li>{{ t("help-choice-template") }}</li>
             <li>{{ t("help-choice-run-template") }}</li>
           </ul>
@@ -536,6 +551,31 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
               @field="onField"
             />
           </div>
+          <div v-if="testing" class="testing">
+            <label>
+              <input
+                type="checkbox"
+                :checked="state.chosen.includes(state.test)"
+                :disabled="state.phase === 'running' || state.phase === 'paused'"
+                @change="act('testen', state.test)"
+              />
+              {{ t("testing-choose") }} ({{ t("test-n", { n: state.test }) }})
+            </label>
+            <p>
+              {{
+                state.chosen.length === 0
+                  ? t("testing-chosen-none", { max: c.testen?.auswahl ?? 1 })
+                  : t("testing-chosen", {
+                      list: [...state.chosen]
+                        .sort((a, b) => a - b)
+                        .map((n) => t("test-n", { n }))
+                        .join(", "),
+                      count: state.chosen.length,
+                      max: c.testen?.auswahl ?? 1,
+                    })
+              }}
+            </p>
+          </div>
           <Variables v-if="c.toolbox.includes('setze')" :vars="state.run?.vars ?? null" :lang="lang" />
           <PredictWay
             v-if="predicting && !choosing && c.world.type === 'labyrinth' && config !== null"
@@ -641,9 +681,9 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             :lang="lang"
             :toolbox="c.toolbox"
             :start="editorStart"
-            :restored="!predicting && editorStart !== c.start"
+            :restored="!predicting && !testing && editorStart !== c.start"
             :highlight="highlight"
-            :read-only="predicting"
+            :read-only="predicting || testing"
             @program="onProgram"
           />
           <details v-if="choosing" class="help">
@@ -686,6 +726,25 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
 }
 .meta {
   color: var(--muted, #555);
+}
+.testing {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid #1f5fbf;
+  border-radius: 0.4rem;
+  background: #f3f7ff;
+}
+.testing label {
+  font-weight: 700;
+  cursor: pointer;
+}
+.testing input {
+  width: 1.2rem;
+  height: 1.2rem;
+  vertical-align: middle;
+}
+.testing p {
+  margin: 0.25rem 0 0;
 }
 .template {
   margin-bottom: 0.75rem;

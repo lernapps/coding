@@ -1,4 +1,4 @@
-// source: db52a8b1eca6e0ee
+// source: ff8fc619be1f9707
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -1600,6 +1600,60 @@ function choiceProblems(value, field, world, valid) {
     });
   return p;
 }
+/** Whether the given program fails on test case `n` (the mistake shows there). */
+function failsOn(c, n) {
+  const world = worldOf(c.world.type, c.world.version);
+  if (world === void 0 || c.start === null) return false;
+  return !judgeRun(c, world, n, runToEnd(c.start, world, configAt(c, n), c.limits.steps ?? 1e3)).ok;
+}
+/** Problems of a testing challenge: it stands alone, and some puzzles show the mistake while others do not. */
+function testingProblems(value, valid) {
+  const checks = Array.isArray(value["checks"]) ? value["checks"] : [];
+  const field = value["testen"];
+  if (!checks.includes("testfall-findet-fehler"))
+    return field === void 0
+      ? []
+      : [
+          {
+            path: "testen",
+            key: "problem-testing-field",
+          },
+        ];
+  const p = [];
+  if (checks.some((k) => k === "vorhersage" || k === "wie-vorlage" || k === "hoechstens-geaendert"))
+    p.push({
+      path: "checks",
+      key: "problem-testing-checks",
+    });
+  if (value["start"] === null || value["start"] === void 0)
+    p.push({
+      path: "start",
+      key: "problem-testing-start",
+    });
+  const tests = Array.isArray(value["tests"]) ? value["tests"].length + 1 : 1;
+  const auswahl = isObject(field) ? field["auswahl"] : void 0;
+  if (
+    !isObject(field) ||
+    Object.keys(field).some((k) => k !== "auswahl") ||
+    typeof auswahl !== "number" ||
+    !Number.isInteger(auswahl) ||
+    auswahl < 1 ||
+    auswahl >= tests
+  )
+    p.push({
+      path: "testen",
+      key: "problem-testing-choice",
+    });
+  if (p.length > 0 || !valid) return p;
+  const c = value;
+  const fails = Array.from({ length: testCount(c) }, (_, i) => failsOn(c, i + 1));
+  if (!fails.some(Boolean) || fails.every(Boolean))
+    p.push({
+      path: "tests",
+      key: "problem-testing-mix",
+    });
+  return p;
+}
 // src/core/challenge.ts
 /** The views of a program besides the blocks. */
 var VIEWS = ["struktogramm", "pap", "pseudocode", "text"];
@@ -1629,8 +1683,9 @@ var KEYS = [
   "vorhersage",
   "vorlage",
   "ansichten",
+  "testen",
 ];
-var WORKSHOP_CHECKS = ["hoechstens-bloecke", "vorhersage", "wie-vorlage"];
+var WORKSHOP_CHECKS = ["hoechstens-bloecke", "vorhersage", "wie-vorlage", "testfall-findet-fehler"];
 function textProblems(value, path, max) {
   if (!isObject(value))
     return [
@@ -1897,6 +1952,7 @@ function challengeProblems(value) {
   }
   p.push(...viewProblems(value, world));
   p.push(...predictionProblems(value, world, p.length === 0));
+  p.push(...testingProblems(value, p.length === 0));
   return p;
 }
 /** Checks a finished run of test case `n` against the challenge's world checks. */
@@ -3182,6 +3238,30 @@ var de_default = {
   "fail-unknown-variable-typo":
     "Die Variable {name} hat noch keinen Wert. Meinst du {known}? Prüf, wie der Name geschrieben ist.",
   "phase-paused-text": "Angehalten. Ausgeführte Befehle: {commands}",
+  "fail-testing-none":
+    "Wähl zuerst ein Rätsel, mit dem du das Programm testest: Kreuz unter dem Bild „Mit diesem Rätsel testen“ an.",
+  "fail-testing-nothing":
+    "In deinen Testfällen macht das Programm alles richtig. Der Fehler ist noch nicht gefunden. Überleg: In welchem Labyrinth würde das Programm etwas Falsches tun? Wähl dieses Rätsel und teste noch einmal.",
+  "solved-testing": "Fehler gefunden! In Rätsel {n} zeigt sich, was falsch ist: {why}",
+  "problem-testing-field": "„testen“ gibt es nur mit der Prüfung „testfall-findet-fehler“.",
+  "problem-testing-checks":
+    "„testfall-findet-fehler“ steht ohne „vorhersage“, „wie-vorlage“ und „hoechstens-geaendert“.",
+  "problem-testing-start": "Zum Testen braucht die Aufgabe ein Programm mit einem Fehler in „start“.",
+  "problem-testing-choice": '„testen“ ist { "auswahl": n } mit n von 1 bis weniger als die Zahl der Rätsel.',
+  "problem-testing-mix":
+    "Das Programm muss in mindestens einem Rätsel scheitern und in mindestens einem gelingen, sonst gibt es nichts gezielt zu wählen.",
+  "testing-choose": "Mit diesem Rätsel testen",
+  "testing-chosen": "Gewählt: {list} ({count} von höchstens {max})",
+  "testing-chosen-none": "Noch kein Rätsel gewählt (höchstens {max}).",
+  "phase-testing": "Wähl die Rätsel, mit denen du testest. Dann drück „Start“.",
+  "help-testing-read": "Das Programm ist fertig und hat einen Fehler. Du kannst es lesen, aber nicht ändern.",
+  "help-testing-choose":
+    "Schau dir die Rätsel an (Reiter über dem Bild). Überleg, in welchem das Programm etwas falsch macht, und kreuz „Mit diesem Rätsel testen“ an. Du darfst nur wenige Rätsel wählen.",
+  "help-testing-run":
+    "„Start“ führt das Programm in deinen gewählten Rätseln aus. Zeigt sich der Fehler, hast du gut getestet.",
+  "tests-explain-testing":
+    "Diese Aufgabe hat {count} Rätsel. Das Programm löst manche davon, aber nicht alle. Mit den Reitern über dem Bild schaust du dir jedes Rätsel an.",
+  "running-testing": "Kiko testet das Programm mit Rätsel {n}.",
 };
 var en_default = {
   app: "Coding workshop",
@@ -3809,6 +3889,29 @@ var en_default = {
   "fail-unknown-variable-typo":
     "The variable {name} has no value yet. Do you mean {known}? Check how the name is written.",
   "phase-paused-text": "Paused. Commands run: {commands}",
+  "fail-testing-none":
+    "First choose a puzzle to test the program with: tick “Test with this puzzle” below the picture.",
+  "fail-testing-nothing":
+    "In your test cases the program does everything right. The mistake has not been found yet. Think: in which maze would the program do something wrong? Choose that puzzle and test again.",
+  "solved-testing": "Mistake found! Puzzle {n} shows what is wrong: {why}",
+  "problem-testing-field": "“testen” only exists with the check “testfall-findet-fehler”.",
+  "problem-testing-checks":
+    "“testfall-findet-fehler” stands without “vorhersage”, “wie-vorlage” and “hoechstens-geaendert”.",
+  "problem-testing-start": "To be tested, the task needs a program with a mistake in “start”.",
+  "problem-testing-choice": '“testen” is { "auswahl": n } with n from 1 to less than the number of puzzles.',
+  "problem-testing-mix":
+    "The program must fail in at least one puzzle and succeed in at least one, else there is nothing to choose on purpose.",
+  "testing-choose": "Test with this puzzle",
+  "testing-chosen": "Chosen: {list} ({count} of at most {max})",
+  "testing-chosen-none": "No puzzle chosen yet (at most {max}).",
+  "phase-testing": "Choose the puzzles to test with. Then press “Run”.",
+  "help-testing-read": "The program is ready and has a mistake. You can read it but not change it.",
+  "help-testing-choose":
+    "Look at the puzzles (tabs above the picture). Think about where the program does something wrong, and tick “Test with this puzzle”. You may choose only a few puzzles.",
+  "help-testing-run": "“Run” runs the program in the puzzles you chose. If the mistake shows, you have tested well.",
+  "tests-explain-testing":
+    "This task has {count} puzzles. The program solves some of them, but not all. With the tabs above the picture you look at each puzzle.",
+  "running-testing": "Kiko tests the program with puzzle {n}.",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";
@@ -3917,3 +4020,4 @@ function main(argv) {
   return ok ? 0 : 1;
 }
 process.exitCode = main(process.argv.slice(2));
+export {};

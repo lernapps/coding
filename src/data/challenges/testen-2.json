@@ -1,0 +1,93 @@
+{
+  "format": 1,
+  "id": "testen-2",
+  "title": {
+    "de": "Finde den Fehler: Feste Zahlen",
+    "en": "Find the mistake: fixed numbers"
+  },
+  "task": {
+    "de": "Dieses Programm zählt die Schritte fest ab: 4-mal vorwärts, rechts, 2-mal vorwärts. In manchen Labyrinthen klappt das, in einem nicht. Du darfst mit einem Rätsel testen: Wähl das, in dem das Programm scheitert. Zähl dafür die Felder in jedem Rätsel.",
+    "en": "This program counts its steps in fixed numbers: forward 4 times, right, forward 2 times. In some mazes this works, in one it does not. You may test with one puzzle: choose the one in which the program fails. Count the squares in each puzzle."
+  },
+  "world": {
+    "type": "labyrinth",
+    "version": 1,
+    "config": {
+      "map": ["#######", "#S....#", "#####.#", "#####Z#", "#######"],
+      "facing": "east"
+    }
+  },
+  "toolbox": ["vorwaerts", "rechts", "wiederhole"],
+  "start": {
+    "main": [
+      {
+        "s": "repeat",
+        "times": {
+          "e": "num",
+          "value": 4
+        },
+        "body": [
+          {
+            "s": "cmd",
+            "name": "vorwaerts",
+            "args": []
+          }
+        ]
+      },
+      {
+        "s": "cmd",
+        "name": "rechts",
+        "args": []
+      },
+      {
+        "s": "repeat",
+        "times": {
+          "e": "num",
+          "value": 2
+        },
+        "body": [
+          {
+            "s": "cmd",
+            "name": "vorwaerts",
+            "args": []
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "steps": 60
+  },
+  "tests": [
+    {
+      "config": {
+        "map": ["#######", "#S....#", "#.###.#", "#.###Z#", "#######"]
+      }
+    },
+    {
+      "config": {
+        "map": ["#######", "#S....#", "#####.#", "#####.#", "#####Z#", "#######"]
+      }
+    },
+    {
+      "config": {
+        "map": ["#######", "#S....#", "##.##.#", "##.##Z#", "#######"]
+      }
+    }
+  ],
+  "checks": ["ziel-erreicht", "testfall-findet-fehler"],
+  "testen": {
+    "auswahl": 1
+  },
+  "hints": [
+    {
+      "de": "Das Programm geht immer genau 4 Felder nach rechts und dann genau 2 nach unten. Ein Programm mit festen Zahlen passt nur zu Gängen mit genau diesen Längen.",
+      "en": "The program always goes exactly 4 squares to the right and then exactly 2 down. A program with fixed numbers fits only corridors of exactly these lengths."
+    },
+    {
+      "de": "Zähl in jedem Rätsel, wie viele Felder Kiko nach der Ecke bis zum Ziel gehen muss.",
+      "en": "In each puzzle, count how many squares Kiko must go after the corner to reach the goal."
+    }
+  ],
+  "view": "bloecke"
+}

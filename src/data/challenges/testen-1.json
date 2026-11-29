@@ -1,0 +1,95 @@
+{
+  "format": 1,
+  "id": "testen-1",
+  "title": {
+    "de": "Finde den Fehler: Welches Labyrinth?",
+    "en": "Find the mistake: which maze?"
+  },
+  "task": {
+    "de": "Das Programm soll Kiko durch jeden Gang ans Ziel bringen. Es hat aber einen Fehler, der nur in manchen Labyrinthen auffällt. Lies das Programm und schau dir die vier Rätsel an. Du darfst es mit einem einzigen Rätsel testen: Wähl das, in dem der Fehler sichtbar wird, dann drück „Start“.",
+    "en": "The program is to bring Kiko to the goal through any corridor. But it has a mistake that shows only in some mazes. Read the program and look at the four puzzles. You may test it with one single puzzle: choose the one in which the mistake shows, then press “Run”."
+  },
+  "world": {
+    "type": "labyrinth",
+    "version": 1,
+    "config": {
+      "map": ["#######", "#S...##", "####.##", "####Z##", "#######"],
+      "facing": "east"
+    }
+  },
+  "toolbox": ["vorwaerts", "links", "rechts", "solange", "wenn-sonst", "nicht", "wand-voraus", "am-ziel"],
+  "start": {
+    "main": [
+      {
+        "s": "while",
+        "cond": {
+          "e": "not",
+          "a": {
+            "e": "sense",
+            "name": "am-ziel",
+            "args": []
+          }
+        },
+        "body": [
+          {
+            "s": "if",
+            "cond": {
+              "e": "sense",
+              "name": "wand-voraus",
+              "args": []
+            },
+            "then": [
+              {
+                "s": "cmd",
+                "name": "rechts",
+                "args": []
+              }
+            ],
+            "else": [
+              {
+                "s": "cmd",
+                "name": "vorwaerts",
+                "args": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "steps": 60
+  },
+  "tests": [
+    {
+      "config": {
+        "map": ["#######", "#S...Z#", "#######"]
+      }
+    },
+    {
+      "config": {
+        "map": ["#######", "#Z....#", "#####.#", "#S....#", "#######"]
+      }
+    },
+    {
+      "config": {
+        "map": ["#######", "#S....#", "#####.#", "#Z....#", "#######"]
+      }
+    }
+  ],
+  "checks": ["ziel-erreicht", "testfall-findet-fehler"],
+  "testen": {
+    "auswahl": 1
+  },
+  "hints": [
+    {
+      "de": "Was tut Kiko an einer Wand? Dreht er sich immer gleich?",
+      "en": "What does Kiko do at a wall? Does it always turn the same way?"
+    },
+    {
+      "de": "Such ein Labyrinth, in dem Kiko an einer Wand nach links abbiegen müsste.",
+      "en": "Look for a maze in which Kiko would have to turn left at a wall."
+    }
+  ],
+  "view": "bloecke"
+}

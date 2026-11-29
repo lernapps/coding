@@ -198,10 +198,10 @@
     "checks": {
       "type": "array",
       "minItems": 1,
-      "description": "Prüfungen: der Welt (Labyrinth: ziel-erreicht; Turtle: bild-gleich) und der Werkstatt (hoechstens-bloecke, benutzt-block:<block>). limits.blocks gilt immer. „vorhersage“ (allein): Lernende lesen das Startprogramm (fest) und sagen voraus, was Kiko tut, im Labyrinth den Weg Feld für Feld, bei Turtle das Bild unter mehreren; dann läuft das Programm zum Vergleich. Welt html: dom-passt (die Seite erfüllt „erwartet“), syntax-ok (HTML und CSS ohne Syntaxfehler, mit Zeile und Grund). „wie-vorlage“: das Programm hat denselben Aufbau wie „vorlage.programm“ (Übersetzen aus einer Ansicht in Blöcke). „hoechstens-geaendert:n“: Das Startprogramm darf in höchstens n Zeilen (als Text gezählt) geändert werden (Quelltext ändern statt neu schreiben); geprüft nach dem Lauf. „wert:name=zahl“: Am Ende jedes Rätsels hat die Variable diesen Wert. „zaehlt-felder:name“ (Labyrinth): Am Ende ist die Variable die Zahl der Felder, die Kiko gegangen ist.",
+      "description": "Prüfungen: der Welt (Labyrinth: ziel-erreicht; Turtle: bild-gleich) und der Werkstatt (hoechstens-bloecke, benutzt-block:<block>). limits.blocks gilt immer. „vorhersage“ (allein): Lernende lesen das Startprogramm (fest) und sagen voraus, was Kiko tut, im Labyrinth den Weg Feld für Feld, bei Turtle das Bild unter mehreren; dann läuft das Programm zum Vergleich. Welt html: dom-passt (die Seite erfüllt „erwartet“), syntax-ok (HTML und CSS ohne Syntaxfehler, mit Zeile und Grund). „wie-vorlage“: das Programm hat denselben Aufbau wie „vorlage.programm“ (Übersetzen aus einer Ansicht in Blöcke). „hoechstens-geaendert:n“: Das Startprogramm darf in höchstens n Zeilen (als Text gezählt) geändert werden (Quelltext ändern statt neu schreiben); geprüft nach dem Lauf. „wert:name=zahl“: Am Ende jedes Rätsels hat die Variable diesen Wert. „zaehlt-felder:name“ (Labyrinth): Am Ende ist die Variable die Zahl der Felder, die Kiko gegangen ist. „testfall-findet-fehler“ (mit „testen“): Das Startprogramm hat einen Fehler; Lernende wählen höchstens „testen.auswahl“ Rätsel, die Aufgabe ist gelöst, wenn eines davon den Fehler zeigt (das Programm scheitert dort an den Prüfungen der Welt).",
       "items": {
         "type": "string",
-        "pattern": "^(wert:[a-z_][a-z0-9_]*=[0-9]+|zaehlt-felder:[a-z_][a-z0-9_]*|hoechstens-geaendert:[1-9][0-9]?|ziel-erreicht|wie-vorlage|bild-gleich|dom-passt|syntax-ok|hoechstens-bloecke|vorhersage|benutzt-block:[a-z-]+)$"
+        "pattern": "^(wert:[a-z_][a-z0-9_]*=[0-9]+|zaehlt-felder:[a-z_][a-z0-9_]*|hoechstens-geaendert:[1-9][0-9]?|ziel-erreicht|wie-vorlage|bild-gleich|dom-passt|syntax-ok|hoechstens-bloecke|vorhersage|testfall-findet-fehler|benutzt-block:[a-z-]+)$"
       }
     },
     "hints": {
@@ -306,6 +306,19 @@
         "enum": ["struktogramm", "pap", "pseudocode", "text"]
       },
       "description": "Die Ansichten des eigenen Programms, als Reiter neben den Blöcken (sie zeichnen sich beim Bauen mit)."
+    },
+    "testen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["auswahl"],
+      "description": "Nur mit der Prüfung „testfall-findet-fehler“: wie viele Rätsel Lernende zum Testen wählen dürfen (weniger als alle). Das Startprogramm muss in mindestens einem Rätsel scheitern und in mindestens einem gelingen.",
+      "properties": {
+        "auswahl": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9
+        }
+      }
     }
   },
   "$defs": {

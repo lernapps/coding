@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Rätsel 3: Der Gang nach der Ecke ist 3 Felder lang, das Programm geht nur 2. Der Fehler ist gefunden.
+seed: 1
+route: testen-2
+steps:
+  - inputs: [{ kind: action, name: testen, value: 3 }, { kind: action, name: start }]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: true,
+        attempts: 1,
+        chosen: [3],
+        verdict: { ok: true, test: 3, why: { "key": "fail-not-at-goal", "params": { "x": 6, "y": 4 } } },
+      }
+    announce: "Fehler gefunden! In Rätsel 3 zeigt sich, was falsch ist: Das Programm ist zu Ende, aber Kiko steht in Feld (6|4), nicht im Ziel."
