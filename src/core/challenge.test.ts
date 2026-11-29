@@ -3,6 +3,7 @@ import { BUILT_IN, PREDICTIONS, SOLUTIONS } from "../data/index.ts";
 import { challengeProblems, firstFailure, testCount } from "./challenge.ts";
 import { isPrediction, judgePrediction, runOf } from "./prediction.ts";
 import { runToEnd } from "./interpreter.ts";
+import { firstDifference } from "./ir.ts";
 import { labyrinth } from "./worlds/labyrinth.ts";
 
 describe("built-in challenges", () => {
@@ -136,5 +137,31 @@ describe("hostile challenges", () => {
   it("refuses a start program with a huge repeat", () => {
     const start = { main: [{ s: "repeat", times: num(1e9), body: [] }] };
     expect(challengeProblems({ ...l, start })[0]?.key).toBe("problem-number");
+  });
+});
+
+describe("template (wie-vorlage)", () => {
+  const c = BUILT_IN["struktogramm-2"];
+  const solution = SOLUTIONS["struktogramm-2"];
+  it("accepts the program of the template and refuses one that reaches the goal another way", () => {
+    expect(c).toBeDefined();
+    if (c === undefined || solution === undefined) return;
+    expect(firstFailure(c, solution)).toBeNull();
+    // the same blocks, but "rechts" for "links" in the yes part: block 3 from the top (while, if, then)
+    const other = JSON.parse(JSON.stringify(solution).replace('"links"', '"rechts"'));
+    expect(firstFailure(c, other)?.why).toEqual({ key: "fail-not-like-struktogramm", params: { at: 3 } });
+  });
+  it("counts the lines of the pseudocode with their ends", () => {
+    const fw = { s: "cmd", name: "vorwaerts", args: [] };
+    const a = { main: [{ s: "repeat", times: { e: "num", value: 2 }, body: [fw] }, fw] } as never;
+    const b = { main: [{ s: "repeat", times: { e: "num", value: 2 }, body: [fw] }] } as never;
+    expect(firstDifference(a, b)).toBe(4);
+    expect(firstDifference(a, b, "blocks")).toBe(3);
+    expect(firstDifference(a, a)).toBeNull();
+  });
+  it("needs a template for the check", () => {
+    if (c === undefined) return;
+    const { vorlage: _, ...without } = c;
+    expect(challengeProblems(without).map((p) => p.key)).toContain("problem-template-missing");
   });
 });

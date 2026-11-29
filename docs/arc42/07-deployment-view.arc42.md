@@ -186,7 +186,7 @@ hosts: bb-shell, bb-interactive-core, bb-interactive-ui, bb-interactive-data, bb
 <!-- app: begin -->
 ## Workshop in the browser
 
-The workshop's own blocks (prediction included) run on the app page; the block editor is a second bundle, loaded once the page runs.
+The workshop's own blocks (prediction and the program views included) run on the app page; the block editor is a second bundle, loaded once the page runs.
 
 ```arc42
 :::deployment-node
@@ -194,7 +194,7 @@ id: dn-workshop-page
 title: Workshop app page
 type: container
 parent: dn-interactive-app-page
-hosts: bb-program, bb-interpreter, bb-challenge, bb-prediction, bb-worlds, bb-editor, bb-world-views, bb-collection
+hosts: bb-program, bb-interpreter, bb-challenge, bb-prediction, bb-worlds, bb-editor, bb-world-views, bb-program-views, bb-collection
 :::
 ```
 

@@ -17,6 +17,8 @@ import { blocksOf, EMPTY, programProblems, type Program } from "./ir.ts";
 import type { Msg, Problem } from "./json.ts";
 import {
   isPrediction,
+  isViewChoice,
+  optionsOf,
   judgePrediction,
   missingPrediction,
   numbered,
@@ -296,6 +298,9 @@ function predict(state: State, c: Challenge, name: string, value: Json | undefin
   else if (name === "bild") {
     const i = Number(value);
     if (Number.isInteger(i) && i >= 0 && i < picturesOf(c, n, state.seed).length && i !== now) next = i;
+  } else if (name === "ansicht" && isViewChoice(c)) {
+    const i = Number(value);
+    if (Number.isInteger(i) && i >= 0 && i < optionsOf(c, state.seed).length && i !== now) next = i;
   }
   if (next === undefined) return state;
   const predictions = Array.from({ length: testCount(c) }, (_, i) => state.predictions[i] ?? null);
@@ -357,6 +362,7 @@ export function step(state: State, input: Input): State {
     case "zurueck":
     case "leeren":
     case "bild":
+    case "ansicht":
       return predict(state, c, input.name, input.value);
     case "start":
       if (state.phase === "paused") return { ...state, phase: "running" };

@@ -199,6 +199,53 @@ function children(node: Stmt | Expr): (Stmt | Expr)[] {
 }
 
 /** The blocks a program uses, one entry per block (for `hoechstens-bloecke` and `benutzt-block`). */
+/**
+ * The parts of a program in reading order (commands first, then the main program), ids aside: with `ends`, the lines
+ * of its pseudocode (with the lines that close a loop or selection); without, its blocks, each with its depth.
+ */
+function linesOf(program: Program, ends: boolean): string[] {
+  const out: string[] = [];
+  const key = (v: unknown): string =>
+    JSON.stringify(v, (k, x: unknown) => (k === "id" || k === "locked" ? undefined : x));
+  const body = (stmts: readonly Stmt[], depth: number): void => {
+    for (const s of stmts) {
+      if (s.s === "repeat" || s.s === "while") {
+        out.push(key({ s: s.s, head: s.s === "repeat" ? s.times : s.cond, depth }));
+        body(s.body, depth + 1);
+        if (ends) out.push(`end-${s.s}`);
+      } else if (s.s === "if") {
+        out.push(key({ s: "if", cond: s.cond, depth }));
+        body(s.then, depth + 1);
+        // Without the lines of the pseudocode, "sonst" still tells a block in the else part from one after the if.
+        if (!ends || s.else !== undefined) out.push(`else-${depth}`);
+        body(s.else ?? [], depth + 1);
+        if (ends) out.push("end-if");
+      } else out.push(key({ ...s, depth }));
+    }
+  };
+  for (const p of program.procs ?? []) {
+    out.push(key({ proc: p.name, params: p.params }));
+    body(p.body, 1);
+    if (ends) out.push("end-proc");
+  }
+  body(program.main, 0);
+  return out;
+}
+
+/**
+ * Where two programs first differ, from 1: the line of the pseudocode (`lines`) or the block from the top (`blocks`, as
+ * a structogram or flowchart shows them); null when they have the same structure.
+ */
+export function firstDifference(a: Program, b: Program, by: "lines" | "blocks" = "lines"): number | null {
+  const x = linesOf(a, by === "lines");
+  const y = linesOf(b, by === "lines");
+  // "sonst" markers are no block: they do not count, but a difference at one is one at the next block.
+  const count = (list: string[], i: number): number => list.slice(0, i).filter((k) => !k.startsWith("else-")).length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++)
+    if (x[i] !== y[i]) return by === "lines" ? i + 1 : count(x, i) + 1;
+  return null;
+}
+
 export function blocksOf(program: Program): string[] {
   const out: string[] = [];
   const walk = (node: Stmt | Expr): void => {

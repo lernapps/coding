@@ -1,0 +1,222 @@
+{
+  "format": 1,
+  "id": "ueberfuehren-1",
+  "title": {
+    "de": "Vom Struktogramm zum Programmablaufplan",
+    "en": "From structogram to flowchart"
+  },
+  "task": {
+    "de": "Dasselbe Programm kann man verschieden darstellen. Die Vorlage ist ein Struktogramm. Welcher Programmablaufplan sagt genau dasselbe? Wähl ihn aus, dann drück „Start“: Kiko führt das Programm aus.",
+    "en": "The same program can be shown in different ways. The template is a structogram. Which flowchart says exactly the same? Choose it, then press “Run”: Kiko runs the program."
+  },
+  "world": {
+    "type": "labyrinth",
+    "version": 1,
+    "config": {
+      "map": ["#######", "#S....#", "#####.#", "#####Z#", "#######"],
+      "facing": "east"
+    }
+  },
+  "toolbox": ["vorwaerts", "links", "rechts", "wiederhole", "solange", "nicht", "wand-voraus"],
+  "start": {
+    "main": [
+      {
+        "s": "repeat",
+        "times": {
+          "e": "num",
+          "value": 2
+        },
+        "body": [
+          {
+            "s": "while",
+            "cond": {
+              "e": "not",
+              "a": {
+                "e": "sense",
+                "name": "wand-voraus",
+                "args": []
+              }
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "vorwaerts",
+                "args": []
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "rechts",
+            "args": []
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "steps": 200
+  },
+  "tests": [],
+  "checks": ["vorhersage"],
+  "hints": [
+    {
+      "de": "Im Struktogramm steht eine Schleife in einer Wiederholung. Im Plan steht dann die Raute zwischen Anfang und Ende der Wiederholung.",
+      "en": "In the structogram a loop stands inside a repeat. In the chart the diamond then stands between the start and the end of the repeat."
+    },
+    {
+      "de": "Prüf auch, wo „drehe dich nach rechts“ steht: in der Schleife mit der Frage oder danach?",
+      "en": "Also check where “turn right” is: inside the loop with the question, or after it?"
+    }
+  ],
+  "view": "bloecke",
+  "vorlage": {
+    "ansicht": "struktogramm",
+    "programm": {
+      "main": [
+        {
+          "s": "repeat",
+          "times": {
+            "e": "num",
+            "value": 2
+          },
+          "body": [
+            {
+              "s": "while",
+              "cond": {
+                "e": "not",
+                "a": {
+                  "e": "sense",
+                  "name": "wand-voraus",
+                  "args": []
+                }
+              },
+              "body": [
+                {
+                  "s": "cmd",
+                  "name": "vorwaerts",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "s": "cmd",
+              "name": "rechts",
+              "args": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "vorhersage": {
+    "ansicht": "pap",
+    "programme": [
+      {
+        "main": [
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 2
+            },
+            "body": [
+              {
+                "s": "while",
+                "cond": {
+                  "e": "not",
+                  "a": {
+                    "e": "sense",
+                    "name": "wand-voraus",
+                    "args": []
+                  }
+                },
+                "body": [
+                  {
+                    "s": "cmd",
+                    "name": "vorwaerts",
+                    "args": []
+                  },
+                  {
+                    "s": "cmd",
+                    "name": "rechts",
+                    "args": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "main": [
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 3
+            },
+            "body": [
+              {
+                "s": "while",
+                "cond": {
+                  "e": "not",
+                  "a": {
+                    "e": "sense",
+                    "name": "wand-voraus",
+                    "args": []
+                  }
+                },
+                "body": [
+                  {
+                    "s": "cmd",
+                    "name": "vorwaerts",
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "s": "cmd",
+                "name": "rechts",
+                "args": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "main": [
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 2
+            },
+            "body": [
+              {
+                "s": "while",
+                "cond": {
+                  "e": "sense",
+                  "name": "wand-voraus",
+                  "args": []
+                },
+                "body": [
+                  {
+                    "s": "cmd",
+                    "name": "vorwaerts",
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "s": "cmd",
+                "name": "rechts",
+                "args": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

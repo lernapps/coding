@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Ein Struktogramm mit 72 Grad statt 144 Grad (das wäre ein Fünfeck).
+# Bei Seed 1 ist es die A. Kiko führt das Programm aus; die Rückmeldung nennt die Stelle.
+seed: 1
+route: ueberfuehren-2
+steps:
+  - inputs: [{ kind: action, name: ansicht, value: 0 }, { kind: action, name: start }]
+    ticks: 400
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict:
+          {
+            ok: false,
+            test: 1,
+            why: { "key": "fail-choice-struktogramm", "params": { "at": 3, "from": "from-pseudocode" } },
+          },
+      }
+    announce: "Dieses Struktogramm passt nicht zum Pseudocode: Der 3. Strukturblock von oben ist anders. Vergleiche Block für Block."

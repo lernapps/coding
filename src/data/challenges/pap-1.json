@@ -1,0 +1,208 @@
+{
+  "format": 1,
+  "id": "pap-1",
+  "title": {
+    "de": "Welcher Programmablaufplan passt?",
+    "en": "Which flowchart matches?"
+  },
+  "task": {
+    "de": "Ein Programmablaufplan zeigt ein Programm als Weg mit Pfeilen: von „Start“ bis „Ende“. Eine Wiederholung beginnt mit einem Kasten mit abgeschrägten Ecken oben und endet mit einem mit abgeschrägten Ecken unten. Wähl den Plan, der genau dasselbe sagt wie die Blöcke.",
+    "en": "A flowchart shows a program as a path with arrows, from “Start” to “End”. A loop begins with a box with cut corners at the top and ends with one with cut corners at the bottom. Choose the chart that says exactly the same as the blocks."
+  },
+  "world": {
+    "type": "turtle",
+    "version": 1,
+    "config": {
+      "ziel": {
+        "main": [
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 3
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "gehe",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 80
+                  }
+                ]
+              },
+              {
+                "s": "cmd",
+                "name": "drehe-rechts-um",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 120
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "start": {
+        "x": 50,
+        "y": 150,
+        "winkel": 0
+      }
+    }
+  },
+  "toolbox": ["gehe", "drehe-links-um", "drehe-rechts-um", "wiederhole"],
+  "start": {
+    "main": [
+      {
+        "s": "repeat",
+        "times": {
+          "e": "num",
+          "value": 3
+        },
+        "body": [
+          {
+            "s": "cmd",
+            "name": "gehe",
+            "args": [
+              {
+                "e": "num",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "drehe-rechts-um",
+            "args": [
+              {
+                "e": "num",
+                "value": 120
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {},
+  "tests": [],
+  "checks": ["vorhersage"],
+  "hints": [
+    {
+      "de": "Folge den Pfeilen von „Start“ an und vergleiche jeden Kasten mit einem Block.",
+      "en": "Follow the arrows from “Start” and compare each box with a block."
+    },
+    {
+      "de": "Was zwischen dem Anfang und dem Ende der Wiederholung steht, wird wiederholt. Steht dort „gehe“ und „drehe“, oder nur eins davon?",
+      "en": "What is between the start and the end of the loop is repeated. Is it “move” and “turn”, or only one of them?"
+    }
+  ],
+  "view": "bloecke",
+  "vorhersage": {
+    "ansicht": "pap",
+    "programme": [
+      {
+        "main": [
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 3
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "gehe",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 80
+                  }
+                ]
+              },
+              {
+                "s": "cmd",
+                "name": "drehe-links-um",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 120
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "main": [
+          {
+            "s": "cmd",
+            "name": "gehe",
+            "args": [
+              {
+                "e": "num",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 3
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "drehe-rechts-um",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 120
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "main": [
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 4
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "gehe",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 80
+                  }
+                ]
+              },
+              {
+                "s": "cmd",
+                "name": "drehe-rechts-um",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 120
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

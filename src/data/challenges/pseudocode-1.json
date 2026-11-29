@@ -1,0 +1,185 @@
+{
+  "format": 1,
+  "id": "pseudocode-1",
+  "title": {
+    "de": "Welcher Pseudocode passt?",
+    "en": "Which pseudocode matches?"
+  },
+  "task": {
+    "de": "Pseudocode schreibt ein Programm in Zeilen. Wörter in Großbuchstaben wie SOLANGE und WENN zeigen den Aufbau. Was eingerückt ist, gehört zur Zeile darüber, bis ENDE kommt. Wähl den Pseudocode, der genau dasselbe sagt wie die Blöcke.",
+    "en": "Pseudocode writes a program in lines. Words in capitals like WHILE and IF show the structure. What is indented belongs to the line above, until END comes. Choose the pseudocode that says exactly the same as the blocks."
+  },
+  "world": {
+    "type": "labyrinth",
+    "version": 1,
+    "config": {
+      "map": ["#######", "#S....#", "#####.#", "#Z....#", "#######"],
+      "facing": "east"
+    }
+  },
+  "toolbox": ["vorwaerts", "links", "rechts", "solange", "wenn-sonst", "nicht", "wand-voraus", "am-ziel"],
+  "start": {
+    "main": [
+      {
+        "s": "while",
+        "cond": {
+          "e": "not",
+          "a": {
+            "e": "sense",
+            "name": "am-ziel",
+            "args": []
+          }
+        },
+        "body": [
+          {
+            "s": "if",
+            "cond": {
+              "e": "sense",
+              "name": "wand-voraus",
+              "args": []
+            },
+            "then": [
+              {
+                "s": "cmd",
+                "name": "rechts",
+                "args": []
+              }
+            ],
+            "else": [
+              {
+                "s": "cmd",
+                "name": "vorwaerts",
+                "args": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "steps": 200
+  },
+  "tests": [],
+  "checks": ["vorhersage"],
+  "hints": [
+    {
+      "de": "Lies Zeile für Zeile mit. Was steht direkt nach WENN, was nach SONST?",
+      "en": "Read along line by line. What comes right after IF, what after ELSE?"
+    },
+    {
+      "de": "Gibt es eine SOLANGE-Zeile? Ohne Schleife fragt Kiko nur ein einziges Mal.",
+      "en": "Is there a WHILE line? Without a loop Kiko asks only once."
+    }
+  ],
+  "view": "bloecke",
+  "vorhersage": {
+    "ansicht": "pseudocode",
+    "programme": [
+      {
+        "main": [
+          {
+            "s": "while",
+            "cond": {
+              "e": "not",
+              "a": {
+                "e": "sense",
+                "name": "am-ziel",
+                "args": []
+              }
+            },
+            "body": [
+              {
+                "s": "if",
+                "cond": {
+                  "e": "sense",
+                  "name": "wand-voraus",
+                  "args": []
+                },
+                "then": [
+                  {
+                    "s": "cmd",
+                    "name": "vorwaerts",
+                    "args": []
+                  }
+                ],
+                "else": [
+                  {
+                    "s": "cmd",
+                    "name": "rechts",
+                    "args": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "main": [
+          {
+            "s": "while",
+            "cond": {
+              "e": "not",
+              "a": {
+                "e": "sense",
+                "name": "am-ziel",
+                "args": []
+              }
+            },
+            "body": [
+              {
+                "s": "if",
+                "cond": {
+                  "e": "sense",
+                  "name": "wand-voraus",
+                  "args": []
+                },
+                "then": [
+                  {
+                    "s": "cmd",
+                    "name": "links",
+                    "args": []
+                  }
+                ],
+                "else": [
+                  {
+                    "s": "cmd",
+                    "name": "vorwaerts",
+                    "args": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "main": [
+          {
+            "s": "if",
+            "cond": {
+              "e": "sense",
+              "name": "wand-voraus",
+              "args": []
+            },
+            "then": [
+              {
+                "s": "cmd",
+                "name": "rechts",
+                "args": []
+              }
+            ],
+            "else": [
+              {
+                "s": "cmd",
+                "name": "vorwaerts",
+                "args": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

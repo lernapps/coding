@@ -61,6 +61,22 @@ routes:
     title: { de: "Vorhersage 2: Wohin führt das Programm?", en: "Prediction 2: Where does the program lead?" }
   - id: vorhersage-3
     title: { de: "Vorhersage 3: Welches Bild malt Kiko?", en: "Prediction 3: Which picture does Kiko draw?" }
+  - id: struktogramm-1
+    title: { de: "Darstellen 1: Welches Struktogramm passt?", en: "Views 1: Which structogram matches?" }
+  - id: struktogramm-2
+    title: { de: "Darstellen 2: Bau nach dem Struktogramm", en: "Views 2: Build from the structogram" }
+  - id: pap-1
+    title: { de: "Darstellen 3: Welcher Programmablaufplan passt?", en: "Views 3: Which flowchart matches?" }
+  - id: pap-2
+    title: { de: "Darstellen 4: Bau nach dem Programmablaufplan", en: "Views 4: Build from the flowchart" }
+  - id: pseudocode-1
+    title: { de: "Darstellen 5: Welcher Pseudocode passt?", en: "Views 5: Which pseudocode matches?" }
+  - id: pseudocode-2
+    title: { de: "Darstellen 6: Bau nach dem Pseudocode", en: "Views 6: Build from the pseudocode" }
+  - id: ueberfuehren-1
+    title: { de: "Darstellen 7: Vom Struktogramm zum Programmablaufplan", en: "Views 7: From structogram to flowchart" }
+  - id: ueberfuehren-2
+    title: { de: "Darstellen 8: Vom Pseudocode zum Struktogramm", en: "Views 8: From pseudocode to structogram" }
   - id: html-1
     title: { de: "Webseite 1: Repariere das Rezept", en: "Web page 1: Repair the recipe" }
   - id: html-2

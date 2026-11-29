@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "id": "struktogramm-2",
+  "title": {
+    "de": "Bau nach dem Struktogramm",
+    "en": "Build from the structogram"
+  },
+  "task": {
+    "de": "Die Vorlage ist ein Struktogramm. Bau mit den Blöcken genau dieses Programm. Der Kasten mit dem Dreieck ist eine Verzweigung: links steht, was bei „ja“ passiert, rechts, was bei „nein“ passiert. Unter den Blöcken siehst du dein eigenes Struktogramm.",
+    "en": "The template is a structogram. Build exactly this program with the blocks. The box with the triangle is a selection: on the left what happens for “yes”, on the right for “no”. Below the blocks you see your own structogram."
+  },
+  "world": {
+    "type": "labyrinth",
+    "version": 1,
+    "config": {
+      "map": ["#######", "#Z....#", "#####.#", "#S....#", "#######"],
+      "facing": "east"
+    }
+  },
+  "toolbox": ["vorwaerts", "links", "rechts", "solange", "wenn-sonst", "nicht", "wand-voraus", "am-ziel"],
+  "start": null,
+  "limits": {
+    "steps": 200
+  },
+  "tests": [],
+  "checks": ["ziel-erreicht", "wie-vorlage"],
+  "hints": [
+    {
+      "de": "Der äußere Kasten ist „solange nicht am Ziel“. Alles rechts von seinem Balken steht in der Schleife.",
+      "en": "The outer box is “while not at the goal”. Everything right of its bar is inside the loop."
+    },
+    {
+      "de": "In der Schleife steht eine Verzweigung: „wenn Wand voraus“. Bei „ja“ dreht Kiko sich nach links, bei „nein“ geht Kiko vorwärts.",
+      "en": "Inside the loop there is a selection: “if wall ahead”. For “yes” Kiko turns left, for “no” Kiko moves forward."
+    }
+  ],
+  "view": "bloecke",
+  "vorlage": {
+    "ansicht": "struktogramm",
+    "programm": {
+      "main": [
+        {
+          "s": "while",
+          "cond": {
+            "e": "not",
+            "a": {
+              "e": "sense",
+              "name": "am-ziel",
+              "args": []
+            }
+          },
+          "body": [
+            {
+              "s": "if",
+              "cond": {
+                "e": "sense",
+                "name": "wand-voraus",
+                "args": []
+              },
+              "then": [
+                {
+                  "s": "cmd",
+                  "name": "links",
+                  "args": []
+                }
+              ],
+              "else": [
+                {
+                  "s": "cmd",
+                  "name": "vorwaerts",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ansichten": ["struktogramm"]
+}

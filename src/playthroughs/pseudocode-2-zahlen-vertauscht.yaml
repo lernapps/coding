@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Erst 60, dann 120 Pixel: Das Bild ist ein gedrehtes Rechteck, und Zeile 2 passt nicht zum Pseudocode.
+seed: 1
+route: pseudocode-2
+steps:
+  - inputs:
+      [
+        {
+          kind: action,
+          name: programm,
+          value:
+            {
+              "main":
+                [
+                  {
+                    "s": "repeat",
+                    "times": { "e": "num", "value": 2 },
+                    "body":
+                      [
+                        { "s": "cmd", "name": "gehe", "args": [{ "e": "num", "value": 60 }] },
+                        { "s": "cmd", "name": "drehe-rechts-um", "args": [{ "e": "num", "value": 90 }] },
+                        { "s": "cmd", "name": "gehe", "args": [{ "e": "num", "value": 120 }] },
+                        { "s": "cmd", "name": "drehe-rechts-um", "args": [{ "e": "num", "value": 90 }] },
+                      ],
+                  },
+                ],
+            },
+        },
+        { kind: action, name: start },
+      ]
+    ticks: 400
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict: { ok: false, test: 0, why: { "key": "fail-not-like-pseudocode", "params": { "at": 2 } } },
+      }
+    announce: "Dein Programm passt noch nicht zum Pseudocode: Ab Zeile 2 ist es anders. Vergleiche Zeile für Zeile."

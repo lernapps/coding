@@ -1,4 +1,4 @@
-// source: a26f58c1d50faa81
+// source: bb78f5dddf4f6fef
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -244,6 +244,70 @@ function children(node) {
   }
 }
 /** The blocks a program uses, one entry per block (for `hoechstens-bloecke` and `benutzt-block`). */
+/**
+ * The parts of a program in reading order (commands first, then the main program), ids aside: with `ends`, the lines
+ * of its pseudocode (with the lines that close a loop or selection); without, its blocks, each with its depth.
+ */
+function linesOf$1(program, ends) {
+  const out = [];
+  const key = (v) => JSON.stringify(v, (k, x) => (k === "id" || k === "locked" ? void 0 : x));
+  const body = (stmts, depth) => {
+    for (const s of stmts)
+      if (s.s === "repeat" || s.s === "while") {
+        out.push(
+          key({
+            s: s.s,
+            head: s.s === "repeat" ? s.times : s.cond,
+            depth,
+          }),
+        );
+        body(s.body, depth + 1);
+        if (ends) out.push(`end-${s.s}`);
+      } else if (s.s === "if") {
+        out.push(
+          key({
+            s: "if",
+            cond: s.cond,
+            depth,
+          }),
+        );
+        body(s.then, depth + 1);
+        if (!ends || s.else !== void 0) out.push(`else-${depth}`);
+        body(s.else ?? [], depth + 1);
+        if (ends) out.push("end-if");
+      } else
+        out.push(
+          key({
+            ...s,
+            depth,
+          }),
+        );
+  };
+  for (const p of program.procs ?? []) {
+    out.push(
+      key({
+        proc: p.name,
+        params: p.params,
+      }),
+    );
+    body(p.body, 1);
+    if (ends) out.push("end-proc");
+  }
+  body(program.main, 0);
+  return out;
+}
+/**
+ * Where two programs first differ, from 1: the line of the pseudocode (`lines`) or the block from the top (`blocks`, as
+ * a structogram or flowchart shows them); null when they have the same structure.
+ */
+function firstDifference(a, b, by = "lines") {
+  const x = linesOf$1(a, by === "lines");
+  const y = linesOf$1(b, by === "lines");
+  const count = (list, i) => list.slice(0, i).filter((k) => !k.startsWith("else-")).length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++)
+    if (x[i] !== y[i]) return by === "lines" ? i + 1 : count(x, i) + 1;
+  return null;
+}
 function blocksOf(program) {
   const out = [];
   const walk = (node) => {
@@ -1310,6 +1374,8 @@ function predictionProblems(value, world, valid) {
       },
     ];
   if (world === void 0) return p;
+  if (isObject(field) && "ansicht" in field)
+    return [...p, ...choiceProblems(value, field, world, valid && p.length === 0)];
   if (world.id === "turtle") {
     const bilder = isObject(field) ? field["bilder"] : void 0;
     if (
@@ -1366,7 +1432,62 @@ function predictionProblems(value, world, valid) {
   }
   return p;
 }
+/** Problems of a view choice: 2 or 3 wrong programs, each fits the world and differs from the given one; one test case. */
+function choiceProblems(value, field, world, valid) {
+  const p = [];
+  const programme = field["programme"];
+  if (
+    !VIEWS.includes(field["ansicht"]) ||
+    Object.keys(field).some((k) => k !== "ansicht" && k !== "programme") ||
+    !Array.isArray(programme) ||
+    programme.length < 2 ||
+    programme.length > 3
+  )
+    return [
+      {
+        path: "vorhersage",
+        key: "problem-choice",
+      },
+    ];
+  programme.forEach((b, i) => {
+    const syntax = programProblems(b, `vorhersage.programme[${i}]`);
+    p.push(...(syntax.length > 0 ? syntax : fitProblems(b, world, `vorhersage.programme[${i}]`)));
+  });
+  if (p.length > 0 || !valid) return p;
+  const c = value;
+  if (testCount(c) !== 1)
+    p.push({
+      path: "tests",
+      key: "problem-choice-tests",
+    });
+  const all = [c.start, ...programme];
+  all.forEach((a, i) => {
+    if (i > 0 && all.slice(0, i).some((b) => firstDifference(a, b) === null))
+      p.push({
+        path: `vorhersage.programme[${i - 1}]`,
+        key: "problem-choice-same",
+      });
+  });
+  const run = runOf(c, 1);
+  if (run === null || run.status !== "done")
+    p.push({
+      path: "start",
+      key: "problem-predict-run",
+      params: { n: 1 },
+    });
+  if (
+    c.vorlage !== void 0 &&
+    (c.vorlage.ansicht === c.vorhersage?.ansicht || firstDifference(c.vorlage.programm, c.start) !== null)
+  )
+    p.push({
+      path: "vorlage",
+      key: "problem-choice-template",
+    });
+  return p;
+}
 // src/core/challenge.ts
+/** The views of a program besides the blocks. */
+var VIEWS = ["struktogramm", "pap", "pseudocode"];
 var LANGUAGES = ["de", "en"];
 var MAX_LINK = 2e3;
 /** Blocks of the workshop, in every world. */
@@ -1389,8 +1510,10 @@ var KEYS = [
   "view",
   "back",
   "vorhersage",
+  "vorlage",
+  "ansichten",
 ];
-var WORKSHOP_CHECKS = ["hoechstens-bloecke", "vorhersage"];
+var WORKSHOP_CHECKS = ["hoechstens-bloecke", "vorhersage", "wie-vorlage"];
 function textProblems(value, path, max) {
   if (!isObject(value))
     return [
@@ -1418,6 +1541,46 @@ function textProblems(value, path, max) {
         params: { max },
       });
   return problems;
+}
+/** Problems of the views: `ansichten` (tabs) and `vorlage` (a program shown in a view; needed by "wie-vorlage"). */
+function viewProblems(value, world) {
+  const p = [];
+  const tabs = value["ansichten"];
+  if (tabs !== void 0 && (!Array.isArray(tabs) || tabs.some((t) => !VIEWS.includes(t))))
+    p.push({
+      path: "ansichten",
+      key: "problem-views",
+    });
+  const v = value["vorlage"];
+  if (v !== void 0) {
+    if (
+      !isObject(v) ||
+      !VIEWS.includes(v["ansicht"]) ||
+      Object.keys(v).some((k) => k !== "ansicht" && k !== "programm")
+    )
+      p.push({
+        path: "vorlage",
+        key: "problem-template",
+      });
+    else {
+      const syntax = programProblems(v["programm"], "vorlage.programm");
+      p.push(...syntax);
+      if (syntax.length === 0 && world !== void 0) p.push(...fitProblems(v["programm"], world, "vorlage.programm"));
+    }
+  }
+  const checks = Array.isArray(value["checks"]) ? value["checks"] : [];
+  if (checks.includes("wie-vorlage") && v === void 0)
+    p.push({
+      path: "checks",
+      key: "problem-template-missing",
+    });
+  const field = value["vorhersage"];
+  if (v !== void 0 && checks.includes("vorhersage") && !(isObject(field) && "ansicht" in field))
+    p.push({
+      path: "vorlage",
+      key: "problem-template-predict",
+    });
+  return p;
 }
 /** The config of test case `i` (or of the world itself with -1): the test's fields laid over the world's. */
 function configOf(c, i) {
@@ -1598,6 +1761,7 @@ function challengeProblems(value) {
       });
     else p.push(...textProblems(back["label"], "back.label", 60));
   }
+  p.push(...viewProblems(value, world));
   p.push(...predictionProblems(value, world, p.length === 0));
   return p;
 }
@@ -1643,6 +1807,15 @@ function programVerdict(c, program) {
         max,
       },
     };
+  const template = c.checks.includes("wie-vorlage") ? c.vorlage : void 0;
+  if (template !== void 0) {
+    const at = firstDifference(program, template.programm, template.ansicht === "pseudocode" ? "lines" : "blocks");
+    if (at !== null)
+      return {
+        key: `fail-not-like-${template.ansicht}`,
+        params: { at },
+      };
+  }
   for (const check of c.checks)
     if (check.startsWith("benutzt-block:") && !blocks.includes(check.slice(14)))
       return {
@@ -2058,6 +2231,82 @@ var de_default = {
   "problem-html-target": '„ziel“ ist { "html": …, "css": … } mit höchstens 4000 Zeichen je Teil.',
   "html-target": "So soll die Seite aussehen",
   "html-yours": "Deine Seite",
+  "view-and": "und",
+  "view-or": "oder",
+  "view-while": "solange {cond}",
+  "view-yes": "ja",
+  "view-no": "nein",
+  "view-start": "Start",
+  "view-end": "Ende",
+  "view-loop-end": "Ende der Wiederholung",
+  "view-name-struktogramm": "Struktogramm",
+  "view-name-pap": "Programmablaufplan",
+  "view-name-pseudocode": "Pseudocode",
+  "view-name-bloecke": "Blöcke",
+  "kw-repeat": "WIEDERHOLE {n} MAL",
+  "kw-end-repeat": "ENDE WIEDERHOLE",
+  "kw-while": "SOLANGE {cond}",
+  "kw-end-while": "ENDE SOLANGE",
+  "kw-if": "WENN {cond} DANN",
+  "kw-else": "SONST",
+  "kw-end-if": "ENDE WENN",
+  "kw-command": "BEFEHL {name}({params})",
+  "kw-end-command": "ENDE BEFEHL",
+  "fail-not-like-struktogramm":
+    "Dein Programm passt noch nicht zum Struktogramm: Ab dem {at}. Strukturblock von oben ist es anders. Vergleiche Block für Block.",
+  "fail-not-like-pap":
+    "Dein Programm passt noch nicht zum Programmablaufplan: Ab dem {at}. Schritt von oben ist es anders. Folge den Pfeilen und vergleiche.",
+  "fail-not-like-pseudocode":
+    "Dein Programm passt noch nicht zum Pseudocode: Ab Zeile {at} ist es anders. Vergleiche Zeile für Zeile.",
+  "fail-choice-struktogramm":
+    "Dieses Struktogramm passt nicht {from}: Der {at}. Strukturblock von oben ist anders. Vergleiche Block für Block.",
+  "fail-choice-pap":
+    "Dieser Programmablaufplan passt nicht {from}: Der {at}. Schritt von oben ist anders. Folge den Pfeilen und vergleiche.",
+  "fail-choice-pseudocode": "Dieser Pseudocode passt nicht {from}: Zeile {at} ist anders. Vergleiche Zeile für Zeile.",
+  "fail-predict-no-view": "Wähl zuerst die Darstellung, die zu den Blöcken passt.",
+  "problem-views": '„ansichten“ ist eine Liste aus "struktogramm", "pap" und "pseudocode".',
+  "problem-template": '„vorlage“ ist { "ansicht": "struktogramm" | "pap" | "pseudocode", "programm": … }.',
+  "problem-template-missing": "Die Prüfung „wie-vorlage“ braucht eine „vorlage“.",
+  "problem-choice":
+    '„vorhersage“ ist { "ansicht": "struktogramm" | "pap" | "pseudocode", "programme": [ … ] } mit 2 oder 3 falschen Programmen.',
+  "problem-choice-tests": "Eine Auswahl der Darstellung hat genau einen Testfall.",
+  "problem-choice-same": "Dieses falsche Programm sagt dasselbe wie das Startprogramm oder ein anderes falsches.",
+  "choice-name-struktogramm": "Struktogramm {letter}",
+  "choice-name-pap": "Programmablaufplan {letter}",
+  "choice-name-pseudocode": "Pseudocode {letter}",
+  "choice-legend-struktogramm": "Welches Struktogramm passt zu den Blöcken?",
+  "choice-legend-pap": "Welcher Programmablaufplan passt zu den Blöcken?",
+  "choice-legend-pseudocode": "Welcher Pseudocode passt zu den Blöcken?",
+  "choice-blocks-text": "Die Blöcke als Text",
+  "solved-choice-struktogramm": "Richtig! Dieses Struktogramm sagt genau dasselbe wie die Blöcke.",
+  "solved-choice-pap": "Richtig! Dieser Programmablaufplan sagt genau dasselbe wie die Blöcke.",
+  "solved-choice-pseudocode": "Richtig! Dieser Pseudocode sagt genau dasselbe wie die Blöcke.",
+  "phase-choice": "Wähl die passende Darstellung. Dann drück „Start“.",
+  "help-choice-read": "Die Blöcke sind fertig. Du kannst sie lesen, aber nicht ändern.",
+  "help-choice-pick":
+    "Wähl die Darstellung, die genau dasselbe sagt: dieselben Befehle, Zahlen und Bedingungen, in derselben Reihenfolge und ineinander wie die Blöcke.",
+  "help-choice-run": "Drück „Start“: Kiko führt die Blöcke aus. Danach siehst du, ob deine Wahl passt.",
+  "help-template-struktogramm": "Die Vorlage zeigt ein Struktogramm. Bau mit den Blöcken genau dieses Programm nach.",
+  "help-template-pap": "Die Vorlage zeigt einen Programmablaufplan. Bau mit den Blöcken genau dieses Programm nach.",
+  "help-template-pseudocode": "Die Vorlage zeigt Pseudocode. Bau mit den Blöcken genau dieses Programm nach.",
+  "help-views":
+    "Unter den Blöcken siehst du dein Programm noch einmal in anderer Form. Es zeichnet sich mit, während du baust.",
+  "template-label": "Vorlage: {view}",
+  "views-label": "Dein Programm als …",
+  "word-from-bloecke": "zu den Blöcken",
+  "word-from-struktogramm": "zum Struktogramm",
+  "word-from-pap": "zum Programmablaufplan",
+  "word-from-pseudocode": "zum Pseudocode",
+  "problem-choice-template":
+    "Mit „vorlage“ zeigt die Auswahl das Startprogramm in einer anderen Ansicht: „vorlage.programm“ ist das Startprogramm, „vorlage.ansicht“ ist nicht „vorhersage.ansicht“.",
+  "problem-template-predict":
+    "Eine Vorhersage hat eine „vorlage“ nur bei der Auswahl einer Darstellung („vorhersage.ansicht“).",
+  "help-choice-template":
+    "Vergleiche die Vorlage mit der Auswahl. Wähl die Darstellung, die genau dasselbe sagt: dieselben Befehle, Zahlen und Bedingungen, in derselben Reihenfolge und ineinander.",
+  "choice-legend-template": "Welche Darstellung passt zur Vorlage?",
+  "solved-choice-template":
+    "Richtig! Beide Darstellungen sagen genau dasselbe. Kiko macht deshalb in beiden Fällen dasselbe.",
+  "phase-choice-template": "Wähl die Darstellung, die zur Vorlage passt. Dann drück „Start“.",
 };
 var en_default = {
   app: "Coding workshop",
@@ -2434,6 +2683,79 @@ var en_default = {
   "problem-html-target": '“ziel” is { "html": …, "css": … } with at most 4000 characters each.',
   "html-target": "This is how the page should look",
   "html-yours": "Your page",
+  "view-and": "and",
+  "view-or": "or",
+  "view-while": "while {cond}",
+  "view-yes": "yes",
+  "view-no": "no",
+  "view-start": "Start",
+  "view-end": "End",
+  "view-loop-end": "End of repeat",
+  "view-name-struktogramm": "Structogram",
+  "view-name-pap": "Flowchart",
+  "view-name-pseudocode": "Pseudocode",
+  "view-name-bloecke": "Blocks",
+  "kw-repeat": "REPEAT {n} TIMES",
+  "kw-end-repeat": "END REPEAT",
+  "kw-while": "WHILE {cond}",
+  "kw-end-while": "END WHILE",
+  "kw-if": "IF {cond} THEN",
+  "kw-else": "ELSE",
+  "kw-end-if": "END IF",
+  "kw-command": "COMMAND {name}({params})",
+  "kw-end-command": "END COMMAND",
+  "fail-not-like-struktogramm":
+    "Your program does not match the structogram yet: from block {at} from the top it is different. Compare block by block.",
+  "fail-not-like-pap":
+    "Your program does not match the flowchart yet: from step {at} from the top it is different. Follow the arrows and compare.",
+  "fail-not-like-pseudocode":
+    "Your program does not match the pseudocode yet: from line {at} it is different. Compare line by line.",
+  "fail-choice-struktogramm":
+    "This structogram does not match {from}: block {at} from the top is different. Compare block by block.",
+  "fail-choice-pap":
+    "This flowchart does not match {from}: step {at} from the top is different. Follow the arrows and compare.",
+  "fail-choice-pseudocode": "This pseudocode does not match {from}: line {at} is different. Compare line by line.",
+  "fail-predict-no-view": "First choose the view that matches the blocks.",
+  "problem-views": '“ansichten” is a list of "struktogramm", "pap" and "pseudocode".',
+  "problem-template": '“vorlage” is { "ansicht": "struktogramm" | "pap" | "pseudocode", "programm": … }.',
+  "problem-template-missing": "The check “wie-vorlage” needs a “vorlage”.",
+  "problem-choice":
+    '“vorhersage” is { "ansicht": "struktogramm" | "pap" | "pseudocode", "programme": [ … ] } with 2 or 3 wrong programs.',
+  "problem-choice-tests": "A choice of the view has exactly one test case.",
+  "problem-choice-same": "This wrong program says the same as the start program or another wrong one.",
+  "choice-name-struktogramm": "Structogram {letter}",
+  "choice-name-pap": "Flowchart {letter}",
+  "choice-name-pseudocode": "Pseudocode {letter}",
+  "choice-legend-struktogramm": "Which structogram matches the blocks?",
+  "choice-legend-pap": "Which flowchart matches the blocks?",
+  "choice-legend-pseudocode": "Which pseudocode matches the blocks?",
+  "choice-blocks-text": "The blocks as text",
+  "solved-choice-struktogramm": "Right! This structogram says exactly the same as the blocks.",
+  "solved-choice-pap": "Right! This flowchart says exactly the same as the blocks.",
+  "solved-choice-pseudocode": "Right! This pseudocode says exactly the same as the blocks.",
+  "phase-choice": "Choose the matching view. Then press “Run”.",
+  "help-choice-read": "The blocks are ready. You can read them, not change them.",
+  "help-choice-pick":
+    "Choose the view that says exactly the same: the same commands, numbers and conditions, in the same order and nested like the blocks.",
+  "help-choice-run": "Press “Run”: Kiko runs the blocks. Then you see whether your choice matches.",
+  "help-template-struktogramm": "The template shows a structogram. Build exactly this program with the blocks.",
+  "help-template-pap": "The template shows a flowchart. Build exactly this program with the blocks.",
+  "help-template-pseudocode": "The template shows pseudocode. Build exactly this program with the blocks.",
+  "help-views": "Below the blocks you see your program again in another form. It draws itself while you build.",
+  "template-label": "Template: {view}",
+  "views-label": "Your program as …",
+  "word-from-bloecke": "the blocks",
+  "word-from-struktogramm": "the structogram",
+  "word-from-pap": "the flowchart",
+  "word-from-pseudocode": "the pseudocode",
+  "problem-choice-template":
+    "With “vorlage”, the choice shows the start program in another view: “vorlage.programm” is the start program, “vorlage.ansicht” is not “vorhersage.ansicht”.",
+  "problem-template-predict": "A prediction has a “vorlage” only when it is a choice of a view (“vorhersage.ansicht”).",
+  "help-choice-template":
+    "Compare the template with the choice. Choose the view that says exactly the same: the same commands, numbers and conditions, in the same order and nested the same way.",
+  "choice-legend-template": "Which view matches the template?",
+  "solved-choice-template": "Right! Both views say exactly the same. So Kiko does the same in both cases.",
+  "phase-choice-template": "Choose the view that matches the template. Then press “Run”.",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";

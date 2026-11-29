@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Das Programm der Vorlage, in Blöcken gebaut: Kiko löst die Aufgabe, und der Aufbau passt zur Vorlage.
+seed: 1
+route: struktogramm-2
+steps:
+  - inputs:
+      [
+        {
+          kind: action,
+          name: programm,
+          value:
+            {
+              "main":
+                [
+                  {
+                    "s": "while",
+                    "cond": { "e": "not", "a": { "e": "sense", "name": "am-ziel", "args": [] } },
+                    "body":
+                      [
+                        {
+                          "s": "if",
+                          "cond": { "e": "sense", "name": "wand-voraus", "args": [] },
+                          "then": [{ "s": "cmd", "name": "links", "args": [] }],
+                          "else": [{ "s": "cmd", "name": "vorwaerts", "args": [] }],
+                        },
+                      ],
+                  },
+                ],
+            },
+        },
+      ]
+    state: { blocks: 7 }
+  - inputs: [{ kind: action, name: start }]
+    ticks: 400
+    state: { phase: done, solved: true, attempts: 1, verdict: { ok: true, test: 1 } }
+    announce: "Geschafft! Kiko ist im Ziel."

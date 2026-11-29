@@ -17,7 +17,8 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
 
 - Reihenfolge der Routen (`src/app.yaml`, `src/data/index.ts`): labyrinth-1, turtle-1 (Sequenz) → labyrinth-2, turtle-2,
   turtle-3 (Zählschleife) → labyrinth-3 (bedingte Wiederholung allein) → labyrinth-4 (einfache Verzweigung) →
-  labyrinth-5 (beides zusammen) → vorhersage-1 … (Programme lesen und voraussagen).
+  labyrinth-5 (beides zusammen) → vorhersage-1 … (Programme lesen und voraussagen) → struktogramm-1 … ueberfuehren-2
+  (Darstellungen) → html-1 … (Webseiten).
 - Kapitel Labyrinth (Routen `labyrinth-1` … `labyrinth-5`, Daten `src/data/challenges/labyrinth-*.json`):
   - `sequenz` – Ich kann Anweisungen in der richtigen Reihenfolge zu einer Sequenz anordnen. → `labyrinth-1`
   - `wiederholung-feste-anzahl` – Ich kann mit einer Wiederholung mit fester Anzahl Anweisungen mehrmals ausführen lassen. → `labyrinth-2`
@@ -40,6 +41,20 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
     rechts, 90 statt 120 Grad, 60 statt 120 Grad (Außen- mit Innenwinkel verwechselt). Start bei (80|120), damit jedes Bild auf der Fläche bleibt. Im Vorhersage-Turtle zeigt die Fläche kein graues Zielbild (es wäre
     die Antwort); `world.config.ziel` ist dort das Startprogramm.
 
+- Kapitel Darstellen (Routen `struktogramm-1/2`, `pap-1/2`, `pseudocode-1/2`, `ueberfuehren-1/2`, Daten
+  `src/data/challenges/<id>.json`; Strang `algorithmen`, Band 9-10, für #495 Kap. 3; Blöcke nur aus den Kapiteln davor):
+  - `struktogramm` → `struktogramm-1` (Auswahl: Blöcke gegeben, welches Struktogramm passt; falsch: rechts statt links,
+    Zahlen vertauscht, Drehung in der Schleife), `struktogramm-2` (Vorlage Struktogramm „solange nicht am Ziel / wenn
+    Wand voraus: links, sonst vorwärts“ nachbauen; Reiter Struktogramm).
+  - `programmablaufplan` → `pap-1` (Turtle-Dreieck; falsch: links statt rechts, „gehe“ vor der Schleife, 4 statt 3 mal),
+    `pap-2` (Vorlage PAP mit zwei Schleifen und einer Drehung dazwischen nachbauen; Reiter PAP).
+  - `pseudocode` → `pseudocode-1` (Auswahl; falsch: DANN/SONST vertauscht, links statt rechts, ohne SOLANGE),
+    `pseudocode-2` (Vorlage Pseudocode Rechteck 120 × 60 nachbauen; Reiter Pseudocode).
+  - `darstellungen-ueberfuehren` → `ueberfuehren-1` (Vorlage Struktogramm, Auswahl PAP; falsch: Drehung in der Schleife
+    mit der Frage, 3 statt 2 mal, Bedingung ohne „nicht“), `ueberfuehren-2` (Vorlage Pseudocode, Auswahl Struktogramm,
+    Turtle-Stern 5 × (100, 144°); falsch: 72° (Fünfeck), Drehung nach der Schleife, Reihenfolge vertauscht). Ohne
+    Blöcke: verglichen werden nur die zwei Darstellungen.
+
 - Kapitel Webseiten (Welt html, Routen `html-1` … `html-8`, Daten `src/data/challenges/html-*.json`; Strang
   `sprachen-automaten`, Band 9-10, für den Explainer `informatik-html-css` aus #504):
   - `syntaxfehler-finden` → `html-1` (HTML: falsches End-Tag, falsch verschachtelt, nicht geschlossen), `html-2` (CSS:
@@ -51,7 +66,7 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
 
 ## Content structure
 
-- Routen (`src/app.yaml`): elf eingebaute Aufgaben (acht zum Bauen, drei Vorhersagen) und `autoren` (Autorenseite: JSON prüfen, ausprobieren, Link
+- Routen (`src/app.yaml`): 27 eingebaute Aufgaben (acht zum Bauen, drei Vorhersagen, acht Darstellen, acht Webseiten) und `autoren` (Autorenseite: JSON prüfen, ausprobieren, Link
   kopieren). Mit `?c=` in der Adresse zeigt die Werkstatt die Challenge aus dem Link (Weg A); sie gilt für den ganzen
   Besuch, ein Klick auf eine Route der Liste startet einen neuen Besuch ohne `c`.
 - „Start“ spielt alle Rätsel nacheinander (animiert) und hält beim ersten, das scheitert; ein Start ist ein Versuch.
@@ -126,6 +141,10 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
 - Koordinaten: de „Feld (4|2)“ bzw. „(50|100)“, en „square (4, 2)“ bzw. „(50, 100)“.
 - Blocktexte: `gehe vorwärts`, `drehe dich nach links`, `drehe dich nach rechts`, `wiederhole … mal`, `solange … tue`, `wenn … dann … sonst`, `Wand voraus?`; en: `move forward`, `turn left`, `turn right`, `repeat … times`, `while … do`, `if … then … else`, `wall ahead?`.
 - Felder heißen nach Spalte und Zeile: „Feld (3|2)“, Zählung ab 1 von links oben.
+- Darstellungen: „Struktogramm“, „Programmablaufplan“ (en „flowchart“), „Pseudocode“; „Vorlage“ (en „template“);
+  „Strukturblock“ im Struktogramm, „Schritt“ im PAP, „Zeile“ im Pseudocode. Pseudocode-Schlüsselwörter groß:
+  WIEDERHOLE n MAL / ENDE WIEDERHOLE, SOLANGE … / ENDE SOLANGE, WENN … DANN / SONST / ENDE WENN, BEFEHL / ENDE BEFEHL;
+  en REPEAT n TIMES, WHILE, IF … THEN / ELSE, END …; Befehle in den Worten der Blöcke, Bedingungen ohne „?“.
 - Vorhersage: „Deine Vorhersage“ (en „Your prediction“), „Schritt“ = ein neues Feld (en „step“), „Linie“ (en „line“).
 - Himmelsrichtungen nur in Rückmeldungen zur Drehung, sonst „vorne / links / rechts aus Sicht des Roboters“.
 
@@ -142,6 +161,15 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   deren Ausgang von der Karte abhängt. Beispiel `src/data/challenges/vorhersage-1.json`, Playthroughs
   `vorhersage-1-geloest.yaml` und `vorhersage-1-falsch-abgebogen.yaml`.
 
+- **Darstellung-wählen-Muster** (`vorhersage: { ansicht, programme }`, jede Welt, genau ein Testfall): Blöcke gegeben
+  (oder mit `vorlage` eine andere Darstellung, dann ohne Blöcke), Lernende wählen unter 4 Darstellungen; die falschen
+  sind typische Fehler (Drehrichtung, Zahl, was in der Schleife steht, DANN/SONST, fehlendes „nicht“). Reihenfolge aus
+  Seed und Aufgaben-id. Die Rückmeldung nennt den ersten anderen Strukturblock/Schritt/die erste andere Zeile
+  (`fail-choice-<ansicht>`). Beispiel `struktogramm-1.json`, Playthroughs `struktogramm-1-*.yaml`.
+- **Nach-Vorlage-bauen-Muster** (`vorlage`, Prüfung `wie-vorlage` plus die Prüfung der Welt, `ansichten` mit derselben
+  Ansicht): Lernende bauen das Programm der Vorlage in Blöcken; vor dem Lauf prüft die Werkstatt den Aufbau
+  (`fail-not-like-<ansicht>`). Modelllösung = `vorlage.programm`. Beispiel `struktogramm-2.json`.
+
 ## Figures
 
 - Labyrinth: Felder 40 × 40, Spalten- und Zeilennummern am Rand, Wand dunkel, Weg hell, Ziel grün mit Fahne, Spur als
@@ -151,6 +179,10 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
 - Welten als SVG aus dem Zustand (`src/ui/worlds/<id>/View.vue`); Farben aus CSS-Variablen der App, Kontrast ≥ 3:1
   für Wände und Figur. Jede Welt liefert `describe` als Text für Screenreader.
 - Der Roboter (`src/ui/Robot.vue`) ist selbst gezeichnet (SVG), wiederkehrendes Bild des Epics.
+- Ansichten (`src/ui/views/`): Struktogramm nach DIN 66261 (Schleife als Balken links, Verzweigung mit Dreieck „ja“
+  links, „nein“ rechts, Aufruf mit Doppelstrichen, leerer Zweig ∅), PAP nach DIN 66001 (Start/Ende abgerundet, Raute,
+  Zählschleife zwischen Begrenzungssymbolen, „solange“ als Raute mit Rückpfeil links und „nein“ rechts vorbei),
+  Pseudocode als Liste. In Originalgröße gezeichnet (gleiche Schrift in allen), Textalternative ist der Pseudocode.
 - Blockly-Medien aus `public/blockly-media/` (Apache 2.0, NOTICE).
 
 - Zum Ausdrucken (`public/karten/<lang>/`): Befehlskarten (2 Seiten) und Spielfeld, A4, schwarz-weiß lesbar, erzeugt
@@ -159,7 +191,8 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
 
 ## Sources
 
-- Lernlandkarte Informatik (geöffnet 2026-11-26). Blockly 13.4.0 (Apache 2.0). Blockly Games (Apache 2.0) nur als
+- DIN 66261 (Struktogramm), DIN 66001 (Programmablaufplan): nur die Sinnbilder.
+- Lernlandkarte Informatik (geöffnet 2026-11-26, wieder 2026-11-29). Blockly 13.4.0 (Apache 2.0). Blockly Games (Apache 2.0) nur als
   Vorbild für Labyrinth und Turtle, keine Dateien übernommen.
 
 ## Adding a chapter or round

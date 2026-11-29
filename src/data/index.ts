@@ -23,6 +23,22 @@ import h8 from "./challenges/html-8.json" with { type: "json" };
 import v1 from "./challenges/vorhersage-1.json" with { type: "json" };
 import v2 from "./challenges/vorhersage-2.json" with { type: "json" };
 import v3 from "./challenges/vorhersage-3.json" with { type: "json" };
+import nsd1 from "./challenges/struktogramm-1.json" with { type: "json" };
+import nsd2 from "./challenges/struktogramm-2.json" with { type: "json" };
+import pap1 from "./challenges/pap-1.json" with { type: "json" };
+import pap2 from "./challenges/pap-2.json" with { type: "json" };
+import pseudo1 from "./challenges/pseudocode-1.json" with { type: "json" };
+import pseudo2 from "./challenges/pseudocode-2.json" with { type: "json" };
+import translate1 from "./challenges/ueberfuehren-1.json" with { type: "json" };
+import translate2 from "./challenges/ueberfuehren-2.json" with { type: "json" };
+import nsd1_s from "./solutions/struktogramm-1.json" with { type: "json" };
+import nsd2_s from "./solutions/struktogramm-2.json" with { type: "json" };
+import pap1_s from "./solutions/pap-1.json" with { type: "json" };
+import pap2_s from "./solutions/pap-2.json" with { type: "json" };
+import pseudo1_s from "./solutions/pseudocode-1.json" with { type: "json" };
+import pseudo2_s from "./solutions/pseudocode-2.json" with { type: "json" };
+import translate1_s from "./solutions/ueberfuehren-1.json" with { type: "json" };
+import translate2_s from "./solutions/ueberfuehren-2.json" with { type: "json" };
 import s1 from "./solutions/labyrinth-1.json" with { type: "json" };
 import s2 from "./solutions/labyrinth-2.json" with { type: "json" };
 import s3 from "./solutions/labyrinth-3.json" with { type: "json" };
@@ -43,8 +59,36 @@ import p1 from "./solutions/vorhersage-1.json" with { type: "json" };
 import p2 from "./solutions/vorhersage-2.json" with { type: "json" };
 import p3 from "./solutions/vorhersage-3.json" with { type: "json" };
 
-/** In the order of the routes: sequence, count loop, conditional loop, selection, both, then predictions. */
-const list = [l1, t1, l2, t2, t3, l3, l4, l5, v1, v2, v3, h1, h2, h3, h4, h5, h6, h7, h8] as unknown as Challenge[];
+/** In the order of the routes: sequence, count loop, conditional loop, selection, both, then predictions, then the views (structogram, flowchart, pseudocode). */
+const list = [
+  l1,
+  t1,
+  l2,
+  t2,
+  t3,
+  l3,
+  l4,
+  l5,
+  v1,
+  v2,
+  v3,
+  nsd1,
+  nsd2,
+  pap1,
+  pap2,
+  pseudo1,
+  pseudo2,
+  translate1,
+  translate2,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  h7,
+  h8,
+] as unknown as Challenge[];
 
 export const ROUTES: readonly string[] = list.map((c) => c.id);
 export const BUILT_IN: Readonly<Record<string, Challenge>> = Object.fromEntries(list.map((c) => [c.id, c]));
@@ -57,12 +101,20 @@ export const SOLUTIONS: Readonly<Record<string, Program>> = {
   "turtle-1": u1 as Program,
   "turtle-2": u2 as Program,
   "turtle-3": u3 as Program,
+  "struktogramm-2": nsd2_s as Program,
+  "pap-2": pap2_s as Program,
+  "pseudocode-2": pseudo2_s as Program,
 };
 /** The model prediction per test case of each prediction challenge (its program is given; a solution is a prediction). */
 export const PREDICTIONS: Readonly<Record<string, Prediction[]>> = {
   "vorhersage-1": p1,
   "vorhersage-2": p2,
   "vorhersage-3": p3,
+  "struktogramm-1": nsd1_s,
+  "pap-1": pap1_s,
+  "pseudocode-1": pseudo1_s,
+  "ueberfuehren-1": translate1_s,
+  "ueberfuehren-2": translate2_s,
 };
 /** World html: the model code of each challenge and the DOM a browser computes for it (one per test page). */
 export const HTML_SOLUTIONS: Readonly<Record<string, { html: string; css: string; doms: Node[] }>> = Object.fromEntries(

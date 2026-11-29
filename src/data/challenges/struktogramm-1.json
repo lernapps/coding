@@ -1,0 +1,188 @@
+{
+  "format": 1,
+  "id": "struktogramm-1",
+  "title": {
+    "de": "Welches Struktogramm passt?",
+    "en": "Which structogram matches?"
+  },
+  "task": {
+    "de": "Ein Struktogramm zeigt ein Programm als Kästen: Jeder Befehl ist ein Kasten, eine Wiederholung umschließt die Kästen, die sie wiederholt. Wähl das Struktogramm, das genau dasselbe sagt wie die Blöcke. Dann drück „Start“.",
+    "en": "A structogram shows a program as boxes: each command is a box, a loop wraps the boxes it repeats. Choose the structogram that says exactly the same as the blocks. Then press “Run”."
+  },
+  "world": {
+    "type": "labyrinth",
+    "version": 1,
+    "config": {
+      "map": ["#######", "#.##Z.#", "#.##..#", "#S....#", "#######"],
+      "facing": "east"
+    }
+  },
+  "toolbox": ["vorwaerts", "links", "rechts", "wiederhole"],
+  "start": {
+    "main": [
+      {
+        "s": "repeat",
+        "times": {
+          "e": "num",
+          "value": 3
+        },
+        "body": [
+          {
+            "s": "cmd",
+            "name": "vorwaerts",
+            "args": []
+          }
+        ]
+      },
+      {
+        "s": "cmd",
+        "name": "links",
+        "args": []
+      },
+      {
+        "s": "repeat",
+        "times": {
+          "e": "num",
+          "value": 2
+        },
+        "body": [
+          {
+            "s": "cmd",
+            "name": "vorwaerts",
+            "args": []
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {},
+  "tests": [],
+  "checks": ["vorhersage"],
+  "hints": [
+    {
+      "de": "Geh von oben nach unten: Kasten für Kasten mit Block für Block. Achte auf die Zahlen.",
+      "en": "Go from top to bottom: box by box with block by block. Look at the numbers."
+    },
+    {
+      "de": "Was in einer Wiederholung steht, ist im Struktogramm nach rechts eingerückt. Steht „drehe dich nach links“ in der Wiederholung oder darunter?",
+      "en": "What is inside a loop is indented to the right in the structogram. Is “turn left” inside the loop or below it?"
+    }
+  ],
+  "view": "bloecke",
+  "vorhersage": {
+    "ansicht": "struktogramm",
+    "programme": [
+      {
+        "main": [
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 3
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "vorwaerts",
+                "args": []
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "rechts",
+            "args": []
+          },
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 2
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "vorwaerts",
+                "args": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "main": [
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 2
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "vorwaerts",
+                "args": []
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "links",
+            "args": []
+          },
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 3
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "vorwaerts",
+                "args": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "main": [
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 3
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "vorwaerts",
+                "args": []
+              },
+              {
+                "s": "cmd",
+                "name": "links",
+                "args": []
+              }
+            ]
+          },
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 2
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "vorwaerts",
+                "args": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
