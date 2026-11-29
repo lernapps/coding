@@ -73,7 +73,11 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
 - Kapitel Variablen (Routen `variable-1/2`, Text-Aufgaben; Strang `algorithmen`, Band 9-10, für #495 Kap. 5):
   - `variable` → `variable-1` (Turtle-Spirale: seite = 20, in der Schleife seite = seite + 10 ergänzen; eine Zeile,
     `hoechstens-geaendert:1`), `variable-2` (Labyrinth: schritte zählt die Felder bis zur Wand, zwei Gänge
-    verschieden lang, Prüfung `zaehlt-felder:schritte`).
+    verschieden lang, Prüfung `zaehlt-felder:schritte`), `variable-3` (Labyrinth: eine eigene Variable anlegen und
+    `while schritte < zahl:` vergleichen; Ziel mitten im Gang, `benutzt-block:vergleich`, `wert:zahl=4`).
+  - Zur Laufzeit: Zahlen aus Rechnungen im Bereich des Befehls (`fail-value-range`), Wiederholung höchstens 100,
+    Variablen höchstens ± 1 000 000; der Zähler von `for` ist keine Variable (`fail-text-counter-use`).
+  - Erklärung: „=“ heißt „bekommt den Wert“, nicht „ist gleich“ (Beispiel `punkte`, nicht die Lösung).
   - Die Sprache kann dafür: `name = …`, `+=`/`-=`, `+ - *`, Vergleiche `== != < > <= >=`, Variablen als Zahl in
     Befehlen und in `range(…)`. Toolbox-Einträge nur für Text: `setze`, `variable`, `rechne`, `vergleich`.
   - Anzeige: jede Variable als Kiste mit `#` in Blau (#2f5fb3, Datentyp-Farbe „Zahl“ der anderen Apps), Name und Wert,

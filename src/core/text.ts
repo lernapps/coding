@@ -33,7 +33,12 @@ const GERMAN: Readonly<Record<string, string>> = {
   oder: "or",
 };
 /** Words of Python a counter may not be named. */
-const KEYWORDS = new Set("for in range while if else elif not and or pass True False None def return print".split(" "));
+const KEYWORDS = new Set(
+  (
+    "False None True and as assert async await break class continue def del elif else except finally for from " +
+    "global if import in is lambda nonlocal not or pass raise return try while with yield print range"
+  ).split(" "),
+);
 /** The longest text the workshop reads. */
 export const MAX_TEXT = 4000;
 /** The most times a counting loop may run (as the number field of the block). */
@@ -76,6 +81,11 @@ export function print(program: Program, l: string): string {
       case "var":
         return e.name;
       case "arith": {
+        // 0 - x is written -x (the IR has no minus of its own)
+        if (e.op === "-" && e.a.e === "num" && e.a.value === 0 && !(e.b.e === "num" && e.b.value === 0)) {
+          const inner = expr(e.b);
+          return e.b.e === "arith" ? `-(${inner})` : `-${inner}`;
+        }
         // brackets only where the order needs them: (a + b) * c, a - (b + c)
         const rank = (x: Expr): number =>
           x.e === "arith" ? (x.op === "*" || x.op === "/" || x.op === "%" ? 2 : 1) : 3;
@@ -176,6 +186,8 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
     });
     if ((lines[0]?.indent ?? 0) > 0) fail((lines[0] as Line).n, "fail-text-indent");
     let at = 0;
+    /** The names of the counters of the loops (they count, but the workshop does not give them a value). */
+    const counters = new Set<string>();
     const block = (indent: number): Stmt[] => {
       const out: Stmt[] = [];
       while (at < lines.length) {
@@ -214,6 +226,7 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
         // the name of the counter: no word of Python, no command (it would hide the command)
         const counter = m?.[1] ?? "";
         if (KEYWORDS.has(counter) || irOf(counter) !== undefined) fail(line.n, "fail-text-counter", { fn: counter });
+        counters.add(counter);
         const times = expression(m?.[2] ?? "", line.n, "number");
         if (times.e === "num" && (times.value < 1 || times.value > MAX_REPEAT))
           fail(line.n, "fail-text-times", { max: MAX_REPEAT });
@@ -246,11 +259,19 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
       if (/^else\b/.test(t)) fail(line.n, before.at(-1)?.s === "if" ? "fail-text-else-indent" : "fail-text-else");
       if (t === "pass") return null;
       // an assignment: name = value, or name += value / name -= value
-      const set = /^([A-Za-z_]\w*)\s*(\+=|-=|=)(?!=)\s*(.*)$/.exec(t);
+      const set = /^([\p{L}_][\p{L}\p{N}_]*)\s*(\+=|-=|\*=|=)(?!=)\s*(.*)$/u.exec(t);
       if (set !== null) {
         allow(line.n, "setze", "=");
         const name = set[1] ?? "";
-        if (KEYWORDS.has(name) || irOf(name) !== undefined || name !== name.toLowerCase())
+        if (/^\+/.test(set[3] ?? "") && set[2] === "=") fail(line.n, "fail-text-plus-equals", { fn: name });
+        if (
+          /^[A-Za-z_]\w*$/.test(name) &&
+          name !== name.toLowerCase() &&
+          !KEYWORDS.has(name) &&
+          irOf(name.toLowerCase()) === undefined
+        )
+          fail(line.n, "fail-text-variable-lower", { fn: name, fnRight: name.toLowerCase() });
+        if (!/^[a-z_]\w*$/.test(name) || KEYWORDS.has(name) || irOf(name) !== undefined || counters.has(name))
           fail(line.n, "fail-text-variable-name", { fn: name });
         if ((set[3] ?? "") === "") fail(line.n, "fail-text-number-expected");
         const value = expression(set[3] ?? "", line.n, "number");
@@ -259,7 +280,12 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
         return {
           s: "set",
           name,
-          value: { e: "arith", op: set[2] === "+=" ? "+" : "-", a: { e: "var", name }, b: value },
+          value: {
+            e: "arith",
+            op: set[2] === "+=" ? "+" : set[2] === "-=" ? "-" : "*",
+            a: { e: "var", name },
+            b: value,
+          },
           id,
         };
       }
@@ -304,7 +330,7 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
           const [min, max] = v.ranges?.[ir2]?.[k] ?? [0, 1000];
           if (/^-\d+$/.test(a)) fail(n, "fail-text-range", { fn: name, min, max });
           // a number written out: whole, in its range; else a calculation with variables (checked as it runs)
-          if (/^[\d.,]+\s*\S*$/.test(a) && !/^(0|[1-9]\d*)$/.test(a)) fail(n, "fail-text-number", { fn: name });
+          if (/^\d+[.,]\d*$|^\d+\s*[a-z%°]+$|^0\d+$/i.test(a)) fail(n, "fail-text-number", { fn: name });
           const e = expression(a, n, "number");
           if (e.e === "num" && (e.value < min || e.value > max)) fail(n, "fail-text-range", { fn: name, min, max });
           return e;
@@ -361,7 +387,9 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
         if (op === undefined) return a;
         k++;
         allow(n, "vergleich", "==, <, >");
-        return { e: "cmp", op, a: number(a), b: number(sum()) };
+        const cmp: Expr = { e: "cmp", op, a: number(a), b: number(sum()) };
+        if (OPS[peek() ?? ""] !== undefined) fail(n, "fail-text-chain");
+        return cmp;
       };
       const sum = (): Expr => {
         let a = product();
@@ -389,6 +417,12 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
           if (tokens[k++] !== ")") fail(n, "fail-text-condition");
           return e;
         }
+        if (t === "-") {
+          allow(n, "rechne", "-");
+          const a = atom();
+          return { e: "arith", op: "-", a: { e: "num", value: 0 }, b: number(a) };
+        }
+        if (t !== undefined && /^\d+$/.test(t) && tokens[k] === ".") return fail(n, "fail-text-whole");
         if (t !== undefined && /^\d+$/.test(t)) {
           if (!/^(0|[1-9]\d*)$/.test(t)) fail(n, "fail-text-whole");
           return { e: "num", value: Number(t) };
@@ -403,6 +437,7 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
           return fail(n, "fail-text-underscore", { fn: joined });
         const ir = irOf(t);
         // a name without brackets that is no command: a variable
+        if (counters.has(t)) return fail(n, "fail-text-counter-use", { fn: t });
         if (ir === undefined && tokens[k] !== "(" && v.toolbox.includes("variable")) {
           if (KEYWORDS.has(t))
             return fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");

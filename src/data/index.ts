@@ -54,6 +54,8 @@ import var1 from "./challenges/variable-1.json" with { type: "json" };
 import var2 from "./challenges/variable-2.json" with { type: "json" };
 import var1S from "./solutions/variable-1.json" with { type: "json" };
 import var2S from "./solutions/variable-2.json" with { type: "json" };
+import var3 from "./challenges/variable-3.json" with { type: "json" };
+import var3S from "./solutions/variable-3.json" with { type: "json" };
 import s1 from "./solutions/labyrinth-1.json" with { type: "json" };
 import s2 from "./solutions/labyrinth-2.json" with { type: "json" };
 import s3 from "./solutions/labyrinth-3.json" with { type: "json" };
@@ -103,6 +105,7 @@ const list = [
   translate3,
   var1,
   var2,
+  var3,
   h1,
   h2,
   h3,
@@ -127,6 +130,7 @@ export const SOLUTIONS: Readonly<Record<string, Program>> = {
   "turtle-3": u3 as Program,
   "variable-1": var1S as Program,
   "variable-2": var2S as Program,
+  "variable-3": var3S as Program,
   "text-1": txt1S as Program,
   "text-2": txt2S as Program,
   "aendern-1": chg1S as Program,

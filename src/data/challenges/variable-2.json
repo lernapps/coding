@@ -61,12 +61,16 @@
   "checks": ["zaehlt-felder:schritte"],
   "hints": [
     {
-      "de": "Nach jedem Schritt wird schritte um 1 größer: schritte = schritte + 1.",
-      "en": "After each step schritte grows by 1: schritte = schritte + 1."
+      "de": "Nach jedem vorwaerts() muss schritte um 1 größer werden. Rechts vom = darf schritte selbst stehen.",
+      "en": "After each vorwaerts() schritte must grow by 1. schritte may stand on the right of the = itself."
     },
     {
-      "de": "Diese Zeile gehört in die Schleife, direkt unter vorwaerts(), gleich weit eingerückt.",
-      "en": "This line belongs inside the loop, right below vorwaerts(), indented the same."
+      "de": "Die neue Zeile gehört in die Schleife, direkt unter vorwaerts(), gleich weit eingerückt.",
+      "en": "The new line belongs inside the loop, right below vorwaerts(), indented the same."
+    },
+    {
+      "de": "Die Zeile heißt: schritte = schritte + 1 (oder kurz: schritte += 1).",
+      "en": "The line is: schritte = schritte + 1 (or short: schritte += 1)."
     }
   ],
   "view": "text"

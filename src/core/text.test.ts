@@ -58,6 +58,10 @@ describe("text: printed and parsed again", () => {
 
 describe("text: variables, calculating, comparing", () => {
   const t = vocabulary("turtle", [...ALL, "setze", "variable", "rechne", "vergleich"]);
+  it("prints a minus as Python does", () => {
+    const r = parse("x = -3\nx = x * -1\nx = -(x + 1)\n", t);
+    expect("program" in r && print(r.program, "de")).toBe("x = -3\nx = x * (-1)\nx = -(x + 1)\n");
+  });
   it("reads and prints them as Python does", () => {
     const text =
       "seite = 10\nfor i in range(8):\n    gehe(seite * 2 + 1)\n    seite = seite + 10\nwhile seite > (5 - 1) * 3:\n    seite = seite - 1\n";
@@ -79,6 +83,16 @@ describe("text: variables, calculating, comparing", () => {
     expect(key("gehe = 3")).toBe("fail-text-variable-name");
     expect(key("x = 1\nwhile x:\n    gehe(1)")).toBe("fail-text-condition");
     expect(key("x = 1 < 2")).toBe("fail-text-number-expected");
+    expect(key("x = 4\ngehe(2*x)")).toBe("none");
+    expect(key("x = 4\ngehe(10+x)")).toBe("none");
+    expect(key("for i in range(3):\n    gehe(i * 10 + 10)")).toBe("fail-text-counter-use");
+    expect(key("class = 3")).toBe("fail-text-variable-name");
+    expect(key("länge = 3")).toBe("fail-text-variable-name");
+    expect(key("Seite = 3")).toBe("fail-text-variable-lower");
+    expect(key("x = 1\nx =+ 1")).toBe("fail-text-plus-equals");
+    expect(key("x = 3.5")).toBe("fail-text-whole");
+    expect(key("x = 2\nwhile 1 < x < 5:\n    gehe(1)")).toBe("fail-text-chain");
+    expect(key("x = -3\nx *= 2\ngehe(-x)")).toBe("none");
   });
   it("no variable in a task without them", () =>
     expect(parse("x = 3", vocabulary("labyrinth", ["vorwaerts"]))).toMatchObject({

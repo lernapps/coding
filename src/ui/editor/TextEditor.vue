@@ -126,7 +126,10 @@ const words = computed(() =>
         <strong>{{ t("text-words") }}</strong>
         <code v-for="(w, i) in words" :key="i">{{ w }}</code>
       </p>
-      <p class="subset">{{ t(toolbox.includes("setze") ? "text-subset-vars" : "text-subset") }}</p>
+      <p class="subset">
+        {{ t(toolbox.includes("setze") ? "text-subset-vars" : "text-subset") }}
+        <template v-if="toolbox.includes('vergleich')">{{ t("text-subset-compare") }}</template>
+      </p>
     </div>
   </div>
 </template>

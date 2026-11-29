@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "variable-3",
+  "title": {
+    "de": "Genau so weit, wie zahl sagt",
+    "en": "Exactly as far as zahl says"
+  },
+  "task": {
+    "de": "Kiko soll genau so viele Felder gehen, wie in der Variablen zahl steht, und dann stehen bleiben – nicht bis zur Wand. Leg dafür selbst eine Variable an, die die Schritte zählt, und lass Kiko gehen, solange sie kleiner als zahl ist. Ändere zahl nicht.",
+    "en": "Kiko is to walk exactly as many squares as the variable zahl says, and then stop – not up to the wall. For this, create a variable of your own that counts the steps, and let Kiko walk while it is smaller than zahl. Do not change zahl."
+  },
+  "world": {
+    "type": "labyrinth",
+    "version": 1,
+    "config": {
+      "map": ["#########", "#S...Z..#", "#########"],
+      "facing": "east"
+    }
+  },
+  "toolbox": ["vorwaerts", "solange", "setze", "variable", "rechne", "vergleich"],
+  "start": {
+    "main": [
+      {
+        "s": "set",
+        "name": "zahl",
+        "value": {
+          "e": "num",
+          "value": 4
+        }
+      }
+    ]
+  },
+  "limits": {
+    "steps": 100
+  },
+  "tests": [],
+  "checks": ["ziel-erreicht", "benutzt-block:vergleich", "wert:zahl=4"],
+  "hints": [
+    {
+      "de": "Leg vor der Schleife eine Variable an, die bei 0 anfängt, zum Beispiel schritte = 0.",
+      "en": "Before the loop create a variable that starts at 0, for example schritte = 0."
+    },
+    {
+      "de": "while schritte < zahl: – darin vorwaerts() und eine Zeile, die schritte um 1 größer macht.",
+      "en": "while schritte < zahl: – inside it vorwaerts() and a line that makes schritte bigger by 1."
+    }
+  ],
+  "view": "text"
+}

@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Die Musterlösung als Text (Python, deutsche Befehle): Kiko löst die Aufgabe.
+seed: 1
+route: variable-3
+steps:
+  - inputs:
+      [
+        {
+          kind: action,
+          name: text,
+          value: "zahl = 4\nschritte = 0\nwhile schritte < zahl:\n    vorwaerts()\n    schritte = schritte + 1\n",
+        },
+        { kind: action, name: start },
+      ]
+    ticks: 8000
+    state: { phase: done, solved: true, attempts: 1, verdict: { ok: true, test: 1 } }
+    announce: "Geschafft! Kiko ist im Ziel."

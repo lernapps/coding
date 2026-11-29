@@ -11,7 +11,9 @@ const list = computed(() => Object.entries(props.vars ?? {}));
 
 <template>
   <section class="variables" :aria-label="t('variables-label')">
-    <h3>{{ t("variables-label") }}</h3>
+    <h3>
+      {{ t("variables-label") }} <span class="legend">{{ t("variables-legend") }}</span>
+    </h3>
     <p v-if="list.length === 0" class="none">{{ t("variables-none") }}</p>
     <ul v-else>
       <li v-for="[name, value] in list" :key="name" class="box">
@@ -30,6 +32,11 @@ const list = computed(() => Object.entries(props.vars ?? {}));
 h3 {
   margin: 0 0 0.25rem;
   font-size: 1rem;
+}
+.legend {
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: #374151;
 }
 .none {
   margin: 0;

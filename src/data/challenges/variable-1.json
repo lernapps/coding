@@ -237,8 +237,8 @@
       "en": "A variable gets a new value with =. To the right of = it may stand itself: seite = seite + …"
     },
     {
-      "de": "Die neue Zeile gehört in die Wiederholung, unter drehe_rechts(90), gleich weit eingerückt.",
-      "en": "The new line belongs inside the loop, below drehe_rechts(90), indented the same."
+      "de": "Die neue Zeile gehört in die Wiederholung, unter die Drehung, gleich weit eingerückt.",
+      "en": "The new line belongs inside the loop, below the turn, indented the same."
     }
   ],
   "view": "text"

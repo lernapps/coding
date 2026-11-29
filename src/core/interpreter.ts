@@ -130,6 +130,8 @@ export function advance(start: Run, program: Program, world: World, config: Json
       switch (s.s) {
         case "repeat": {
           const n = Number(evaluate(s.times, run, world, config));
+          if (!Number.isFinite(n) || n > 100)
+            throw new RunError({ key: "fail-value-times", params: { value: String(n), max: 100 } });
           if (n >= 1 && s.body.length > 0)
             run.frames.push({ body: s.body, at: 0, loop: { k: "repeat", left: Math.floor(n) } });
           else if (n >= 1) run.steps += Math.min(Math.floor(n), MAX_STEPS);
@@ -147,6 +149,8 @@ export function advance(start: Run, program: Program, world: World, config: Json
         case "set": {
           // A parameter or variable of the nearest procedure that has the name, else a variable of the program.
           const value = Number(evaluate(s.value, run, world, config));
+          if (!Number.isFinite(value) || Math.abs(value) > 1e6)
+            throw new RunError({ key: "fail-value-big", params: { name: s.name, max: 1000000 } });
           const frame = [...run.frames].reverse().find((f) => f.loop?.k === "proc" && s.name in f.loop.vars);
           if (frame?.loop?.k === "proc") frame.loop = { k: "proc", vars: { ...frame.loop.vars, [s.name]: value } };
           else run.vars[s.name] = value;
@@ -166,6 +170,15 @@ export function advance(start: Run, program: Program, world: World, config: Json
         case "cmd": {
           if (!(s.name in world.commands)) throw new RunError({ key: "fail-unknown-block", params: { name: s.name } });
           const args = s.args.map((a) => Number(evaluate(a, run, world, config)));
+          // a number from a calculation: in the range a number written out must have
+          args.forEach((value, i) => {
+            const [min, max] = world.ranges?.[s.name]?.[i] ?? [-1e6, 1e6];
+            if (!Number.isFinite(value) || value < min || value > max)
+              throw new RunError({
+                key: "fail-value-range",
+                params: { block: s.name, value: String(value), min, max },
+              });
+          });
           const next = world.command(run.world, config, s.name, args);
           run.commands++;
           if (isFailure(next)) return { ...run, status: "crashed", why: next.fail };
