@@ -40,7 +40,7 @@
   "fail-too-many-blocks": "You used {used} blocks. At most {max} are allowed.",
   "fail-missing-block": "Use the block “{block}”.",
   "fail-unknown-block": "This world does not know the block “{name}”.",
-  "fail-unknown-variable": "The variable {name} has no value yet. Give it one first, for example {name} = 0, further up.",
+  "fail-unknown-variable": "The variable {name} has no value yet. Is the name written correctly? Otherwise give it a value further up, for example {name} = 0.",
   "fail-divide-by-zero": "You cannot divide by 0.",
   "describe-labyrinth": "Maze. Kiko is at square ({x}, {y}) and faces {facing}.",
   "describe-labyrinth-goal": "Kiko is at the goal.",
@@ -490,7 +490,7 @@
   "fail-text-variable-name": "Line {line}: {fn} does not work as the name of a variable. Use a small word that is no word of Python and no command, for example seite or schritte.",
   "fail-variable-missing": "At the end there is no variable {name}. Give it a value at the start, for example {name} = 0.",
   "fail-variable-value": "At the end {name} = {got}. It should be {want}.",
-  "fail-variable-fields": "At the end Kiko moved one square forward {want} times, but {name} is {got}. Does your program count along with every step?",
+  "fail-variable-fields": "At the end Kiko moved one square forward {want} times, but {name} is {got}. Does your program count along with every step, inside the loop? A fixed number fits only one of the corridors.",
   "variables-label": "Variables",
   "variables-none": "As soon as Kiko runs, you see each variable with its value here.",
   "variables-number": "number",
@@ -505,5 +505,8 @@
   "fail-value-times": "The loop is to run {value} times. At most {max} are possible.",
   "fail-value-big": "The variable {name} gets too big (more than {max}). Does it grow too fast in each round?",
   "text-subset-compare": "You can compare with ==, !=, <, >, <= and >=, for example while schritte < zahl:",
-  "variables-legend": "(# = number)"
+  "variables-legend": "(# = number)",
+  "fail-text-assign": "Line {line}: Something is calculated or compared here, but the result goes into no box. A variable gets a value like this: on the left only its name, then =, on the right the calculation: name = …",
+  "fail-unknown-variable-typo": "The variable {name} has no value yet. Do you mean {known}? Check how the name is written.",
+  "phase-paused-text": "Paused. Commands run: {commands}"
 }

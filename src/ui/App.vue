@@ -259,7 +259,10 @@ const statusText = computed(() => {
       ? t("running-test", { n: s.test, count: tests.value })
       : t(predicting.value ? "phase-running-predict" : "phase-running");
   if (s.phase === "paused")
-    return t(predicting.value ? "phase-paused-predict" : "phase-paused", { commands: s.run?.commands ?? 0 });
+    return t(
+      predicting.value ? "phase-paused-predict" : c.value?.view === "text" ? "phase-paused-text" : "phase-paused",
+      { commands: s.run?.commands ?? 0 },
+    );
   if (s.phase !== "edit") return "";
   if (choosing.value) return t(c.value?.vorlage !== undefined ? "phase-choice-template" : "phase-choice");
   if (predicting.value) return t(c.value?.world.type === "turtle" ? "phase-predict-picture" : "phase-predict");

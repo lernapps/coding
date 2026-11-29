@@ -289,6 +289,13 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
           id,
         };
       }
+      // a calculation that goes nowhere: "seite + 10", "seite == seite + 10", "seite + 10 = seite"
+      if (
+        v.toolbox.includes("setze") &&
+        /^[a-z_]\w*\s*(\+|-|\*|==|=)/.test(t) &&
+        irOf(/^\w+/.exec(t)?.[0] ?? "") === undefined
+      )
+        fail(line.n, "fail-text-assign");
       return command(t, line.n, id);
     };
     const allow = (n: number, block: string, word: string): void => {

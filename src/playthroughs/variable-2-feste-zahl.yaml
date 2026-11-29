@@ -21,4 +21,4 @@ steps:
             why: { "key": "fail-variable-fields", "params": { "name": "schritte", "want": 2, "got": 5 } },
           },
       }
-    announce: "Rätsel 2: Kiko ist am Ende 2-mal ein Feld weitergegangen, aber schritte ist 5. Zählt dein Programm bei jedem Schritt mit?"
+    announce: "Rätsel 2: Kiko ist am Ende 2-mal ein Feld weitergegangen, aber schritte ist 5. Zählt dein Programm bei jedem Schritt mit, in der Schleife? Eine feste Zahl passt nur in einen der Gänge."

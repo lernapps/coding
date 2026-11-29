@@ -93,6 +93,9 @@ describe("text: variables, calculating, comparing", () => {
     expect(key("x = 3.5")).toBe("fail-text-whole");
     expect(key("x = 2\nwhile 1 < x < 5:\n    gehe(1)")).toBe("fail-text-chain");
     expect(key("x = -3\nx *= 2\ngehe(-x)")).toBe("none");
+    expect(key("seite = 1\nseite + 10")).toBe("fail-text-assign");
+    expect(key("seite = 1\nseite == seite + 10")).toBe("fail-text-assign");
+    expect(key("seite = 1\nseite + 10 = seite")).toBe("fail-text-assign");
   });
   it("no variable in a task without them", () =>
     expect(parse("x = 3", vocabulary("labyrinth", ["vorwaerts"]))).toMatchObject({
