@@ -420,6 +420,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
           :start="htmlStart"
           :only="htmlOnly"
           :pages="htmlPages"
+          :target="htmlConfig?.ziel"
           :lang="lang"
           @code="(code) => act('code', code)"
           @check="(doms) => act('pruefen', doms as unknown as Json)"

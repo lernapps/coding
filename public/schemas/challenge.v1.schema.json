@@ -750,6 +750,22 @@
         "bearbeiten": {
           "enum": ["beides", "html", "css"],
           "description": "Was Lernende ändern dürfen; ohne Angabe beides. Bei „css“ legen Testfälle andere HTML-Seiten fest (verdeckte Fälle), auf denen das CSS der Lernenden auch passen muss."
+        },
+        "ziel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["html", "css"],
+          "description": "Das Zielbild: die Seite, wie sie aussehen soll, neben der Vorschau gezeigt (ohne ihren Code), etwa in einer Reparier-Aufgabe.",
+          "properties": {
+            "html": {
+              "type": "string",
+              "maxLength": 4000
+            },
+            "css": {
+              "type": "string",
+              "maxLength": 4000
+            }
+          }
         }
       }
     }

@@ -6,14 +6,14 @@
     "en": "Repair the recipe"
   },
   "task": {
-    "de": "Die Seite hat drei Schreibfehler. Drück „Prüfen“: Die Meldung nennt die Zeile und den Grund. Repariere einen Fehler nach dem anderen.",
-    "en": "The page has three writing mistakes. Press “Check”: the message names the line and the reason. Repair one mistake after the other."
+    "de": "Im Zielbild „So soll die Seite aussehen“ siehst du die richtige Seite. Im HTML stecken genau drei Schreibfehler; jeder macht die Seite anders als das Zielbild. Drück „Prüfen“: Die Meldung nennt die Zeile und den Grund. Repariere einen Fehler nach dem anderen, bis deine Seite aussieht wie das Zielbild.",
+    "en": "The target picture “This is how the page should look” shows the correct page. The HTML has exactly three writing mistakes; each one makes the page different from the target picture. Press “Check”: the message names the line and the reason. Repair one mistake after the other until your page looks like the target picture."
   },
   "world": {
     "type": "html",
     "version": 1,
     "config": {
-      "html": "<h1>Pfannkuchen</h2>\n<p>Du brauchst <strong>Mehl, Milch und Eier</p></strong>\n<p>Rühr alles zu einem Teig.\n",
+      "html": "<h1>Pfannkuchen</hl>\n<p>Du brauchst <strong>Mehl, Milch und Eier.</p>\n<p>Back sie, bis sie <em>goldbraun</em> sind.</p>\n<p Guten Appetit!</p>\n",
       "css": "",
       "erwartet": [
         {
@@ -26,22 +26,45 @@
         },
         {
           "selektor": "p",
-          "anzahl": 2,
+          "anzahl": 3,
+          "text": "*",
           "meldung": {
-            "de": "Die Seite braucht zwei Absätze <p>.",
-            "en": "The page needs two paragraphs <p>."
+            "de": "Die Seite braucht drei Absätze <p> mit Text, wie im Zielbild.",
+            "en": "The page needs three paragraphs <p> with text, as in the target picture."
           }
         },
         {
           "selektor": "p strong",
           "text": "Mehl, Milch und Eier",
           "meldung": {
-            "de": "Die Zutaten „Mehl, Milch und Eier“ sollen im Absatz in <strong> stehen.",
-            "en": "The ingredients “Mehl, Milch und Eier” should be inside <strong> in the paragraph."
+            "de": "Nur „Mehl, Milch und Eier“ soll in <strong> stehen, wie im Zielbild.",
+            "en": "Only “Mehl, Milch und Eier” should be inside <strong>, as in the target picture."
+          }
+        },
+        {
+          "selektor": "p:nth-child(3)",
+          "stil": {
+            "font-weight": "normal"
+          },
+          "meldung": {
+            "de": "Der zweite Absatz soll nicht fett sein. Schließ <strong> mit </strong>.",
+            "en": "The second paragraph should not be bold. Close <strong> with </strong>."
+          }
+        },
+        {
+          "selektor": "p:nth-child(4)",
+          "text": "Guten Appetit!",
+          "meldung": {
+            "de": "Der letzte Absatz soll „Guten Appetit!“ zeigen, wie im Zielbild.",
+            "en": "The last paragraph should show “Guten Appetit!”, as in the target picture."
           }
         }
       ],
-      "bearbeiten": "html"
+      "bearbeiten": "html",
+      "ziel": {
+        "html": "<h1>Pfannkuchen</h1>\n<p>Du brauchst <strong>Mehl, Milch und Eier</strong>.</p>\n<p>Back sie, bis sie <em>goldbraun</em> sind.</p>\n<p>Guten Appetit!</p>\n",
+        "css": ""
+      }
     }
   },
   "toolbox": ["h1", "p", "strong"],
@@ -51,12 +74,12 @@
   "checks": ["syntax-ok", "dom-passt"],
   "hints": [
     {
-      "de": "Start-Tag und End-Tag eines Elements haben denselben Namen: <h1>…</h1>, <p>…</p>.",
-      "en": "The start tag and end tag of an element have the same name: <h1>…</h1>, <p>…</p>."
+      "de": "Vergleich deine Seite mit dem Zielbild: Wo sieht sie anders aus? Dort in der Nähe steckt ein Fehler.",
+      "en": "Compare your page with the target picture: where does it look different? A mistake is close to there."
     },
     {
-      "de": "Was zuletzt geöffnet wurde, wird zuerst geschlossen: <p><strong>…</strong></p>.",
-      "en": "What was opened last is closed first: <p><strong>…</strong></p>."
+      "de": "Start-Tag und End-Tag haben denselben Namen: <h1>…</h1>. Was zuletzt geöffnet wurde, wird zuerst geschlossen: <p><strong>…</strong></p>. Jedes Tag endet mit >.",
+      "en": "Start tag and end tag have the same name: <h1>…</h1>. What was opened last is closed first: <p><strong>…</strong></p>. Every tag ends with >."
     }
   ],
   "view": "text"

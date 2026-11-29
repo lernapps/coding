@@ -31,6 +31,8 @@ export interface HtmlConfig {
   html: string;
   css: string;
   erwartet: Expectation[];
+  /** The page as it should look (a target picture beside the preview), e.g. in a repair task; its code is not shown. */
+  ziel?: { html: string; css: string };
   /** What learners may change: both (default), only the HTML, or only the CSS (then hidden test pages can try it). */
   bearbeiten?: "beides" | "html" | "css";
 }
@@ -239,11 +241,24 @@ export const html: World<HtmlConfig, HtmlState> = {
     if (!isObject(config)) return [{ path, key: "problem-config" }];
     const p: Problem[] = [];
     for (const key of Object.keys(config))
-      if (!["html", "css", "erwartet", "bearbeiten"].includes(key))
+      if (!["html", "css", "erwartet", "bearbeiten", "ziel"].includes(key))
         p.push({ path: `${path}.${key}`, key: "problem-unknown-field" });
     for (const key of ["html", "css"])
       if (typeof config[key] !== "string" || (config[key] as string).length > MAX_CODE)
         p.push({ path: `${path}.${key}`, key: "problem-html-code", params: { max: MAX_CODE } });
+    const ziel = config["ziel"];
+    if (
+      ziel !== undefined &&
+      !(
+        isObject(ziel) &&
+        Object.keys(ziel).every((k) => k === "html" || k === "css") &&
+        typeof ziel["html"] === "string" &&
+        typeof ziel["css"] === "string" &&
+        ziel["html"].length <= MAX_CODE &&
+        ziel["css"].length <= MAX_CODE
+      )
+    )
+      p.push({ path: `${path}.ziel`, key: "problem-html-target" });
     if (config["bearbeiten"] !== undefined && !["beides", "html", "css"].includes(config["bearbeiten"] as string))
       p.push({ path: `${path}.bearbeiten`, key: "problem-html-edit" });
     const erwartet = config["erwartet"];

@@ -108,6 +108,11 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   Zeichenketten, `url()`, eigenen Eigenschaften (`--x`); unbekannte Eigenschaften, Farbnamen und Zahlen ohne Einheit
   sind Fehler (Tippfehler). Links in der Vorschau öffnen nie (`href` wird zu `data-href`; der Schnappschuss liest es als
   `href`).
+- Reparier-Aufgaben (Wunsch der Person): ein Zielbild (`ziel`, die richtige Seite neben der Vorschau, ohne Code), die Zahl
+  der Fehler im Auftrag, und jeder Fehler macht die Seite sichtbar anders. Fehler, die der Browser still repariert
+  (`</h2>` nach `<h1>`, `</p></strong>`, ein offenes `<p>` am Ende, ein fehlendes `}` am Ende), taugen nicht; jeden
+  Fehler einzeln im Browser gegen das Zielbild prüfen (Skript: richtigen Code mit genau diesem Fehler rendern,
+  berechnete Stile vergleichen).
 - Aufgaben mit verdeckten Seiten prüfen auch, was *nicht* gestaltet werden darf (html-8: gleiches Element mit und ohne
   Klasse), sonst besteht CSS mit Element-Selektoren.
 - Eingebaute Bilder für die Welt html liegen in `public/bilder/` (die Vorschau hat `<base href=…/bilder/>`).

@@ -18,10 +18,13 @@ const props = defineProps<{
   only: "beides" | "html" | "css";
   /** The HTML of the hidden test pages (the learner's CSS is tried on them too). */
   pages: readonly string[];
+  /** The target picture: the page as it should look, shown beside the preview. */
+  target?: Code | undefined;
 }>();
 const emit = defineEmits<{ code: [code: Code]; check: [doms: Node[]] }>();
 const { t } = texts(props.lang);
 const frame = useTemplateRef<HTMLIFrameElement>("frame");
+const targetFrame = useTemplateRef<HTMLIFrameElement>("targetFrame");
 const hidden = useTemplateRef<HTMLIFrameElement[]>("hidden");
 const html = ref(props.code.html);
 const css = ref(props.code.css);
@@ -111,7 +114,11 @@ function changed(): void {
   clearTimeout(timer);
   timer = setTimeout(preview, 300);
 }
-onMounted(preview);
+onMounted(() => {
+  preview();
+  if (targetFrame.value !== null && props.target !== undefined)
+    void render(targetFrame.value, page(props.target.html, props.target.css));
+});
 watch(
   () => props.code,
   (c) => {
@@ -204,10 +211,16 @@ const numbers = (text: string): string =>
       <button type="button" class="primary" :aria-disabled="busy" @click="check">{{ t("html-check") }}</button>
       <button type="button" @click="reset">{{ t("html-reset") }}</button>
     </p>
-    <section class="preview" :aria-label="t('html-preview')">
-      <h3>{{ t("html-preview") }}</h3>
-      <iframe ref="frame" :title="t('html-preview')" sandbox="allow-same-origin" referrerpolicy="no-referrer" />
-    </section>
+    <div class="previews" :class="{ two: target !== undefined }">
+      <section class="preview" :aria-label="t('html-preview')">
+        <h3>{{ target === undefined ? t("html-preview") : t("html-yours") }}</h3>
+        <iframe ref="frame" :title="t('html-preview')" sandbox="allow-same-origin" referrerpolicy="no-referrer" />
+      </section>
+      <section v-if="target !== undefined" class="preview target" :aria-label="t('html-target')">
+        <h3>{{ t("html-target") }}</h3>
+        <iframe ref="targetFrame" :title="t('html-target')" sandbox="allow-same-origin" referrerpolicy="no-referrer" />
+      </section>
+    </div>
     <div class="hidden-pages" aria-hidden="true">
       <iframe
         v-for="(_, i) in pages"
@@ -292,6 +305,15 @@ button.primary {
   background: #2f7d32;
   border-color: #2f7d32;
   color: #fff;
+}
+.previews.two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem;
+}
+.target iframe {
+  border-style: dashed;
+  border-color: #2f7d32;
 }
 .preview h3 {
   margin: 0.5rem 0 0.25rem;

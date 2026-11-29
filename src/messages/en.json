@@ -317,5 +317,8 @@
   "fail-syntax-html-a-in-a": "HTML, line {line}: a link <a> may not stand inside another link. Close the first one with </a> first.",
   "fail-syntax-css-quote": "CSS, line {line}: a closing quotation mark is missing here.",
   "fail-syntax-css-bracket": "CSS, line {line}: the ) for this ( is missing.",
-  "fail-syntax-css-stray-semicolon": "CSS, line {line}: this ; stands outside a rule. Leave it out."
+  "fail-syntax-css-stray-semicolon": "CSS, line {line}: this ; stands outside a rule. Leave it out.",
+  "problem-html-target": "“ziel” is { \"html\": …, \"css\": … } with at most 4000 characters each.",
+  "html-target": "This is how the page should look",
+  "html-yours": "Your page"
 }

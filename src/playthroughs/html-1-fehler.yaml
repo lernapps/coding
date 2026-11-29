@@ -19,8 +19,7 @@ steps:
           {
             "ok": false,
             "test": 0,
-            "why":
-              { "key": "fail-syntax-html-mismatch", "params": { "line": 1, "tag": "h2", "open": "h1", "openLine": 1 } },
+            "why": { "key": "fail-syntax-html-unknown", "params": { "line": 1, "tag": "hl" } },
           },
       }
-    announce: "HTML, Zeile 1: </h2> passt nicht zu <h1> aus Zeile 1. Start-Tag und End-Tag brauchen denselben Namen."
+    announce: "HTML, Zeile 1: Das Tag <hl> kennt diese Werkstatt nicht. Ein Tippfehler?"

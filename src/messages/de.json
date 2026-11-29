@@ -317,5 +317,8 @@
   "fail-syntax-html-a-in-a": "HTML, Zeile {line}: Ein Link <a> darf nicht in einem anderen Link stehen. Schließ den ersten vorher mit </a>.",
   "fail-syntax-css-quote": "CSS, Zeile {line}: Hier fehlt ein schließendes Anführungszeichen.",
   "fail-syntax-css-bracket": "CSS, Zeile {line}: Zu dieser ( fehlt die ).",
-  "fail-syntax-css-stray-semicolon": "CSS, Zeile {line}: Dieses ; steht außerhalb einer Regel. Lass es weg."
+  "fail-syntax-css-stray-semicolon": "CSS, Zeile {line}: Dieses ; steht außerhalb einer Regel. Lass es weg.",
+  "problem-html-target": "„ziel“ ist { \"html\": …, \"css\": … } mit höchstens 4000 Zeichen je Teil.",
+  "html-target": "So soll die Seite aussehen",
+  "html-yours": "Deine Seite"
 }
