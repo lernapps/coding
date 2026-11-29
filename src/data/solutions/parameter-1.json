@@ -1,0 +1,71 @@
+{
+  "main": [
+    {
+      "s": "call",
+      "name": "quadrat",
+      "args": [
+        {
+          "e": "num",
+          "value": 20
+        }
+      ]
+    },
+    {
+      "s": "call",
+      "name": "quadrat",
+      "args": [
+        {
+          "e": "num",
+          "value": 40
+        }
+      ]
+    },
+    {
+      "s": "call",
+      "name": "quadrat",
+      "args": [
+        {
+          "e": "num",
+          "value": 60
+        }
+      ]
+    }
+  ],
+  "procs": [
+    {
+      "name": "quadrat",
+      "params": ["seite"],
+      "body": [
+        {
+          "s": "repeat",
+          "times": {
+            "e": "num",
+            "value": 4
+          },
+          "body": [
+            {
+              "s": "cmd",
+              "name": "gehe",
+              "args": [
+                {
+                  "e": "var",
+                  "name": "seite"
+                }
+              ]
+            },
+            {
+              "s": "cmd",
+              "name": "drehe-links-um",
+              "args": [
+                {
+                  "e": "num",
+                  "value": 90
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

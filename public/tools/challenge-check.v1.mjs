@@ -1,4 +1,4 @@
-// source: bbb2a0fe1caee1ef
+// source: a90c052694b947f6
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -95,12 +95,21 @@ function fitProblems(program, world, path, text = false) {
               : number(v, `${here}.value`);
           }
           return bad(here);
+        case "call": {
+          const proc = (program.procs ?? []).find((p) => p.name === s.name);
+          if (!text || proc === void 0 || proc.params.length !== s.args.length) return bad(here, s.name);
+          s.args.forEach((a, j) => number(a, `${here}.args[${j}]`));
+          return;
+        }
         default:
           return bad(here);
       }
     });
   block(program.main, `${path}.main`);
-  if ((program.procs ?? []).length > 0) bad(`${path}.procs`);
+  if (!text && (program.procs ?? []).length > 0) bad(`${path}.procs`);
+  (program.procs ?? []).forEach((p, i) => {
+    if (text) block(p.body, `${path}.procs[${i}].body`);
+  });
   return problems.slice(0, 5);
 }
 // src/core/json.ts
@@ -324,7 +333,7 @@ function partsOf(program, by) {
       }),
     );
     body(p.body, 1);
-    if (by !== "blocks") out.push("end-proc");
+    if (by !== "blocks" && by !== "code") out.push("end-proc");
   }
   if (boxes) out.push("start");
   body(program.main, 0);
@@ -512,10 +521,14 @@ function close(a, b) {
     }
   return (d[a.length][b.length] ?? 9) <= 2;
 }
+/** A variable of the subprogram that runs (only its own, as in Python), else of the program. */
 function lookup(run, name) {
   for (let i = run.frames.length - 1; i >= 0; i--) {
     const loop = run.frames[i]?.loop;
-    if (loop?.k === "proc" && name in loop.vars) return loop.vars[name];
+    if (loop?.k === "proc") {
+      if (name in loop.vars) return loop.vars[name];
+      break;
+    }
   }
   return run.vars[name];
 }
@@ -618,7 +631,7 @@ function advance(start, program, world, config, limit) {
                 max: 1e6,
               },
             });
-          const frame = [...run.frames].reverse().find((f) => f.loop?.k === "proc" && s.name in f.loop.vars);
+          const frame = [...run.frames].reverse().find((f) => f.loop?.k === "proc");
           if (frame?.loop?.k === "proc")
             frame.loop = {
               k: "proc",
@@ -636,6 +649,14 @@ function advance(start, program, world, config, limit) {
             throw new RunError({
               key: "fail-unknown-block",
               params: { name: s.name },
+            });
+          if (run.frames.filter((f) => f.loop?.k === "proc").length >= 50)
+            throw new RunError({
+              key: "fail-calls-deep",
+              params: {
+                name: s.name,
+                max: 50,
+              },
             });
           const vars = {};
           proc.params.forEach((p, i) => {
@@ -844,25 +865,25 @@ function print(program, l) {
         return "?";
     }
   };
-  const body = (stmts, depth) => {
+  const body = (stmts, depth, loops = depth) => {
     const pad = "    ".repeat(depth);
     if (stmts.length === 0) out.push(`${pad}pass`);
     for (const s of stmts)
       switch (s.s) {
         case "repeat":
-          out.push(`${pad}for ${vars[depth] ?? `i${depth}`} in range(${expr(s.times)}):`);
-          body(s.body, depth + 1);
+          out.push(`${pad}for ${vars[loops] ?? `i${loops}`} in range(${expr(s.times)}):`);
+          body(s.body, depth + 1, loops + 1);
           break;
         case "while":
           out.push(`${pad}while ${expr(s.cond)}:`);
-          body(s.body, depth + 1);
+          body(s.body, depth + 1, loops + 1);
           break;
         case "if":
           out.push(`${pad}if ${expr(s.cond)}:`);
-          body(s.then, depth + 1);
+          body(s.then, depth + 1, loops + 1);
           if (s.else !== void 0) {
             out.push(`${pad}else:`);
-            body(s.else, depth + 1);
+            body(s.else, depth + 1, loops + 1);
           }
           break;
         case "cmd":
@@ -871,10 +892,18 @@ function print(program, l) {
         case "set":
           out.push(`${pad}${s.name} = ${expr(s.value)}`);
           break;
+        case "call":
+          out.push(`${pad}${s.name}(${s.args.map((a) => expr(a)).join(", ")})`);
+          break;
         default:
           out.push(`${pad}# ?`);
       }
   };
+  for (const p of program.procs ?? []) {
+    out.push(`def ${p.name}(${p.params.join(", ")}):`);
+    body(p.body, 1, 0);
+    out.push("");
+  }
   if (program.main.length > 0) body(program.main, 0);
   return out.join("\n") + (out.length > 0 ? "\n" : "");
 }
@@ -922,6 +951,12 @@ function parse$1(text, v) {
     });
     if ((lines[0]?.indent ?? 0) > 0) fail(lines[0].n, "fail-text-indent");
     let at = 0;
+    /** The subprograms read so far, in order (a call needs its def above it, as in Python). */
+    const procs = /* @__PURE__ */ new Map();
+    /** The names of all defs of the text: a call to one of them before its def gets its own message. */
+    const later = new Set(lines.map((l) => /^def\s+([a-z_]\w*)/.exec(l.text)?.[1]).filter((x) => x !== void 0));
+    /** The parameters of the def being read (variables there, also without the block "variable"). */
+    let params = [];
     /** The names of the counters of the loops (they count, but the workshop does not give them a value). */
     const counters = /* @__PURE__ */ new Set();
     const block = (indent) => {
@@ -1004,6 +1039,40 @@ function parse$1(text, v) {
           id,
         };
       }
+      if (/^def\b/.test(t)) {
+        allow(line.n, "unterprogramm", "def");
+        if (line.indent > 0) fail(line.n, "fail-text-def-nested");
+        const m = /^([A-Za-z_]\w*)\s*\(([^()]*)\)$/.exec(head("def"));
+        if (m === null) fail(line.n, "fail-text-def");
+        const name = m?.[1] ?? "";
+        if (!/^[a-z_]\w*$/.test(name) || KEYWORDS.has(name) || irOf(name) !== void 0 || procs.has(name))
+          fail(line.n, "fail-text-def-name", { fn: name });
+        const list = (m?.[2] ?? "").trim() === "" ? [] : (m?.[2] ?? "").split(",").map((p) => p.trim());
+        if (list.length > 0) allow(line.n, "parameter", "def …(…)");
+        list.forEach((p) => {
+          if (
+            !/^[a-z_]\w*$/.test(p) ||
+            KEYWORDS.has(p) ||
+            irOf(p) !== void 0 ||
+            p === name ||
+            list.indexOf(p) !== list.lastIndexOf(p)
+          )
+            fail(line.n, "fail-text-param-name", { fn: p });
+          if (types.get(p) === "question") fail(line.n, "fail-text-variable-type", { fn: p });
+          types.set(p, "number");
+        });
+        const proc = {
+          name,
+          params: list,
+          body: [],
+        };
+        procs.set(name, proc);
+        params = list;
+        proc.body = inner(line);
+        params = [];
+        return null;
+      }
+      if (/^return\b/.test(t)) fail(line.n, "fail-text-return");
       if (/^elif\b/.test(t)) fail(line.n, "fail-text-elif");
       if (/^else\b/.test(t)) fail(line.n, before.at(-1)?.s === "if" ? "fail-text-else-indent" : "fail-text-else");
       if (t === "pass") return null;
@@ -1093,6 +1162,24 @@ function parse$1(text, v) {
       if (m === null) fail(n, "fail-text-statement");
       const name = m?.[1] ?? "";
       const ir = irOf(name);
+      const proc = procs.get(name);
+      if (proc !== void 0) {
+        if (m?.[2] === void 0) fail(n, "fail-text-parens", { fn: name });
+        const raw = (m?.[3] ?? "").trim();
+        const args = raw === "" ? [] : raw.split(",").map((a) => a.trim());
+        if (args.length !== proc.params.length)
+          fail(n, proc.params.length === 0 ? "fail-text-no-args" : "fail-text-call-args", {
+            fn: name,
+            count: proc.params.length,
+          });
+        return {
+          s: "call",
+          name,
+          args: args.map((a) => expression(a, n, "number")),
+          id,
+        };
+      }
+      if (ir === void 0 && later.has(name)) fail(n, "fail-text-def-later", { fn: name });
       if (ir !== void 0 && v.sensors[ir] !== void 0) fail(n, "fail-text-question", { fn: name });
       if (ir === void 0 || v.commands[ir] === void 0) fail(n, "fail-text-unknown", { fn: name });
       if (m?.[2] === void 0) fail(n, "fail-text-parens", { fn: name });
@@ -1277,7 +1364,7 @@ function parse$1(text, v) {
           return fail(n, "fail-text-underscore", { fn: joined });
         const ir = irOf(t);
         if (counters.has(t)) return fail(n, "fail-text-counter-use", { fn: t });
-        if (ir === void 0 && tokens[k] !== "(" && v.toolbox.includes("variable")) {
+        if (ir === void 0 && tokens[k] !== "(" && (v.toolbox.includes("variable") || params.includes(t))) {
           if (KEYWORDS.has(t))
             return fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
           return {
@@ -1306,7 +1393,15 @@ function parse$1(text, v) {
     const condition = (src, n) => expression(src, n, "question");
     const main = block(0);
     if (at < lines.length) fail(lines[at].n, "fail-text-dedent");
-    return { program: { main } };
+    return {
+      program:
+        procs.size > 0
+          ? {
+              main,
+              procs: [...procs.values()],
+            }
+          : { main },
+    };
   } catch (e) {
     if (e instanceof Stop) return { error: e.error };
     throw e;
@@ -1321,6 +1416,7 @@ function withLines(program, v) {
     ...Object.keys(v.commands),
     ...Object.keys(v.sensors),
     ...["wiederhole", "solange", "wenn", "wenn-sonst", "nicht", "setze", "variable", "rechne", "vergleich"],
+    ...["unterprogramm", "parameter"],
   ];
   const r = parse$1(print(program, "de"), {
     ...v,
@@ -2422,7 +2518,7 @@ var MAX_LINK = 2e3;
 /** Blocks of the workshop, in every world. */
 var CONTROL_BLOCKS = ["wiederhole", "solange", "wenn", "wenn-sonst", "nicht"];
 /** What only the text knows (no block of its own yet): variables, calculating, comparing. */
-var TEXT_BLOCKS = ["setze", "variable", "rechne", "vergleich"];
+var TEXT_BLOCKS = ["setze", "variable", "rechne", "vergleich", "unterprogramm", "parameter"];
 /** The blocks of control, in every world. */
 var CONTROL = ["wiederhole", "solange", "wenn", "wenn-sonst", "nicht"];
 var ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -2679,7 +2775,8 @@ function challengeProblems(value) {
           (c.startsWith("benutzt-block:") && known.includes(c.slice(14))) ||
           /^hoechstens-geaendert:[1-9]\d?$/.test(c) ||
           /^wert:[a-z_]\w*=\d+$/.test(c) ||
-          (/^zaehlt-felder:[a-z_]\w*$/.test(c) && world?.id === "labyrinth"));
+          (/^zaehlt-felder:[a-z_]\w*$/.test(c) && world?.id === "labyrinth") ||
+          (/^unterprogramm:[a-z_]\w*(:[0-3])?$/.test(c) && value["view"] === "text"));
       if (world !== void 0 && !ok)
         p.push({
           path: `checks[${i}]`,
@@ -2810,6 +2907,47 @@ function programVerdict(c, program) {
         key: "fail-missing-block",
         params: { block: check.slice(14) },
       };
+  for (const check of c.checks) {
+    const proc = procVerdict(check, program);
+    if (proc !== null) return proc;
+  }
+  return null;
+}
+/**
+ * "unterprogramm:name" (or "unterprogramm:name:n", with n parameters): the program has the subprogram and calls it.
+ * Null when the check holds or is another one.
+ */
+function procVerdict(check, program) {
+  const m = /^unterprogramm:([a-z_]\w*)(?::(\d))?$/.exec(check);
+  if (m === null) return null;
+  const name = m[1] ?? "";
+  const proc = (program.procs ?? []).find((p) => p.name === name);
+  if (proc === void 0)
+    return {
+      key: "fail-proc-missing",
+      params: { fn: name },
+    };
+  if (m[2] !== void 0 && proc.params.length !== Number(m[2]))
+    return {
+      key: "fail-proc-params",
+      params: {
+        fn: name,
+        count: Number(m[2]),
+        got: proc.params.length,
+      },
+    };
+  const calls = (body) =>
+    body.some(
+      (s) =>
+        (s.s === "call" && s.name === name) ||
+        ((s.s === "repeat" || s.s === "while") && calls(s.body)) ||
+        (s.s === "if" && (calls(s.then) || calls(s.else ?? []))),
+    );
+  if (!calls(program.main))
+    return {
+      key: "fail-proc-unused",
+      params: { fn: name },
+    };
   return null;
 }
 /** Runs the program on every test case; the first that fails, or null when all pass. */
@@ -3509,6 +3647,8 @@ var de_default = {
   "fail-value-times": "Die Wiederholung soll {value}-mal laufen. Es gehen höchstens {max}.",
   "fail-value-big": "Die Variable {name} wird zu groß (mehr als {max}). Wächst sie in jeder Runde zu schnell?",
   "text-subset-compare": "Vergleichen kannst du mit ==, !=, <, >, <= und >=, zum Beispiel while schritte < zahl:",
+  "text-subset-def":
+    " Ein Unterprogramm legst du ganz links mit def name(): an, oben im Programm, und rufst es mit name() auf; return gibt es hier nicht.",
   "variables-legend": "(# = Zahl)",
   "variables-truth": "Wahrheitswert",
   "variables-legend-truth": "(✓ ✗ = Wahrheitswert: True heißt ja, False heißt nein)",
@@ -3592,6 +3732,31 @@ var de_default = {
   "trace-add": "Reihe dazu",
   "trace-remove": "Letzte Reihe weg",
   "trace-rows": "Deine Tabelle hat {count} Reihen.",
+  "fail-text-def-nested":
+    "Zeile {line}: def steht hier eingerückt. Ein Unterprogramm schreibst du ganz links, nicht in eine Schleife oder ein anderes def.",
+  "fail-text-def":
+    "Zeile {line}: So schreibst du ein Unterprogramm: def name(): oder mit Parameter def name(seite): – Name, runde Klammern, Doppelpunkt.",
+  "fail-text-def-name":
+    "Zeile {line}: {fn} geht als Name nicht. Nimm einen Namen klein geschrieben, ohne ä, ö, ü, der noch kein Befehl, kein Wort von Python und kein anderes Unterprogramm ist, zum Beispiel quadrat.",
+  "fail-text-param-name":
+    "Zeile {line}: {fn} geht als Parameter nicht. Ein Parameter ist ein Name wie eine Variable, klein geschrieben, zum Beispiel seite; mehrere trennst du mit Komma.",
+  "fail-text-return":
+    "Zeile {line}: return gibt es in der Werkstatt noch nicht. Ein Unterprogramm endet, wenn seine eingerückten Zeilen fertig sind.",
+  "fail-text-call-args":
+    "Zeile {line}: {fn}(…) hat {count} Parameter. Schreib beim Aufruf genau so viele Werte in die Klammern, mit Komma getrennt.",
+  "fail-text-def-later":
+    "Zeile {line}: Das Unterprogramm {fn} steht erst weiter unten. Python kennt es erst, wenn es def {fn} gelesen hat: Schreib das def oben hin.",
+  "fail-calls-deep":
+    "Das Unterprogramm {name} ruft sich immer wieder selbst auf, mehr als {max}-mal ineinander. So wird es nie fertig.",
+  "fail-proc-missing":
+    "Dein Programm hat noch kein Unterprogramm {fn}. Schreib es oben mit def {fn}(…): und ruf es dann auf.",
+  "fail-proc-params": "Das Unterprogramm {fn} soll {count} Parameter haben, deins hat {got}.",
+  "fail-proc-unused":
+    "Du hast das Unterprogramm {fn} geschrieben, aber nie aufgerufen. Schreib {fn}(…) dorthin, wo es laufen soll.",
+  "explain-text-unterprogramm":
+    "„def name():“ legt ein Unterprogramm an: einen neuen Befehl aus mehreren Zeilen. Die eingerückten Zeilen darunter laufen erst, wenn du ihn aufrufst: name(). So schreibst du etwas, das oft vorkommt, nur einmal auf.",
+  "explain-text-parameter":
+    "„def name(laenge):“ – laenge ist ein Parameter: eine Variable des Unterprogramms. Beim Aufruf name(40) bekommt sie den Wert 40, bei name(20) den Wert 20. So macht derselbe Befehl je nach Wert etwas anderes.",
 };
 var en_default = {
   app: "Coding workshop",
@@ -4216,6 +4381,8 @@ var en_default = {
   "fail-value-times": "The loop is to run {value} times. At most {max} are possible.",
   "fail-value-big": "The variable {name} gets too big (more than {max}). Does it grow too fast in each round?",
   "text-subset-compare": "You can compare with ==, !=, <, >, <= and >=, for example while schritte < zahl:",
+  "text-subset-def":
+    " You create a subprogram at the very left with def name():, at the top of the program, and call it with name(); return does not exist here.",
   "variables-legend": "(# = number)",
   "variables-truth": "truth value",
   "variables-legend-truth": "(✓ ✗ = truth value: True means yes, False means no)",
@@ -4295,6 +4462,30 @@ var en_default = {
   "trace-add": "Add row",
   "trace-remove": "Remove last row",
   "trace-rows": "Your table has {count} rows.",
+  "fail-text-def-nested":
+    "Line {line}: def is indented here. Write a subprogram at the very left, not inside a loop or another def.",
+  "fail-text-def":
+    "Line {line}: This is how you write a subprogram: def name(): or with a parameter def name(side): – name, round brackets, colon.",
+  "fail-text-def-name":
+    "Line {line}: {fn} does not work as a name. Use a name in small letters that is not yet a command, a word of Python or another subprogram, for example square.",
+  "fail-text-param-name":
+    "Line {line}: {fn} does not work as a parameter. A parameter is a name like a variable, in small letters, for example side; separate several with commas.",
+  "fail-text-return":
+    "Line {line}: return does not exist in the workshop yet. A subprogram ends when its indented lines are done.",
+  "fail-text-call-args":
+    "Line {line}: {fn}(…) has {count} parameters. When you call it, write exactly as many values in the brackets, separated by commas.",
+  "fail-text-def-later":
+    "Line {line}: The subprogram {fn} only comes further down. Python only knows it once it has read def {fn}: put the def at the top.",
+  "fail-calls-deep":
+    "The subprogram {name} calls itself again and again, more than {max} times inside one another. That way it never ends.",
+  "fail-proc-missing":
+    "Your program has no subprogram {fn} yet. Write it at the top with def {fn}(…): and then call it.",
+  "fail-proc-params": "The subprogram {fn} should have {count} parameters, yours has {got}.",
+  "fail-proc-unused": "You wrote the subprogram {fn} but never called it. Write {fn}(…) where it should run.",
+  "explain-text-unterprogramm":
+    "“def name():” creates a subprogram: a new command made of several lines. The indented lines below only run when you call it: name(). That way you write something that comes up often only once.",
+  "explain-text-parameter":
+    "“def name(length):” – length is a parameter: a variable of the subprogram. The call name(40) gives it the value 40, name(20) the value 20. So the same command does something different depending on the value.",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";
@@ -4373,7 +4564,7 @@ function main(argv) {
           what: say(p),
         })}`,
       );
-    const outside = wrong.length > 0 ? [] : blocksOf(solution).filter((b) => !challenge.toolbox.includes(b));
+    const outside = wrong.length > 0 ? [] : blocksOf(solution).filter((b) => !inToolbox(challenge.toolbox, b));
     for (const b of new Set(outside)) fail(`${solutionFile}: ${t("problem-solution-block", { name: b })}`);
     if (wrong.length === 0) {
       const failure = firstFailure(challenge, solution);
@@ -4403,4 +4594,12 @@ function main(argv) {
   return ok ? 0 : 1;
 }
 process.exitCode = main(process.argv.slice(2));
+/** Whether the toolbox has a block: a subprogram brings its call, a parameter is a variable to read. */
+function inToolbox(toolbox, block) {
+  return (
+    toolbox.includes(block) ||
+    (block === "aufruf" && toolbox.includes("unterprogramm")) ||
+    (block === "variable" && toolbox.includes("parameter"))
+  );
+}
 export {};

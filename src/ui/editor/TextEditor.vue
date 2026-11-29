@@ -81,6 +81,8 @@ const control: Record<string, string> = {
   setze: "name = …",
   rechne: "+  -  *",
   vergleich: "==  !=  <  >  <=  >=",
+  unterprogramm: "def name():",
+  parameter: "def name(wert):",
 };
 /** The words of this task: the commands with their brackets, the questions, the Python words of its blocks. */
 const words = computed(() =>
@@ -147,6 +149,7 @@ const words = computed(() =>
       <p class="subset">
         {{ t(toolbox.includes("setze") ? "text-subset-vars" : "text-subset") }}
         <template v-if="toolbox.includes('vergleich')">{{ t("text-subset-compare") }}</template>
+        <template v-if="toolbox.includes('unterprogramm')">{{ t("text-subset-def") }}</template>
       </p>
     </div>
   </div>

@@ -10,6 +10,8 @@ import { isFailure, type World } from "./worlds/types.ts";
 export const MAX_COMMANDS = 10_000;
 /** The hard limit of all steps of a run, control steps included. */
 export const MAX_STEPS = 50_000;
+/** The most calls of subprograms inside one another. */
+export const MAX_CALLS = 50;
 
 /** The value of a variable: a number, or a truth value (from a question or a comparison). */
 export type Value = number | boolean;
@@ -116,12 +118,25 @@ function close(a: string, b: string): boolean {
   return ((d[a.length] as number[])[b.length] ?? 9) <= 2;
 }
 
+/** A variable of the subprogram that runs (only its own, as in Python), else of the program. */
 function lookup(run: Run, name: string): Value | undefined {
   for (let i = run.frames.length - 1; i >= 0; i--) {
     const loop = run.frames[i]?.loop;
-    if (loop?.k === "proc" && name in loop.vars) return loop.vars[name];
+    if (loop?.k === "proc") {
+      if (name in loop.vars) return loop.vars[name];
+      break;
+    }
   }
   return run.vars[name];
+}
+
+/** The variables Kiko sees now: those of the subprogram that runs, over those of the program. */
+export function visibleVars(run: Run): Record<string, Value> {
+  for (let i = run.frames.length - 1; i >= 0; i--) {
+    const loop = run.frames[i]?.loop;
+    if (loop?.k === "proc") return { ...run.vars, ...loop.vars };
+  }
+  return run.vars;
 }
 
 const truthy = (v: number | boolean): boolean => (typeof v === "boolean" ? v : v !== 0);
@@ -171,13 +186,13 @@ export function advance(start: Run, program: Program, world: World, config: Json
           continue;
         }
         case "set": {
-          // A parameter or variable of the nearest procedure that has the name, else a variable of the program.
+          // Inside a subprogram a variable of its own (a parameter, or a new one), as in Python; else of the program.
           // a question gives a truth value, a calculation a number
           const raw = evaluate(s.value, run, world, config);
           const value: Value = typeof raw === "boolean" ? raw : Number(raw);
           if (typeof value === "number" && (!Number.isFinite(value) || Math.abs(value) > 1e6))
             throw new RunError({ key: "fail-value-big", params: { name: s.name, max: 1000000 } });
-          const frame = [...run.frames].reverse().find((f) => f.loop?.k === "proc" && s.name in f.loop.vars);
+          const frame = [...run.frames].reverse().find((f) => f.loop?.k === "proc");
           if (frame?.loop?.k === "proc") frame.loop = { k: "proc", vars: { ...frame.loop.vars, [s.name]: value } };
           else run.vars[s.name] = value;
           // a step of its own: with "Ein Schritt" learners see the line that changed the variable, and its new value
@@ -186,6 +201,9 @@ export function advance(start: Run, program: Program, world: World, config: Json
         case "call": {
           const proc = program.procs?.find((p) => p.name === s.name);
           if (proc === undefined) throw new RunError({ key: "fail-unknown-block", params: { name: s.name } });
+          // a subprogram that calls itself without end
+          if (run.frames.filter((f) => f.loop?.k === "proc").length >= MAX_CALLS)
+            throw new RunError({ key: "fail-calls-deep", params: { name: s.name, max: MAX_CALLS } });
           const vars: Record<string, Value> = {};
           proc.params.forEach((p, i) => {
             const arg = s.args[i];

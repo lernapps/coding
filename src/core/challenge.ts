@@ -2,7 +2,16 @@
 // checks. This validator follows the schema and is the one the workshop runs (no schema library: those compile code
 // with `new Function`); src/core/challenge.test.ts keeps both alike.
 import { fitProblems } from "./fits.ts";
-import { blocksOf, emptySlot, programProblems, changedLines, countOf, differenceOf, type Program } from "./ir.ts";
+import {
+  blocksOf,
+  emptySlot,
+  programProblems,
+  changedLines,
+  countOf,
+  differenceOf,
+  type Program,
+  type Stmt,
+} from "./ir.ts";
 import { runToEnd, type Run } from "./interpreter.ts";
 import { isInt, isObject, type Json, type Msg, type Problem } from "./json.ts";
 import { predictionProblems } from "./prediction.ts";
@@ -52,7 +61,7 @@ export const DEFAULT_STEPS = 1000;
 /** Blocks of the workshop, in every world. */
 export const CONTROL_BLOCKS = ["wiederhole", "solange", "wenn", "wenn-sonst", "nicht"];
 /** What only the text knows (no block of its own yet): variables, calculating, comparing. */
-export const TEXT_BLOCKS = ["setze", "variable", "rechne", "vergleich"];
+export const TEXT_BLOCKS = ["setze", "variable", "rechne", "vergleich", "unterprogramm", "parameter"];
 /** The blocks of control, in every world. */
 const CONTROL = ["wiederhole", "solange", "wenn", "wenn-sonst", "nicht"];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -218,7 +227,8 @@ export function challengeProblems(value: unknown): Problem[] {
           (c.startsWith("benutzt-block:") && known.includes(c.slice(14))) ||
           /^hoechstens-geaendert:[1-9]\d?$/.test(c) ||
           /^wert:[a-z_]\w*=\d+$/.test(c) ||
-          (/^zaehlt-felder:[a-z_]\w*$/.test(c) && world?.id === "labyrinth"));
+          (/^zaehlt-felder:[a-z_]\w*$/.test(c) && world?.id === "labyrinth") ||
+          (/^unterprogramm:[a-z_]\w*(:[0-3])?$/.test(c) && value["view"] === "text"));
       if (world !== undefined && !ok)
         p.push({ path: `checks[${i}]`, key: "problem-check", params: { name: String(c) } });
     });
@@ -313,6 +323,33 @@ export function programVerdict(c: Challenge, program: Program): Msg | null {
   for (const check of c.checks)
     if (check.startsWith("benutzt-block:") && !blocks.includes(check.slice(14)))
       return { key: "fail-missing-block", params: { block: check.slice(14) } };
+  for (const check of c.checks) {
+    const proc = procVerdict(check, program);
+    if (proc !== null) return proc;
+  }
+  return null;
+}
+
+/**
+ * "unterprogramm:name" (or "unterprogramm:name:n", with n parameters): the program has the subprogram and calls it.
+ * Null when the check holds or is another one.
+ */
+function procVerdict(check: string, program: Program): Msg | null {
+  const m = /^unterprogramm:([a-z_]\w*)(?::(\d))?$/.exec(check);
+  if (m === null) return null;
+  const name = m[1] ?? "";
+  const proc = (program.procs ?? []).find((p) => p.name === name);
+  if (proc === undefined) return { key: "fail-proc-missing", params: { fn: name } };
+  if (m[2] !== undefined && proc.params.length !== Number(m[2]))
+    return { key: "fail-proc-params", params: { fn: name, count: Number(m[2]), got: proc.params.length } };
+  const calls = (body: readonly Stmt[]): boolean =>
+    body.some(
+      (s) =>
+        (s.s === "call" && s.name === name) ||
+        ((s.s === "repeat" || s.s === "while") && calls(s.body)) ||
+        (s.s === "if" && (calls(s.then) || calls(s.else ?? []))),
+    );
+  if (!calls(program.main)) return { key: "fail-proc-unused", params: { fn: name } };
   return null;
 }
 

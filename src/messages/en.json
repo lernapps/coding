@@ -507,6 +507,7 @@
   "fail-value-times": "The loop is to run {value} times. At most {max} are possible.",
   "fail-value-big": "The variable {name} gets too big (more than {max}). Does it grow too fast in each round?",
   "text-subset-compare": "You can compare with ==, !=, <, >, <= and >=, for example while schritte < zahl:",
+  "text-subset-def": " You create a subprogram at the very left with def name():, at the top of the program, and call it with name(); return does not exist here.",
   "variables-legend": "(# = number)",
   "variables-truth": "truth value",
   "variables-legend-truth": "(✓ ✗ = truth value: True means yes, False means no)",
@@ -564,5 +565,18 @@
   "fail-text-true-assign": "Line {line}: True and False as words do not exist in the workshop yet. A truth value comes from a question, for example frei = not wall_ahead().",
   "trace-add": "Add row",
   "trace-remove": "Remove last row",
-  "trace-rows": "Your table has {count} rows."
+  "trace-rows": "Your table has {count} rows.",
+  "fail-text-def-nested": "Line {line}: def is indented here. Write a subprogram at the very left, not inside a loop or another def.",
+  "fail-text-def": "Line {line}: This is how you write a subprogram: def name(): or with a parameter def name(side): – name, round brackets, colon.",
+  "fail-text-def-name": "Line {line}: {fn} does not work as a name. Use a name in small letters that is not yet a command, a word of Python or another subprogram, for example square.",
+  "fail-text-param-name": "Line {line}: {fn} does not work as a parameter. A parameter is a name like a variable, in small letters, for example side; separate several with commas.",
+  "fail-text-return": "Line {line}: return does not exist in the workshop yet. A subprogram ends when its indented lines are done.",
+  "fail-text-call-args": "Line {line}: {fn}(…) has {count} parameters. When you call it, write exactly as many values in the brackets, separated by commas.",
+  "fail-text-def-later": "Line {line}: The subprogram {fn} only comes further down. Python only knows it once it has read def {fn}: put the def at the top.",
+  "fail-calls-deep": "The subprogram {name} calls itself again and again, more than {max} times inside one another. That way it never ends.",
+  "fail-proc-missing": "Your program has no subprogram {fn} yet. Write it at the top with def {fn}(…): and then call it.",
+  "fail-proc-params": "The subprogram {fn} should have {count} parameters, yours has {got}.",
+  "fail-proc-unused": "You wrote the subprogram {fn} but never called it. Write {fn}(…) where it should run.",
+  "explain-text-unterprogramm": "“def name():” creates a subprogram: a new command made of several lines. The indented lines below only run when you call it: name(). That way you write something that comes up often only once.",
+  "explain-text-parameter": "“def name(length):” – length is a parameter: a variable of the subprogram. The call name(40) gives it the value 40, name(20) the value 20. So the same command does something different depending on the value."
 }

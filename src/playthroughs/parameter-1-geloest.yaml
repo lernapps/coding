@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Die Musterlösung als Text: ein Unterprogramm mit def, oben im Programm, und seine Aufrufe.
+seed: 1
+route: parameter-1
+steps:
+  - inputs:
+      [
+        {
+          kind: action,
+          name: text,
+          value: "def quadrat(seite):\n    for i in range(4):\n        gehe(seite)\n        drehe_links(90)\n\nquadrat(20)\nquadrat(40)\nquadrat(60)\n",
+        },
+        { kind: action, name: start },
+      ]
+    ticks: 8000
+    state: { phase: done, solved: true, attempts: 1, verdict: { ok: true, test: 1 } }
+    announce: "Geschafft! Dein Bild stimmt."

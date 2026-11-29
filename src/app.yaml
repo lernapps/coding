@@ -45,6 +45,10 @@ competencies:
     en: I can read, comment on, change and extend source code written by others.
   - de: Ich kann in einem Programm Variablen anlegen, ihnen mit einer Wertzuweisung Werte geben und diese Werte ändern.
     en: I can create variables in a program, give them values with an assignment and change these values.
+  - de: Ich kann Teile eines Programms, die oft vorkommen, als Unterprogramm schreiben und aufrufen.
+    en: I can write parts of a program that come up often as a subprogram and call it.
+  - de: Ich kann einem Unterprogramm über Parameter Werte übergeben, sodass es je nach Wert etwas anderes tut.
+    en: I can pass values to a subprogram through parameters, so that it does something different depending on the value.
   - de: Ich kann mit gezielt gewählten Testfällen prüfen, ob ein Programm eine Aufgabe richtig löst.
     en: I can check with purposefully chosen test cases whether a program solves a task correctly.
   - de: Ich kann Syntaxfehler in einem Quelltext finden, Fehlermeldungen deuten und die Fehler beheben.
@@ -115,6 +119,12 @@ routes:
     title: { de: "Variablen 4: Zwei Kisten im Blick", en: "Variables 4: Watching two boxes" }
   - id: tabelle-2
     title: { de: "Variablen 5: Ist der Weg frei?", en: "Variables 5: Is the way clear?" }
+  - id: unterprogramm-1
+    title: { de: "Unterprogramme 1: Drei Quadrate", en: "Subprograms 1: Three squares" }
+  - id: parameter-1
+    title: { de: "Unterprogramme 2: Quadrate wachsen", en: "Subprograms 2: Growing squares" }
+  - id: parameter-2
+    title: { de: "Unterprogramme 3: Gänge mit Länge", en: "Subprograms 3: Corridors with a length" }
   - id: testen-1
     title: { de: "Testen 1: Welches Labyrinth zeigt den Fehler?", en: "Testing 1: Which maze shows the mistake?" }
   - id: testen-2

@@ -91,6 +91,21 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   - Anzeige: jede Variable als Kiste mit `#` in Blau (#2f5fb3, Datentyp-Farbe „Zahl“ der anderen Apps), ein
     Wahrheitswert mit ✓/✗ in Grün (#23704a) und True/False, Name und Wert, unter der Welt (`src/ui/Variables.vue`).
 
+- Kapitel Unterprogramme (Routen `unterprogramm-1`, `parameter-1/2`, Text-Aufgaben; Strang `algorithmen`, Band 9-10,
+  für #495 Kap. 5):
+  - `unterprogramme` → `unterprogramm-1` (Turtle: das ausgeschriebene Quadrat als `def quadrat():` und 3 Aufrufe in
+    einer Schleife, drei Quadrate nebeneinander; Prüfungen `bild-gleich`, `unterprogramm:quadrat:0`).
+  - `parameter` → `parameter-1` (Turtle: `def quadrat():` mit fester 40 bekommt den Parameter seite, Aufrufe 20/40/60,
+    ineinander liegende Quadrate; `unterprogramm:quadrat:1`), `parameter-2` (Labyrinth: `def gang(laenge):` geht erst
+    nur einen Schritt; Schleife über laenge und Aufrufe gang(4), gang(2), gang(3) mit Drehungen; `unterprogramm:gang:1`).
+  - Die Sprache: `def name(p, q):` ganz links, vor dem ersten Aufruf (sonst `fail-text-def-later`), kein `return`,
+    kein def im def; Aufruf `name(…)` mit so vielen Werten wie Parametern (`fail-text-call-args`). Variablen in einem
+    def sind lokal wie in Python, ein def sieht nur seine eigenen und die des Programms; mehr als 50 Aufrufe
+    ineinander stoppen den Lauf (`fail-calls-deep`). Toolbox nur für Text: `unterprogramm` (def ohne Parameter, der
+    Aufruf), `parameter` (mit Parametern; ein Parameter ist im def eine Variable, auch ohne `variable`).
+  - Die Kisten zeigen beim Lauf auch die Parameter des laufenden Unterprogramms (Toolbox mit `parameter`).
+  - Rückmeldungen der Prüfung: `fail-proc-missing`, `fail-proc-params`, `fail-proc-unused`.
+
 - Kapitel Testen (Routen `testen-1/2`, Blöcke; Strang `algorithmen`, Band 9-10, für #495 Kap. 5):
   - `programm-testen` → `testen-1` (Programm dreht an Wänden nur rechts; 4 Rätsel, eines verlangt links), `testen-2`
     (Programm mit festen Zahlen 4 / 2; 4 Rätsel, in einem ist der zweite Gang 3 lang). Je höchstens 1 Rätsel wählen.
@@ -202,6 +217,7 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   WIEDERHOLE n MAL / ENDE WIEDERHOLE, SOLANGE … TUE / ENDE SOLANGE, WENN … DANN / SONST / ENDE WENN, BEFEHL / ENDE BEFEHL;
   en REPEAT n TIMES, WHILE … DO, IF … THEN / ELSE, END …; Befehle in den Worten der Blöcke, Bedingungen ohne „?“.
 - Vorhersage: „Deine Vorhersage“ (en „Your prediction“), „Schritt“ = ein neues Feld (en „step“), „Linie“ (en „line“).
+- Unterprogramm (en „subprogram“), Parameter (en „parameter“), Aufruf (en „call“); in den Texten `def name():`.
 - Ablaufverfolgung (en „trace table“), „Reihe“ (en „row“) = ein Lauf der Zeile, „Kiste“ (en „box“) = Variable in der
   Anzeige, „Wahrheitswert“ (en „truth value“) True/False.
 - Himmelsrichtungen nur in Rückmeldungen zur Drehung, sonst „vorne / links / rechts aus Sicht des Roboters“.

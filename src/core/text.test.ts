@@ -4,6 +4,7 @@ import de from "../messages/de.json";
 import en from "../messages/en.json";
 import { firstDifference, type Program } from "./ir.ts";
 import { parse, print, type Vocabulary } from "./text.ts";
+import { runToEnd } from "./interpreter.ts";
 import { worldOf } from "./worlds/index.ts";
 
 const ALL = [
@@ -30,6 +31,8 @@ const ALL = [
   "variable",
   "rechne",
   "vergleich",
+  "unterprogramm",
+  "parameter",
 ];
 const vocabulary = (type: string, toolbox: readonly string[] = ALL): Vocabulary => {
   const w = worldOf(type, 1);
@@ -121,6 +124,72 @@ describe("text: variables, calculating, comparing", () => {
   it("only with the blocks of the task", () =>
     expect(parse("x = 1\nx = x + 1", vocabulary("turtle", ["gehe", "setze", "variable"]))).toMatchObject({
       error: { why: { key: "fail-text-not-here" } },
+    }));
+});
+
+describe("text: subprograms with parameters", () => {
+  const t = vocabulary("turtle", [...ALL, "unterprogramm", "parameter"]);
+  const key = (src: string, v = t): string => {
+    const r = parse(src, v);
+    return "error" in r ? r.error.why.key : "none";
+  };
+  it("reads and prints def and the call, the def first", () => {
+    const text =
+      "def quadrat(seite):\n    for i in range(4):\n        gehe(seite)\n        drehe_rechts(90)\n\nquadrat(40)\nquadrat(20)\n";
+    const r = parse(text, t);
+    expect("program" in r && print(r.program, "de")).toBe(text);
+    expect(r).toMatchObject({
+      program: {
+        procs: [{ name: "quadrat", params: ["seite"] }],
+        main: [{ s: "call", name: "quadrat" }, { s: "call" }],
+      },
+    });
+  });
+  it("names the mistakes", () => {
+    expect(key("quadrat()\ndef quadrat():\n    gehe(10)")).toBe("fail-text-def-later");
+    expect(key("for i in range(2):\n    def q():\n        gehe(10)")).toBe("fail-text-def-nested");
+    expect(key("def gehe():\n    gehe(10)")).toBe("fail-text-def-name");
+    expect(key("def q(Seite):\n    gehe(10)")).toBe("fail-text-param-name");
+    expect(key("def q(a, a):\n    gehe(a)")).toBe("fail-text-param-name");
+    expect(key("def q(a):\n    gehe(a)\nq()")).toBe("fail-text-call-args");
+    expect(key("def q():\n    gehe(10)\nq(3)")).toBe("fail-text-no-args");
+    expect(key("def q():\n    return")).toBe("fail-text-return");
+    expect(key("def q:\n    gehe(10)")).toBe("fail-text-def");
+    expect(key("def q(a):\n    gehe(a)\nq(5)", vocabulary("turtle", ["gehe", "unterprogramm"]))).toBe(
+      "fail-text-not-here",
+    );
+    expect(key("def q():\n    gehe(10)", vocabulary("turtle", ["gehe"]))).toBe("fail-text-not-here");
+    // a parameter is a variable in its def, also without the block "variable"
+    expect(key("def q(a):\n    gehe(a)\nq(5)", vocabulary("turtle", ["gehe", "unterprogramm", "parameter"]))).toBe(
+      "none",
+    );
+    expect(
+      key("def q(a):\n    gehe(a)\ngehe(a)", vocabulary("turtle", ["gehe", "unterprogramm", "parameter"])),
+    ).not.toBe("none");
+  });
+});
+
+describe("subprograms run as in Python", () => {
+  const t = vocabulary("turtle", ALL);
+  const w = worldOf("turtle", 1);
+  const runText = (src: string) => {
+    const r = parse(src, t);
+    if (!("program" in r) || w === undefined) throw new Error(JSON.stringify(r));
+    return runToEnd(r.program, w, { ziel: { main: [] } } as never, 1000);
+  };
+  it("a variable set in a def is its own, the parameters too", () => {
+    const run = runText("seite = 5\ndef q(a):\n    seite = a * 2\n    gehe(seite)\nq(10)\ngehe(seite)\n");
+    expect(run.status).toBe("done");
+    expect(run.vars).toEqual({ seite: 5 });
+  });
+  it("a def does not see the variables of the def that called it", () => {
+    const run = runText("def a(x):\n    gehe(x)\ndef b(y):\n    a(y)\n    gehe(x)\nb(10)\n");
+    expect(run).toMatchObject({ status: "error", why: { key: "fail-unknown-variable" } });
+  });
+  it("stops a def that calls itself without end", () =>
+    expect(runText("def q(a):\n    gehe(1)\n    q(a)\nq(1)\n")).toMatchObject({
+      status: "error",
+      why: { key: "fail-calls-deep" },
     }));
 });
 

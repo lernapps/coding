@@ -507,6 +507,7 @@
   "fail-value-times": "Die Wiederholung soll {value}-mal laufen. Es gehen höchstens {max}.",
   "fail-value-big": "Die Variable {name} wird zu groß (mehr als {max}). Wächst sie in jeder Runde zu schnell?",
   "text-subset-compare": "Vergleichen kannst du mit ==, !=, <, >, <= und >=, zum Beispiel while schritte < zahl:",
+  "text-subset-def": " Ein Unterprogramm legst du ganz links mit def name(): an, oben im Programm, und rufst es mit name() auf; return gibt es hier nicht.",
   "variables-legend": "(# = Zahl)",
   "variables-truth": "Wahrheitswert",
   "variables-legend-truth": "(✓ ✗ = Wahrheitswert: True heißt ja, False heißt nein)",
@@ -564,5 +565,18 @@
   "fail-text-true-assign": "Zeile {line}: True und False als Wort gibt es in der Werkstatt noch nicht. Ein Wahrheitswert kommt aus einer Frage, zum Beispiel frei = not wand_voraus().",
   "trace-add": "Reihe dazu",
   "trace-remove": "Letzte Reihe weg",
-  "trace-rows": "Deine Tabelle hat {count} Reihen."
+  "trace-rows": "Deine Tabelle hat {count} Reihen.",
+  "fail-text-def-nested": "Zeile {line}: def steht hier eingerückt. Ein Unterprogramm schreibst du ganz links, nicht in eine Schleife oder ein anderes def.",
+  "fail-text-def": "Zeile {line}: So schreibst du ein Unterprogramm: def name(): oder mit Parameter def name(seite): – Name, runde Klammern, Doppelpunkt.",
+  "fail-text-def-name": "Zeile {line}: {fn} geht als Name nicht. Nimm einen Namen klein geschrieben, ohne ä, ö, ü, der noch kein Befehl, kein Wort von Python und kein anderes Unterprogramm ist, zum Beispiel quadrat.",
+  "fail-text-param-name": "Zeile {line}: {fn} geht als Parameter nicht. Ein Parameter ist ein Name wie eine Variable, klein geschrieben, zum Beispiel seite; mehrere trennst du mit Komma.",
+  "fail-text-return": "Zeile {line}: return gibt es in der Werkstatt noch nicht. Ein Unterprogramm endet, wenn seine eingerückten Zeilen fertig sind.",
+  "fail-text-call-args": "Zeile {line}: {fn}(…) hat {count} Parameter. Schreib beim Aufruf genau so viele Werte in die Klammern, mit Komma getrennt.",
+  "fail-text-def-later": "Zeile {line}: Das Unterprogramm {fn} steht erst weiter unten. Python kennt es erst, wenn es def {fn} gelesen hat: Schreib das def oben hin.",
+  "fail-calls-deep": "Das Unterprogramm {name} ruft sich immer wieder selbst auf, mehr als {max}-mal ineinander. So wird es nie fertig.",
+  "fail-proc-missing": "Dein Programm hat noch kein Unterprogramm {fn}. Schreib es oben mit def {fn}(…): und ruf es dann auf.",
+  "fail-proc-params": "Das Unterprogramm {fn} soll {count} Parameter haben, deins hat {got}.",
+  "fail-proc-unused": "Du hast das Unterprogramm {fn} geschrieben, aber nie aufgerufen. Schreib {fn}(…) dorthin, wo es laufen soll.",
+  "explain-text-unterprogramm": "„def name():“ legt ein Unterprogramm an: einen neuen Befehl aus mehreren Zeilen. Die eingerückten Zeilen darunter laufen erst, wenn du ihn aufrufst: name(). So schreibst du etwas, das oft vorkommt, nur einmal auf.",
+  "explain-text-parameter": "„def name(laenge):“ – laenge ist ein Parameter: eine Variable des Unterprogramms. Beim Aufruf name(40) bekommt sie den Wert 40, bei name(20) den Wert 20. So macht derselbe Befehl je nach Wert etwas anderes."
 }

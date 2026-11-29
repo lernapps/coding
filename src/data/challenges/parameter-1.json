@@ -1,0 +1,196 @@
+{
+  "format": 1,
+  "id": "parameter-1",
+  "title": {
+    "de": "Quadrate wachsen",
+    "en": "Growing squares"
+  },
+  "task": {
+    "de": "Das Unterprogramm quadrat() zeichnet immer ein Quadrat mit 40 Pixeln. Kiko soll aber drei Quadrate zeichnen: 20, 40 und 60 Pixel groß, alle von derselben Ecke aus. Gib quadrat einen Parameter seite: def quadrat(seite): und benutz ihn im Unterprogramm. Dann ruf es mit 20, 40 und 60 auf.",
+    "en": "The subprogram quadrat() always draws a square of 40 pixels. But Kiko should draw three squares: 20, 40 and 60 pixels big, all from the same corner. Give quadrat a parameter seite: def quadrat(seite): and use it in the subprogram. Then call it with 20, 40 and 60."
+  },
+  "world": {
+    "type": "turtle",
+    "version": 1,
+    "config": {
+      "ziel": {
+        "main": [
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 4
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "gehe",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 20
+                  }
+                ]
+              },
+              {
+                "s": "cmd",
+                "name": "drehe-links-um",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 90
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 4
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "gehe",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 40
+                  }
+                ]
+              },
+              {
+                "s": "cmd",
+                "name": "drehe-links-um",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 90
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 4
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "gehe",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 60
+                  }
+                ]
+              },
+              {
+                "s": "cmd",
+                "name": "drehe-links-um",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 90
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "start": {
+        "x": 60,
+        "y": 140,
+        "winkel": 90
+      }
+    }
+  },
+  "toolbox": [
+    "gehe",
+    "drehe-links-um",
+    "drehe-rechts-um",
+    "stift-hoch",
+    "stift-runter",
+    "wiederhole",
+    "unterprogramm",
+    "parameter"
+  ],
+  "start": {
+    "main": [
+      {
+        "s": "call",
+        "name": "quadrat",
+        "args": []
+      },
+      {
+        "s": "call",
+        "name": "quadrat",
+        "args": []
+      },
+      {
+        "s": "call",
+        "name": "quadrat",
+        "args": []
+      }
+    ],
+    "procs": [
+      {
+        "name": "quadrat",
+        "params": [],
+        "body": [
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 4
+            },
+            "body": [
+              {
+                "s": "cmd",
+                "name": "gehe",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 40
+                  }
+                ]
+              },
+              {
+                "s": "cmd",
+                "name": "drehe-links-um",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 90
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "steps": 200
+  },
+  "tests": [],
+  "checks": ["bild-gleich", "unterprogramm:quadrat:1"],
+  "hints": [
+    {
+      "de": "In der Klammer von def steht der Name des Parameters: def quadrat(seite):. Im Unterprogramm ist seite eine Variable.",
+      "en": "The name of the parameter goes in the brackets of def: def quadrat(seite):. In the subprogram seite is a variable."
+    },
+    {
+      "de": "Statt gehe(40) heißt es dann gehe(seite). Beim Aufruf kommt der Wert in die Klammer: quadrat(20).",
+      "en": "Instead of gehe(40) it then says gehe(seite). When you call it, the value goes in the brackets: quadrat(20)."
+    }
+  ],
+  "view": "text"
+}

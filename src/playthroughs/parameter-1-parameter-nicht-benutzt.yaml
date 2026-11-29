@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Ein typischer Fehler: Der Parameter seite steht in def, aber im Unterprogramm bleibt gehe(40). Kiko zeichnet
+# dreimal dasselbe Quadrat; das Bild stimmt nicht.
+seed: 1
+route: parameter-1
+steps:
+  - inputs:
+      [
+        {
+          kind: action,
+          name: text,
+          value: "def quadrat(seite):\n    for i in range(4):\n        gehe(40)\n        drehe_links(90)\n\nquadrat(20)\nquadrat(40)\nquadrat(60)\n",
+        },
+        { kind: action, name: start },
+      ]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict: { ok: false, test: 1, why: { "key": "fail-picture-missing", "params": { "x": 60, "y": 80 } } },
+      }
+    announce: "Dein Bild ist noch nicht gleich: Bei (60|80) fehlt ein Stück der grauen Linie."

@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Das Bild stimmt, aber ohne Unterprogramm: Die Werkstatt sagt, dass quadrat fehlt.
+seed: 1
+route: unterprogramm-1
+steps:
+  - inputs:
+      [
+        {
+          kind: action,
+          name: text,
+          value: "for i in range(3):\n    for j in range(4):\n        gehe(40)\n        drehe_links(90)\n    stift_hoch()\n    gehe(60)\n    stift_runter()\n",
+        },
+        { kind: action, name: start },
+      ]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict: { ok: false, test: 0, why: { "key": "fail-proc-missing", "params": { "fn": "quadrat" } } },
+      }
+    announce: "Dein Programm hat noch kein Unterprogramm quadrat. Schreib es oben mit def quadrat(…): und ruf es dann auf."

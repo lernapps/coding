@@ -8,7 +8,7 @@ import type { Input, Json } from "@lernapps/app-templates/interactive";
 import { configAt, testCount, type Challenge } from "../core/challenge.ts";
 import type { HtmlConfig } from "../core/worlds/html.ts";
 import type { State } from "../core/index.ts";
-import { currentBlock } from "../core/interpreter.ts";
+import { currentBlock, visibleVars } from "../core/interpreter.ts";
 import type { Program, Stmt } from "../core/ir.ts";
 import type { Msg } from "../core/json.ts";
 import { isTesting } from "../core/testing.ts";
@@ -664,8 +664,8 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             </p>
           </div>
           <Variables
-            v-if="c.toolbox.includes('setze')"
-            :vars="state.run?.vars ?? null"
+            v-if="c.toolbox.includes('setze') || c.toolbox.includes('parameter')"
+            :vars="state.run === null ? null : visibleVars(state.run)"
             :truth="holdsTruth"
             :lang="lang"
           />
