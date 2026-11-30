@@ -186,7 +186,7 @@
   "problem-html-solution": "A solution of the world html is a JSON file { html, css, doms }: the code and, for each puzzle, the DOM of the preview as the browser computes it.",
   "problem-solution-block": "The model solution uses the block “{name}”, which is not in the toolbox.",
   "solved-both": "Done! Your program solves both puzzles.",
-  "all-done": "That was the last task of the workshop.",
+  "all-done": "That was the last task of this path.",
   "scroll-hint": "Swipe the row of blocks sideways to see them all.",
   "test-ok": "solved",
   "test-fail": "not solved",

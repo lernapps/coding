@@ -26,6 +26,7 @@ import {
 import type { LabyrinthConfig } from "../core/worlds/labyrinth.ts";
 import { worldOf } from "../core/worlds/index.ts";
 import { BUILT_IN, ROUTES } from "../data/index.ts";
+import { placeOf } from "../data/lernweg.ts";
 import { progress, type Progress } from "./progress.ts";
 import { texts, type Key } from "./texts.ts";
 import de from "../messages/de.json";
@@ -286,9 +287,9 @@ const explained = computed(() =>
       return t((own in de ? own : `explain-${b}`) as Key);
     }),
 );
-/** The last task of the collection, solved. */
+/** The last task of its path (the learning path, or the side path), solved. */
 const lastOfCollection = computed(
-  () => props.state.source === "route" && props.state.solved && c.value !== null && ROUTES.at(-1) === c.value.id,
+  () => props.state.source === "route" && props.state.solved && c.value !== null && placeOf(c.value.id)?.next === null,
 );
 /** The first task of its world in the collection: the help is open there. */
 const firstOfWorld = computed(
@@ -297,12 +298,12 @@ const firstOfWorld = computed(
     c.value !== null &&
     ROUTES.find((id) => BUILT_IN[id]?.world.type === c.value?.world.type) === c.value.id,
 );
-/** The next task of the collection, after a solved one. */
+/** The next task of the learning path, after a solved one. */
 const next = computed(() => {
   if (props.state.source !== "route" || c.value === null || !props.state.solved) return null;
-  const id = ROUTES[ROUTES.indexOf(c.value.id) + 1];
-  const task = id === undefined ? undefined : BUILT_IN[id];
-  return id === undefined || task === undefined ? null : { href: `#${id}`, title: text(task.title) };
+  const id = placeOf(c.value.id)?.next ?? null;
+  const task = id === null ? undefined : BUILT_IN[id];
+  return id === null || task === undefined ? null : { href: `#${id}`, title: text(task.title) };
 });
 const statusText = computed(() => {
   const s = props.state;

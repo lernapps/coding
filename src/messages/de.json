@@ -186,7 +186,7 @@
   "problem-html-solution": "Eine Lösung der Welt html ist eine JSON-Datei { html, css, doms }: der Code und für jedes Rätsel das DOM der Vorschau, so wie der Browser es berechnet.",
   "problem-solution-block": "Die Musterlösung benutzt den Block „{name}“, der nicht in der Werkzeugkiste ist.",
   "solved-both": "Geschafft! Dein Programm löst beide Rätsel.",
-  "all-done": "Das war die letzte Aufgabe der Werkstatt.",
+  "all-done": "Das war die letzte Aufgabe dieses Wegs.",
   "scroll-hint": "Wisch die Reihe der Blöcke zur Seite, dann siehst du alle.",
   "test-ok": "gelöst",
   "test-fail": "nicht gelöst",

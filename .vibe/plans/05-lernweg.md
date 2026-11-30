@@ -195,10 +195,10 @@ Sie beschreiben Aufgaben (Lesen, Vorhersagen, Ändern, Schreiben), nicht die Nav
 ### Tasks
 
 - [x] `git switch -c increment/<NN>-<short name>` from `main`. Commit this plan on it.
-- [ ] Load skill `lernapps-cli`. Update the app as its section "Update" says. Commit the update alone and fix its
+- [x] Load skill `lernapps-cli`. Update the app as its section "Update" says. Commit the update alone and fix its
       findings before any content. The update replaces the `lernapps-*` skills: read again those you use.
-- [ ] Load skill `lernapps-interactive` and the content guide.
-- [ ] Slice A Lernweg-Daten und Kern: src/data/lernweg.ts (Kapitel, Stufen, Aufgaben, Nebenpfad), Route lernweg als erste Route, Reihenfolge von ROUTES und „Weiter“ nach dem Lernweg, Stand je Aufgabe aus dem Browser; Tests der Daten (jede Route genau einmal) (kein Sub-Agent)
+- [x] Load skill `lernapps-interactive` and the content guide.
+- [x] Slice A Lernweg-Daten und Kern: src/data/lernweg.ts (Kapitel, Stufen, Aufgaben, Nebenpfad), Route lernweg als erste Route, Reihenfolge von ROUTES und „Weiter“ nach dem Lernweg, Stand je Aufgabe aus dem Browser; Tests der Daten (jede Route genau einmal) (kein Sub-Agent)
 - [ ] Slice B Lernweg-Seite und Kopfzeile je Aufgabe nach dem Mockup: Weiter-Karte, Streifen der 9 Kapitel, Kapitel mit Stufenspalten, Handy, Theme --page-*, hell und dunkel, 360 px (kein Sub-Agent)
 - [ ] Slice C Titel vereinheitlichen (Kapitel · Stufe), Beschreibung und howto in app.yaml, Playthroughs, Inhaltsleitfaden, arc42; Prüfer (Lernende, fachlich), PR (kein Sub-Agent)
 <!-- tasks: slices (3 added): one per competency, as written in Plan -->

@@ -1,5 +1,6 @@
 // The built-in collection (way B): one challenge per route of src/app.yaml, in its order, and the model solutions
 // and model predictions (only for the playthroughs and tests, never sent to a learner).
+import { ORDER, OVERVIEW } from "./lernweg.ts";
 import type { Challenge } from "../core/challenge.ts";
 import type { Program } from "../core/ir.ts";
 import type { Prediction } from "../core/prediction.ts";
@@ -148,7 +149,8 @@ const list = [
   h9,
 ] as unknown as Challenge[];
 
-export const ROUTES: readonly string[] = list.map((c) => c.id);
+/** The routes: the overview first, then the tasks in the order of the learning path (`lernweg.ts`). */
+export const ROUTES: readonly string[] = [OVERVIEW, ...ORDER];
 export const BUILT_IN: Readonly<Record<string, Challenge>> = Object.fromEntries(list.map((c) => [c.id, c]));
 export const SOLUTIONS: Readonly<Record<string, Program>> = {
   "labyrinth-1": s1 as Program,

@@ -1,4 +1,4 @@
-// source: 20698cf430b776ec
+// source: e97177f42bfb4425
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -4099,7 +4099,7 @@ var de_default = {
     "Eine Lösung der Welt html ist eine JSON-Datei { html, css, doms }: der Code und für jedes Rätsel das DOM der Vorschau, so wie der Browser es berechnet.",
   "problem-solution-block": "Die Musterlösung benutzt den Block „{name}“, der nicht in der Werkzeugkiste ist.",
   "solved-both": "Geschafft! Dein Programm löst beide Rätsel.",
-  "all-done": "Das war die letzte Aufgabe der Werkstatt.",
+  "all-done": "Das war die letzte Aufgabe dieses Wegs.",
   "scroll-hint": "Wisch die Reihe der Blöcke zur Seite, dann siehst du alle.",
   "test-ok": "gelöst",
   "test-fail": "nicht gelöst",
@@ -4878,7 +4878,7 @@ var en_default = {
     "A solution of the world html is a JSON file { html, css, doms }: the code and, for each puzzle, the DOM of the preview as the browser computes it.",
   "problem-solution-block": "The model solution uses the block “{name}”, which is not in the toolbox.",
   "solved-both": "Done! Your program solves both puzzles.",
-  "all-done": "That was the last task of the workshop.",
+  "all-done": "That was the last task of this path.",
   "scroll-hint": "Swipe the row of blocks sideways to see them all.",
   "test-ok": "solved",
   "test-fail": "not solved",
