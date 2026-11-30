@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+  <!-- Saft, Piktogramm der Programmierwerkstatt (lernapps.net/coding), CC BY 4.0 -->
+  <line x1="38" y1="4" x2="34" y2="22" stroke="#d9381e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M16 16 H48 L44 58 H20 Z" fill="#eef6fb" stroke="#1f2a44" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M18 28 H46 L44 56 H20 Z" fill="#f39c12"/>
+  <circle cx="27" cy="38" r="2" fill="#ffd27a"/><circle cx="36" cy="46" r="2.5" fill="#ffd27a"/>
+  <circle cx="13" cy="44" r="9" fill="#f7b731" stroke="#a86a00" stroke-width="2"/>
+  <path d="M13 37 V51 M6 44 H20 M8 39 L18 49 M18 39 L8 49" stroke="#ffe08a" stroke-width="1.5"/>
+</svg>
