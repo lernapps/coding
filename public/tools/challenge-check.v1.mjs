@@ -5591,4 +5591,3 @@ function inToolbox(toolbox, block) {
     (block === "variable" && (toolbox.includes("parameter") || toolbox.includes("feld")))
   );
 }
-export {};
