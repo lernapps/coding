@@ -840,7 +840,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
   margin: 0.25rem 0;
 }
 .meta {
-  color: var(--muted, #555);
+  color: var(--page-muted, #555);
 }
 .testing {
   margin: 0.5rem 0;
@@ -848,6 +848,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
   border: 2px solid #1f5fbf;
   border-radius: 0.4rem;
   background: #f3f7ff;
+  color: #1f2a44;
 }
 .testing label {
   font-weight: 700;
@@ -920,7 +921,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
   display: none;
   margin: 0;
   font-size: 0.9rem;
-  color: var(--muted, #555);
+  color: var(--page-muted, #555);
 }
 @media (max-width: 36rem) {
   .scroll-hint {

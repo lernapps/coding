@@ -188,6 +188,7 @@ text.small {
   padding: 0.5rem;
   font-family: ui-monospace, monospace;
   background: #fff;
+  color: #1f2a44;
   border: 1px solid #b9b4a5;
   border-radius: 0.4rem;
 }
@@ -207,6 +208,7 @@ text.small {
 }
 .pseudocode li.current {
   background: #fff1b8;
+  color: #1f2a44;
   outline: 2px solid #111827;
 }
 .sr-only {

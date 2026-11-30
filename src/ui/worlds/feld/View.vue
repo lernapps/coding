@@ -70,6 +70,7 @@ li {
   border: 2px solid #1f2a44;
   border-radius: 0.3rem;
   background: #fff;
+  color: #1f2a44;
   font-family: ui-monospace, monospace;
 }
 .n {
@@ -87,6 +88,7 @@ li {
 li.written {
   border-color: #8a6d00;
   background: #fff4c2;
+  color: #1f2a44;
   outline: 2px solid #8a6d00;
 }
 .goal li {
