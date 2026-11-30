@@ -62,7 +62,7 @@ export const DEFAULT_STEPS = 1000;
 /** Blocks of the workshop, in every world. */
 export const CONTROL_BLOCKS = ["wiederhole", "solange", "wenn", "wenn-sonst", "nicht"];
 /** What only the text knows (no block of its own yet): variables, calculating, comparing. */
-export const TEXT_BLOCKS = ["setze", "variable", "rechne", "vergleich", "unterprogramm", "parameter"];
+export const TEXT_BLOCKS = ["setze", "variable", "rechne", "vergleich", "unterprogramm", "parameter", "feld"];
 /** The blocks of control, in every world. */
 const CONTROL = ["wiederhole", "solange", "wenn", "wenn-sonst", "nicht"];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -229,6 +229,7 @@ export function challengeProblems(value: unknown): Problem[] {
           /^hoechstens-geaendert:[1-9]\d?$/.test(c) ||
           /^wert:[a-z_]\w*=\d+$/.test(c) ||
           (/^zaehlt-felder:[a-z_]\w*$/.test(c) && world?.id === "labyrinth") ||
+          (/^feld-(summe|maximum):[a-z_]\w*$/.test(c) && world?.id === "feld") ||
           (/^unterprogramm:[a-z_]\w*(:[0-3])?$/.test(c) && value["view"] === "text"));
       if (world !== undefined && !ok)
         p.push({ path: `checks[${i}]`, key: "problem-check", params: { name: String(c) } });
@@ -237,18 +238,21 @@ export function challengeProblems(value: unknown): Problem[] {
   if (!Array.isArray(hints) || hints.length > 3) p.push({ path: "hints", key: "problem-hints" });
   else hints.forEach((h: unknown, i: number) => p.push(...textProblems(h, `hints[${i}]`, 200)));
   const textWorld = isObject(w) && w["type"] === "html";
+  // the array world has no blocks: it is written as text (with a start program)
+  const feldWorld = isObject(w) && w["type"] === "feld";
   // html is written as text; the worlds with commands are built in blocks or written as text (not with a prediction,
   // whose program is given)
   const checksList = Array.isArray(value["checks"]) ? (value["checks"] as unknown[]) : [];
   // a trace table names lines: its program is shown as text
   const trace = isObject(value["vorhersage"]) && "tabelle" in value["vorhersage"];
-  const views = textWorld
-    ? ["text"]
-    : trace
+  const views =
+    textWorld || feldWorld
       ? ["text"]
-      : checksList.includes("vorhersage")
-        ? ["bloecke"]
-        : ["bloecke", "text"];
+      : trace
+        ? ["text"]
+        : checksList.includes("vorhersage")
+          ? ["bloecke"]
+          : ["bloecke", "text"];
   if (!views.includes(value["view"] as string)) p.push({ path: "view", key: "problem-view" });
   if (textWorld && value["start"] !== null) p.push({ path: "start", key: "problem-html-start" });
   const back = value["back"];
@@ -288,20 +292,30 @@ export function judgeRun(c: Challenge, world: World, n: number, run: Run): TestR
     const verdict = check(run.world, config);
     if (!verdict.ok) return { ok: false, why: verdict.why };
   }
-  // variables at the end of the run: "wert:name=zahl" a fixed value, "zaehlt-felder:name" the fields Kiko went
+  // variables at the end of the run: "wert:name=zahl" a fixed value, "zaehlt-felder:name" the fields Kiko went,
+  // "feld-summe:name" and "feld-maximum:name" the sum and the largest value of the array at the start
   for (const name of c.checks) {
     const fixed = /^wert:([a-z_]\w*)=(\d+)$/.exec(name);
     const fields = /^zaehlt-felder:([a-z_]\w*)$/.exec(name);
-    const variable = fixed?.[1] ?? fields?.[1];
+    const array = /^feld-(summe|maximum):([a-z_]\w*)$/.exec(name);
+    const variable = fixed?.[1] ?? fields?.[1] ?? array?.[2];
     if (variable === undefined) continue;
-    const want = fixed !== null ? Number(fixed[2]) : ((run.world as { trail?: unknown[] }).trail?.length ?? 1) - 1;
+    const werte = (config as { werte?: number[] }).werte ?? [];
+    const want =
+      fixed !== null
+        ? Number(fixed[2])
+        : array !== null
+          ? array[1] === "summe"
+            ? werte.reduce((a, b) => a + b, 0)
+            : Math.max(...werte)
+          : ((run.world as { trail?: unknown[] }).trail?.length ?? 1) - 1;
     const got = run.vars[variable];
     if (got === undefined) return { ok: false, why: { key: "fail-variable-missing", params: { name: variable } } };
     if (got !== want)
       return {
         ok: false,
         why: {
-          key: fixed !== null ? "fail-variable-value" : "fail-variable-fields",
+          key: fields !== null ? "fail-variable-fields" : "fail-variable-value",
           params: { name: variable, want, got: typeof got === "boolean" ? (got ? "True" : "False") : got },
         },
       };

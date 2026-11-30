@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "id": "feld-3",
+  "title": {
+    "de": "Das Größte",
+    "en": "The largest"
+  },
+  "task": {
+    "de": "Die Variable groesste soll am Ende die größte Zahl aus den Fächern enthalten. Am Anfang steht dort schon die Zahl aus Fach 0. 1. Geh mit einer Schleife durch alle Fächer. 2. Wenn das Fach i eine größere Zahl hat als groesste, merk dir diese Zahl in groesste: if feld[i] > groesste: Die größte Zahl liegt in jedem Rätsel woanders.",
+    "en": "The variable groesste should hold the largest number from the lockers at the end. At the start it already holds the number from locker 0. 1. Go through all lockers with a loop. 2. If locker i has a larger number than groesste, remember that number in groesste: if feld[i] > groesste: The largest number is in a different place in each puzzle."
+  },
+  "world": {
+    "type": "feld",
+    "version": 1,
+    "config": {
+      "werte": [4, 9, 2, 5]
+    }
+  },
+  "toolbox": ["feld", "setze", "variable", "rechne", "vergleich", "wiederhole", "wenn"],
+  "start": {
+    "main": [
+      {
+        "s": "set",
+        "name": "groesste",
+        "value": {
+          "e": "index",
+          "i": {
+            "e": "num",
+            "value": 0
+          }
+        }
+      }
+    ]
+  },
+  "limits": {
+    "steps": 200
+  },
+  "tests": [
+    {
+      "config": {
+        "werte": [8, 3, 1]
+      }
+    },
+    {
+      "config": {
+        "werte": [2, 6, 3, 1, 12]
+      }
+    }
+  ],
+  "checks": ["feld-maximum:groesste"],
+  "hints": [
+    {
+      "de": "Die Schleife sieht jedes Fach an: for i in range(len(feld)): – darunter prüfst du mit if, ob das Fach größer ist.",
+      "en": "The loop looks at every locker: for i in range(len(feld)): – below it you check with if whether the locker is larger."
+    },
+    {
+      "de": "Unter dem if, noch weiter eingerückt, steht die Zeile, die sich die neue größte Zahl merkt: groesste = feld[i].",
+      "en": "Below the if, indented even further, is the line that remembers the new largest number: groesste = feld[i]."
+    }
+  ],
+  "view": "text"
+}

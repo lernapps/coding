@@ -583,5 +583,17 @@
   "fail-text-def-global": "Line {line}: {fn} belongs to the main program. In the subprogram you can read {fn}, but not change it; Python would stop with an error here. Give the value to the subprogram as a parameter, or use a variable of its own with a new name.",
   "fail-text-not-param": "Line {line}: The subprogram {kw} does not know {fn}. Should {fn} be a parameter? Then write it in the brackets: def {kw}({fn}):",
   "fail-proc-empty": "Your subprogram {fn} does nothing yet. Write the commands it should carry out below it, indented.",
-  "fail-proc-param-unused": "The subprogram {fn} has the parameter {kw} but does not use it. Write {kw} where the fixed number is now, for example move({kw})."
+  "fail-proc-param-unused": "The subprogram {fn} has the parameter {kw} but does not use it. Write {kw} where the fixed number is now, for example move({kw}).",
+  "describe-feld": "Lockers. There are {count} lockers, counted from 0: {list}.",
+  "describe-feld-ziel": "Lockers. There are {count} lockers, counted from 0: {list}. At the end it should look like this: {goal}.",
+  "feld-now": "The lockers",
+  "feld-goal": "How it should look at the end",
+  "fail-index-range": "There is no locker {index}. The lockers are numbered from 0 to {max}.",
+  "fail-feld-different": "Locker {index} should hold {want} at the end, but holds {got}.",
+  "problem-feld-list": "A row of 1 to {max} whole numbers between {min} and {top}.",
+  "fail-text-feld-brackets": "Line {line}: You write a locker with square brackets: feld[0] is the first locker, feld[i] the locker with the number i.",
+  "fail-text-len": "Line {line}: This is how you ask how many lockers there are: len(feld).",
+  "help-map-feld": "The lockers are numbered from 0. feld[0] is the first locker, feld[1] the second. len(feld) says how many lockers there are. A value you write into a locker stays there.",
+  "explain-text-feld": "“feld[2]” is the value in locker 2 (counted from 0). “feld[2] = 7” puts the 7 into the locker. “len(feld)” is the number of lockers. In “for i in range(len(feld)):” i counts on by 1 each round, from 0, and you can use it as a number: feld[i].",
+  "tests-explain-feld": "This task has {count} puzzles: variants of the lockers with other numbers or another count. Your program has to solve them all. “Run” tries it in each one in turn. Use the tabs above the lockers to look at each puzzle."
 }

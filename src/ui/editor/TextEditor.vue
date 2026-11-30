@@ -78,6 +78,7 @@ const control: Record<string, string> = {
   wenn: "if …:",
   "wenn-sonst": "if …: / else:",
   nicht: "not",
+  feld: "feld[i]  len(feld)",
   setze: "name = …",
   rechne: "+  -  *",
   vergleich: "==  !=  <  >  <=  >=",

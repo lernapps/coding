@@ -1,4 +1,4 @@
-// source: e990e4f652c5a0bd
+// source: 2c8b6d8e1adbca44
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -44,7 +44,8 @@ function fitProblems(program, world, path, text = false) {
       });
   };
   const number = (e, at) => {
-    if (e.e === "num" || e.e === "var") return;
+    if (e.e === "num" || e.e === "var" || e.e === "len") return;
+    if (e.e === "index") return number(e.i, `${at}.i`);
     if (e.e === "arith") {
       number(e.a, `${at}.a`);
       return number(e.b, `${at}.b`);
@@ -95,6 +96,10 @@ function fitProblems(program, world, path, text = false) {
               : number(v, `${here}.value`);
           }
           return bad(here);
+        case "setAt":
+          if (!text) return bad(here);
+          number(s.i, `${here}.i`);
+          return number(s.value, `${here}.value`);
         case "call": {
           const proc = (program.procs ?? []).find((p) => p.name === s.name);
           if (!text || proc === void 0 || proc.params.length !== s.args.length) return bad(here, s.name);
@@ -144,6 +149,10 @@ function programProblems(value, path = "program") {
       case "var":
         if (!name(v["name"])) bad(at);
         return;
+      case "len":
+        return;
+      case "index":
+        return expr(v["i"], `${at}.i`, depth + 1);
       case "sense":
         if (!name(v["name"]) || !Array.isArray(v["args"])) return bad(at);
         v["args"].forEach((a, i) => expr(a, `${at}.args[${i}]`, depth + 1));
@@ -177,6 +186,7 @@ function programProblems(value, path = "program") {
         v["args"].forEach((a, i) => expr(a, `${at}.args[${i}]`, depth + 1));
         return;
       case "repeat":
+        if (v["counter"] !== void 0 && !name(v["counter"])) bad(`${at}.counter`);
         expr(v["times"], `${at}.times`, depth + 1);
         return block(v["body"], `${at}.body`, depth + 1);
       case "while":
@@ -189,6 +199,9 @@ function programProblems(value, path = "program") {
         return;
       case "set":
         if (!name(v["name"])) bad(at);
+        return expr(v["value"], `${at}.value`, depth + 1);
+      case "setAt":
+        expr(v["i"], `${at}.i`, depth + 1);
         return expr(v["value"], `${at}.value`, depth + 1);
       default:
         return bad(at);
@@ -229,6 +242,8 @@ function blockOf(node) {
         return "setze";
       case "call":
         return "aufruf";
+      case "setAt":
+        return "feld";
     }
   switch (node.e) {
     case "num":
@@ -240,6 +255,9 @@ function blockOf(node) {
       return "nicht";
     case "var":
       return "variable";
+    case "index":
+    case "len":
+      return "feld";
     case "and":
     case "or":
       return node.e === "and" ? "und" : "oder";
@@ -263,8 +281,12 @@ function children(node) {
         return [node.cond, ...node.then, ...(node.else ?? [])];
       case "set":
         return [node.value];
+      case "setAt":
+        return [node.i, node.value];
     }
   switch (node.e) {
+    case "index":
+      return [node.i];
     case "sense":
       return node.args;
     case "not":
@@ -469,6 +491,21 @@ function evaluate(e, run, world, config) {
       }
       return v;
     }
+    case "len":
+      return world.sense(run.world, config, "laenge", []);
+    case "index": {
+      const i = num(e.i);
+      const value = world.sense(run.world, config, "lesen", [i]);
+      if (!Number.isInteger(i) || Number.isNaN(value))
+        throw new RunError({
+          key: "fail-index-range",
+          params: {
+            index: String(i),
+            max: world.sense(run.world, config, "laenge", []) - 1,
+          },
+        });
+      return value;
+    }
     case "sense":
       if (!(e.name in world.sensors))
         throw new RunError({
@@ -532,6 +569,19 @@ function lookup(run, name) {
   }
   return run.vars[name];
 }
+/** Sets a variable: inside a subprogram its own (a parameter, or a new one), as in Python; else of the program. */
+function setVar(run, name, value) {
+  const frame = [...run.frames].reverse().find((f) => f.loop?.k === "proc");
+  if (frame?.loop?.k === "proc")
+    frame.loop = {
+      k: "proc",
+      vars: {
+        ...frame.loop.vars,
+        [name]: value,
+      },
+    };
+  else run.vars[name] = value;
+}
 var truthy = (v) => (typeof v === "boolean" ? v : v !== 0);
 /** Runs control steps up to and including the next world command; the run as it is then. */
 function advance(start, program, world, config, limit) {
@@ -565,10 +615,18 @@ function advance(start, program, world, config, limit) {
         run.steps++;
         const loop = top.loop;
         if (loop?.k === "repeat" && loop.left > 1) {
+          const round = (loop.round ?? 0) + 1;
           top.loop = {
             k: "repeat",
             left: loop.left - 1,
+            ...(loop.counter === void 0
+              ? {}
+              : {
+                  counter: loop.counter,
+                  round,
+                }),
           };
+          if (loop.counter !== void 0) setVar(run, loop.counter, round);
           top.at = 0;
         } else if (loop?.k === "while" && truthy(evaluate(loop.cond, run, world, config))) top.at = 0;
         else run.frames.pop();
@@ -588,16 +646,23 @@ function advance(start, program, world, config, limit) {
                 max: 100,
               },
             });
-          if (n >= 1 && s.body.length > 0)
+          if (n >= 1 && s.body.length > 0) {
             run.frames.push({
               body: s.body,
               at: 0,
               loop: {
                 k: "repeat",
                 left: Math.floor(n),
+                ...(s.counter === void 0
+                  ? {}
+                  : {
+                      counter: s.counter,
+                      round: 0,
+                    }),
               },
             });
-          else if (n >= 1) run.steps += Math.min(Math.floor(n), MAX_STEPS);
+            if (s.counter !== void 0) setVar(run, s.counter, 0);
+          } else if (n >= 1) run.steps += Math.min(Math.floor(n), MAX_STEPS);
           continue;
         }
         case "while":
@@ -631,16 +696,32 @@ function advance(start, program, world, config, limit) {
                 max: 1e6,
               },
             });
-          const frame = [...run.frames].reverse().find((f) => f.loop?.k === "proc");
-          if (frame?.loop?.k === "proc")
-            frame.loop = {
-              k: "proc",
-              vars: {
-                ...frame.loop.vars,
-                [s.name]: value,
+          setVar(run, s.name, value);
+          return run;
+        }
+        case "setAt": {
+          const i = Number(evaluate(s.i, run, world, config));
+          const value = Number(evaluate(s.value, run, world, config));
+          const [min, max] = world.ranges?.["schreibe"]?.[1] ?? [-1e6, 1e6];
+          if (!Number.isFinite(value) || value < min || value > max)
+            throw new RunError({
+              key: "fail-value-range",
+              params: {
+                block: "feld[…]",
+                value: String(value),
+                min,
+                max,
               },
+            });
+          const next = world.command(run.world, config, "schreibe", [i, value]);
+          run.commands++;
+          if (isFailure(next))
+            return {
+              ...run,
+              status: "crashed",
+              why: next.fail,
             };
-          else run.vars[s.name] = value;
+          run.world = next;
           return run;
         }
         case "call": {
@@ -813,7 +894,7 @@ var GERMAN = {
 };
 /** Words of Python a counter may not be named. */
 var KEYWORDS = new Set(
-  "False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print range".split(
+  "False None True and as assert async await break class continue def del elif else except finally for from feld len global if import in is lambda nonlocal not or pass raise return try while with yield print range".split(
     " ",
   ),
 );
@@ -834,6 +915,7 @@ function print(program, l) {
   const taken = /* @__PURE__ */ new Set();
   const collect = (e) => {
     if (e.e === "var") taken.add(e.name);
+    if (e.e === "index") collect(e.i);
     if ("a" in e) collect(e.a);
     if ("b" in e) collect(e.b);
   };
@@ -841,8 +923,15 @@ function print(program, l) {
     stmts.forEach((s) => {
       if (s.s === "set") taken.add(s.name);
       if (s.s === "set") collect(s.value);
+      if (s.s === "setAt") {
+        collect(s.i);
+        collect(s.value);
+      }
       if (s.s === "cmd" || s.s === "call") s.args.forEach(collect);
-      if (s.s === "repeat") collect(s.times);
+      if (s.s === "repeat") {
+        collect(s.times);
+        if (s.counter !== void 0) taken.add(s.counter);
+      }
       if (s.s === "while" || s.s === "if") collect(s.cond);
       if (s.s === "repeat" || s.s === "while") scan(s.body);
       if (s.s === "if") {
@@ -863,6 +952,10 @@ function print(program, l) {
         return String(e.value);
       case "var":
         return e.name;
+      case "index":
+        return `feld[${expr(e.i)}]`;
+      case "len":
+        return "len(feld)";
       case "arith": {
         if (e.op === "-" && e.a.e === "num" && e.a.value === 0 && !(e.b.e === "num" && e.b.value === 0)) {
           const inner = expr(e.b);
@@ -895,7 +988,7 @@ function print(program, l) {
     for (const s of stmts)
       switch (s.s) {
         case "repeat":
-          out.push(`${pad}for ${vars[loops] ?? `i${loops}`} in range(${expr(s.times)}):`);
+          out.push(`${pad}for ${s.counter ?? vars[loops] ?? `i${loops}`} in range(${expr(s.times)}):`);
           body(s.body, depth + 1, loops + 1);
           break;
         case "while":
@@ -918,6 +1011,9 @@ function print(program, l) {
           break;
         case "call":
           out.push(`${pad}${s.name}(${s.args.map((a) => expr(a)).join(", ")})`);
+          break;
+        case "setAt":
+          out.push(`${pad}feld[${expr(s.i)}] = ${expr(s.value)}`);
           break;
         default:
           out.push(`${pad}# ?`);
@@ -1064,6 +1160,7 @@ function parse$1(text, v) {
           times,
           body: inner(line),
           id,
+          ...(v.toolbox.includes("feld") ? { counter } : {}),
         };
       }
       if (/^while\b/.test(t)) {
@@ -1147,6 +1244,35 @@ function parse$1(text, v) {
       if (/^elif\b/.test(t)) fail(line.n, "fail-text-elif");
       if (/^else\b/.test(t)) fail(line.n, before.at(-1)?.s === "if" ? "fail-text-else-indent" : "fail-text-else");
       if (t === "pass") return null;
+      const put = /^feld\s*\[(.+)\]\s*(\+=|-=|\*=|=)(?!=)\s*(.*)$/.exec(t);
+      if (put !== null) {
+        allow(line.n, "feld", "feld[…]");
+        if ((put[3] ?? "") === "") fail(line.n, "fail-text-number-expected");
+        const i = expression(put[1] ?? "", line.n, "number");
+        const value = expression(put[3] ?? "", line.n, "number");
+        if (put[2] === "=")
+          return {
+            s: "setAt",
+            i,
+            value,
+            id,
+          };
+        allow(line.n, "rechne", put[2] ?? "");
+        return {
+          s: "setAt",
+          i,
+          value: {
+            e: "arith",
+            op: put[2] === "+=" ? "+" : put[2] === "-=" ? "-" : "*",
+            a: {
+              e: "index",
+              i,
+            },
+            b: value,
+          },
+          id,
+        };
+      }
       const set = /^([\p{L}_][\p{L}\p{N}_]*)\s*(\+=|-=|\*=|=)(?!=)\s*(.*)$/u.exec(t);
       if (set !== null) {
         allow(line.n, "setze", "=");
@@ -1457,11 +1583,35 @@ function parse$1(text, v) {
             kw: GERMAN[t] ?? "",
           });
         if (t === "True" || t === "False") return fail(n, "fail-text-true");
+        if (t === "feld") {
+          allow(n, "feld", "feld[…]");
+          if (tokens[k] !== "[") return fail(n, "fail-text-feld-brackets");
+          k++;
+          const i = number(or());
+          if (tokens[k++] !== "]") return fail(n, "fail-text-feld-brackets");
+          return {
+            e: "index",
+            i,
+          };
+        }
+        if (t === "len") {
+          allow(n, "feld", "len(feld)");
+          if (tokens[k] !== "(" || tokens[k + 1] !== "feld" || tokens[k + 2] !== ")") return fail(n, "fail-text-len");
+          k += 3;
+          return { e: "len" };
+        }
         const joined = `${t}_${tokens[k] ?? ""}`;
         if (/^[A-Za-z]+$/.test(tokens[k] ?? "") && irOf(joined) !== void 0)
           return fail(n, "fail-text-underscore", { fn: joined });
         const ir = irOf(t);
-        if (counters.has(t)) return fail(n, "fail-text-counter-use", { fn: t });
+        if (counters.has(t)) {
+          if (v.toolbox.includes("feld"))
+            return {
+              e: "var",
+              name: t,
+            };
+          return fail(n, "fail-text-counter-use", { fn: t });
+        }
         if (ir === void 0 && tokens[k] !== "(" && (v.toolbox.includes("variable") || params.includes(t))) {
           if (KEYWORDS.has(t))
             return fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
@@ -1527,7 +1677,7 @@ function withLines(program, v) {
     ...Object.keys(v.commands),
     ...Object.keys(v.sensors),
     ...["wiederhole", "solange", "wenn", "wenn-sonst", "nicht", "setze", "variable", "rechne", "vergleich"],
-    ...["unterprogramm", "parameter"],
+    ...["unterprogramm", "parameter", "feld"],
   ];
   const r = parse$1(print(program, "de"), {
     ...v,
@@ -1535,6 +1685,116 @@ function withLines(program, v) {
   });
   return "program" in r ? r.program : program;
 }
+var VALUE_RANGE = [-999, 999];
+var list = (v) => Array.isArray(v) && v.length >= 1 && v.length <= 12 && v.every((x) => isInt(x, ...VALUE_RANGE));
+var feld = {
+  id: "feld",
+  version: 1,
+  configProblems(config, path) {
+    if (!isObject(config))
+      return [
+        {
+          path,
+          key: "problem-config",
+        },
+      ];
+    const problems = [];
+    for (const key of Object.keys(config))
+      if (key !== "werte" && key !== "ziel")
+        problems.push({
+          path: `${path}.${key}`,
+          key: "problem-unknown-field",
+        });
+    for (const key of ["werte", "ziel"])
+      if ((key === "werte" || config[key] !== void 0) && !list(config[key]))
+        problems.push({
+          path: `${path}.${key}`,
+          key: "problem-feld-list",
+          params: {
+            max: 12,
+            min: VALUE_RANGE[0],
+            top: VALUE_RANGE[1],
+          },
+        });
+    return problems;
+  },
+  commands: {},
+  sensors: {},
+  /** Index and value of `schreibe` (the index is checked by the world, with a message of its own). */
+  ranges: { schreibe: [[0, 11], VALUE_RANGE] },
+  checks: {
+    "feld-gleich": (s, c) => {
+      const want = c.ziel ?? [];
+      const i = want.findIndex((v, k) => s.werte[k] !== v);
+      return i < 0 && s.werte.length === want.length
+        ? { ok: true }
+        : {
+            ok: false,
+            why: {
+              key: "fail-feld-different",
+              params: {
+                index: Math.max(i, 0),
+                want: want[Math.max(i, 0)] ?? 0,
+                got: s.werte[Math.max(i, 0)] ?? 0,
+              },
+            },
+          };
+    },
+  },
+  start: (c) => ({
+    werte: [...c.werte],
+    geschrieben: -1,
+  }),
+  command(s, _c, name, args) {
+    const [i, value] = args;
+    if (name !== "schreibe" || i === void 0 || value === void 0)
+      return {
+        fail: {
+          key: "fail-unknown-block",
+          params: { name },
+        },
+      };
+    if (!Number.isInteger(i) || i < 0 || i >= s.werte.length)
+      return {
+        fail: {
+          key: "fail-index-range",
+          params: {
+            index: String(i),
+            max: s.werte.length - 1,
+          },
+        },
+      };
+    return {
+      werte: s.werte.map((v, k) => (k === i ? value : v)),
+      geschrieben: i,
+    };
+  },
+  /** `lesen(i)`: the value, or NaN when there is no locker i; `laenge()`: how many lockers. */
+  sense(s, _c, name, args) {
+    if (name === "laenge") return s.werte.length;
+    const i = args[0] ?? -1;
+    return Number.isInteger(i) && i >= 0 && i < s.werte.length ? (s.werte[i] ?? NaN) : NaN;
+  },
+  describe: (s, c) => {
+    const say = (w) => w.map((v, i) => `${i}: ${v}`).join(", ");
+    return c.ziel === void 0
+      ? {
+          key: "describe-feld",
+          params: {
+            count: s.werte.length,
+            list: say(s.werte),
+          },
+        }
+      : {
+          key: "describe-feld-ziel",
+          params: {
+            count: s.werte.length,
+            list: say(s.werte),
+            goal: say(c.ziel),
+          },
+        };
+  },
+};
 // src/core/worlds/html.ts
 /** The computed styles the UI reads: what tasks of grades 7-8 ask for. */
 var STYLES = [
@@ -2222,6 +2482,7 @@ var WORLDS = {
   labyrinth: { 1: as(labyrinth) },
   turtle: { 1: as(turtle) },
   html: { 1: as(html) },
+  feld: { 1: as(feld) },
 };
 function worldOf(type, version) {
   return WORLDS[type]?.[version];
@@ -2629,7 +2890,7 @@ var MAX_LINK = 2e3;
 /** Blocks of the workshop, in every world. */
 var CONTROL_BLOCKS = ["wiederhole", "solange", "wenn", "wenn-sonst", "nicht"];
 /** What only the text knows (no block of its own yet): variables, calculating, comparing. */
-var TEXT_BLOCKS = ["setze", "variable", "rechne", "vergleich", "unterprogramm", "parameter"];
+var TEXT_BLOCKS = ["setze", "variable", "rechne", "vergleich", "unterprogramm", "parameter", "feld"];
 /** The blocks of control, in every world. */
 var CONTROL = ["wiederhole", "solange", "wenn", "wenn-sonst", "nicht"];
 var ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -2887,6 +3148,7 @@ function challengeProblems(value) {
           /^hoechstens-geaendert:[1-9]\d?$/.test(c) ||
           /^wert:[a-z_]\w*=\d+$/.test(c) ||
           (/^zaehlt-felder:[a-z_]\w*$/.test(c) && world?.id === "labyrinth") ||
+          (/^feld-(summe|maximum):[a-z_]\w*$/.test(c) && world?.id === "feld") ||
           (/^unterprogramm:[a-z_]\w*(:[0-3])?$/.test(c) && value["view"] === "text"));
       if (world !== void 0 && !ok)
         p.push({
@@ -2903,11 +3165,18 @@ function challengeProblems(value) {
     });
   else hints.forEach((h, i) => p.push(...textProblems(h, `hints[${i}]`, 200)));
   const textWorld = isObject(w) && w["type"] === "html";
+  const feldWorld = isObject(w) && w["type"] === "feld";
   const checksList = Array.isArray(value["checks"]) ? value["checks"] : [];
   const trace = isObject(value["vorhersage"]) && "tabelle" in value["vorhersage"];
   if (
     !(
-      textWorld ? ["text"] : trace ? ["text"] : checksList.includes("vorhersage") ? ["bloecke"] : ["bloecke", "text"]
+      textWorld || feldWorld
+        ? ["text"]
+        : trace
+          ? ["text"]
+          : checksList.includes("vorhersage")
+            ? ["bloecke"]
+            : ["bloecke", "text"]
     ).includes(value["view"])
   )
     p.push({
@@ -2966,9 +3235,18 @@ function judgeRun(c, world, n, run) {
   for (const name of c.checks) {
     const fixed = /^wert:([a-z_]\w*)=(\d+)$/.exec(name);
     const fields = /^zaehlt-felder:([a-z_]\w*)$/.exec(name);
-    const variable = fixed?.[1] ?? fields?.[1];
+    const array = /^feld-(summe|maximum):([a-z_]\w*)$/.exec(name);
+    const variable = fixed?.[1] ?? fields?.[1] ?? array?.[2];
     if (variable === void 0) continue;
-    const want = fixed !== null ? Number(fixed[2]) : (run.world.trail?.length ?? 1) - 1;
+    const werte = config.werte ?? [];
+    const want =
+      fixed !== null
+        ? Number(fixed[2])
+        : array !== null
+          ? array[1] === "summe"
+            ? werte.reduce((a, b) => a + b, 0)
+            : Math.max(...werte)
+          : (run.world.trail?.length ?? 1) - 1;
     const got = run.vars[variable];
     if (got === void 0)
       return {
@@ -2982,7 +3260,7 @@ function judgeRun(c, world, n, run) {
       return {
         ok: false,
         why: {
-          key: fixed !== null ? "fail-variable-value" : "fail-variable-fields",
+          key: fields !== null ? "fail-variable-fields" : "fail-variable-value",
           params: {
             name: variable,
             want,
@@ -3922,6 +4200,23 @@ var de_default = {
     "Dein Unterprogramm {fn} tut noch nichts. Schreib eingerückt darunter die Befehle, die es ausführen soll.",
   "fail-proc-param-unused":
     "Das Unterprogramm {fn} hat den Parameter {kw}, benutzt ihn aber nicht. Schreib {kw} dorthin, wo bisher die feste Zahl steht, zum Beispiel gehe({kw}).",
+  "describe-feld": "Schließfächer. Es gibt {count} Fächer, gezählt ab 0: {list}.",
+  "describe-feld-ziel":
+    "Schließfächer. Es gibt {count} Fächer, gezählt ab 0: {list}. Am Ende soll es so aussehen: {goal}.",
+  "feld-now": "Die Fächer",
+  "feld-goal": "So soll es am Ende aussehen",
+  "fail-index-range": "Das Fach {index} gibt es nicht. Die Fächer sind von 0 bis {max} nummeriert.",
+  "fail-feld-different": "Fach {index} soll am Ende {want} enthalten, enthält aber {got}.",
+  "problem-feld-list": "Eine Reihe von 1 bis {max} ganzen Zahlen zwischen {min} und {top}.",
+  "fail-text-feld-brackets":
+    "Zeile {line}: Ein Fach schreibst du mit eckigen Klammern: feld[0] ist das erste Fach, feld[i] das Fach mit der Nummer i.",
+  "fail-text-len": "Zeile {line}: So fragst du, wie viele Fächer es gibt: len(feld).",
+  "help-map-feld":
+    "Die Fächer sind von 0 an nummeriert. feld[0] ist das erste Fach, feld[1] das zweite. len(feld) sagt, wie viele Fächer es gibt. Ein Wert, den du in ein Fach schreibst, bleibt dort.",
+  "explain-text-feld":
+    "„feld[2]“ ist der Wert im Fach 2 (gezählt ab 0). „feld[2] = 7“ legt die 7 in das Fach. „len(feld)“ ist die Zahl der Fächer. Bei „for i in range(len(feld)):“ zählt i bei jeder Runde um 1 weiter, von 0 an, und du kannst es als Nummer benutzen: feld[i].",
+  "tests-explain-feld":
+    "Diese Aufgabe hat {count} Rätsel: Varianten der Fächer mit anderen Zahlen oder anderer Anzahl. Dein Programm muss alle lösen. „Start“ probiert es in allen nacheinander aus. Mit den Reitern über den Fächern schaust du dir jedes Rätsel an.",
 };
 var en_default = {
   app: "Coding workshop",
@@ -4662,6 +4957,23 @@ var en_default = {
     "Your subprogram {fn} does nothing yet. Write the commands it should carry out below it, indented.",
   "fail-proc-param-unused":
     "The subprogram {fn} has the parameter {kw} but does not use it. Write {kw} where the fixed number is now, for example move({kw}).",
+  "describe-feld": "Lockers. There are {count} lockers, counted from 0: {list}.",
+  "describe-feld-ziel":
+    "Lockers. There are {count} lockers, counted from 0: {list}. At the end it should look like this: {goal}.",
+  "feld-now": "The lockers",
+  "feld-goal": "How it should look at the end",
+  "fail-index-range": "There is no locker {index}. The lockers are numbered from 0 to {max}.",
+  "fail-feld-different": "Locker {index} should hold {want} at the end, but holds {got}.",
+  "problem-feld-list": "A row of 1 to {max} whole numbers between {min} and {top}.",
+  "fail-text-feld-brackets":
+    "Line {line}: You write a locker with square brackets: feld[0] is the first locker, feld[i] the locker with the number i.",
+  "fail-text-len": "Line {line}: This is how you ask how many lockers there are: len(feld).",
+  "help-map-feld":
+    "The lockers are numbered from 0. feld[0] is the first locker, feld[1] the second. len(feld) says how many lockers there are. A value you write into a locker stays there.",
+  "explain-text-feld":
+    "“feld[2]” is the value in locker 2 (counted from 0). “feld[2] = 7” puts the 7 into the locker. “len(feld)” is the number of lockers. In “for i in range(len(feld)):” i counts on by 1 each round, from 0, and you can use it as a number: feld[i].",
+  "tests-explain-feld":
+    "This task has {count} puzzles: variants of the lockers with other numbers or another count. Your program has to solve them all. “Run” tries it in each one in turn. Use the tabs above the lockers to look at each puzzle.",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";

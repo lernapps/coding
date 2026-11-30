@@ -49,6 +49,8 @@ competencies:
     en: I can write parts of a program that come up often as a subprogram and call it.
   - de: Ich kann einem Unterprogramm über Parameter Werte übergeben, sodass es je nach Wert etwas anderes tut.
     en: I can pass values to a subprogram through parameters, so that it does something different depending on the value.
+  - de: Ich kann Werte in einem Feld (Array) speichern, sie über die Nummer eines Fachs lesen und schreiben und mit einer Schleife alle Fächer durchgehen.
+    en: I can store values in an array, read and write them by the number of a locker, and go through all lockers with a loop.
   - de: Ich kann mit gezielt gewählten Testfällen prüfen, ob ein Programm eine Aufgabe richtig löst.
     en: I can check with purposefully chosen test cases whether a program solves a task correctly.
   - de: Ich kann Syntaxfehler in einem Quelltext finden, Fehlermeldungen deuten und die Fehler beheben.
@@ -125,6 +127,14 @@ routes:
     title: { de: "Unterprogramme 2: Quadrate wachsen", en: "Subprograms 2: Growing squares" }
   - id: parameter-2
     title: { de: "Unterprogramme 3: Gänge mit Länge", en: "Subprograms 3: Corridors with a length" }
+  - id: feld-1
+    title: { de: "Felder 1: Fächer füllen", en: "Arrays 1: Filling lockers" }
+  - id: feld-2
+    title: { de: "Felder 2: Die Summe", en: "Arrays 2: The sum" }
+  - id: feld-3
+    title: { de: "Felder 3: Das Größte", en: "Arrays 3: The largest" }
+  - id: feld-4
+    title: { de: "Felder 4: Tauschen", en: "Arrays 4: Swapping" }
   - id: testen-1
     title: { de: "Testen 1: Welches Labyrinth zeigt den Fehler?", en: "Testing 1: Which maze shows the mistake?" }
   - id: testen-2

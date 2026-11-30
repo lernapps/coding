@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Ein typischer Fehler: Die Zahl aus Fach 0 geht verloren, weil sie nicht gemerkt wird. Beide Fächer enthalten danach
+# dieselbe Zahl.
+seed: 1
+route: feld-4
+steps:
+  - inputs:
+      [
+        { kind: action, name: text, value: "feld[0] = feld[len(feld) - 1]\nfeld[len(feld) - 1] = feld[0]\n" },
+        { kind: action, name: start },
+      ]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict:
+          { ok: false, test: 1, why: { "key": "fail-feld-different", "params": { "index": 3, "want": 1, "got": 4 } } },
+      }
+    announce: "Rätsel 1: Fach 3 soll am Ende 1 enthalten, enthält aber 4."

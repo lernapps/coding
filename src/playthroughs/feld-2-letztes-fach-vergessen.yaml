@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Ein typischer Fehler: Die Schleife hört ein Fach zu früh auf. Die Summe ist zu klein; die Rückmeldung nennt Soll und Ist.
+seed: 1
+route: feld-2
+steps:
+  - inputs:
+      [
+        { kind: action, name: text, value: "summe = 0\nfor i in range(len(feld) - 1):\n    summe = summe + feld[i]\n" },
+        { kind: action, name: start },
+      ]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict:
+          {
+            ok: false,
+            test: 1,
+            why: { "key": "fail-variable-value", "params": { "name": "summe", "want": 16, "got": 10 } },
+          },
+      }
+    announce: "Rätsel 1: Am Ende ist summe = 10. Richtig wäre 16."

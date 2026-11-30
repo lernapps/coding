@@ -456,9 +456,18 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
         </p>
         <p v-if="tests > 1 && c.world.type !== 'html'">
           {{
-            t(testing ? "tests-explain-testing" : predicting ? "tests-explain-predict" : "tests-explain", {
-              count: tests,
-            })
+            t(
+              testing
+                ? "tests-explain-testing"
+                : predicting
+                  ? "tests-explain-predict"
+                  : c.world.type === "feld"
+                    ? "tests-explain-feld"
+                    : "tests-explain",
+              {
+                count: tests,
+              },
+            )
           }}
         </p>
         <details v-if="c.world.type !== 'html'" class="help" :open="firstOfWorld || predicting || testing">
@@ -493,7 +502,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
           </ul>
           <ul v-else>
             <li>{{ t(c.view === "text" ? "help-text" : "help-blocks") }}</li>
-            <li>{{ t("help-robot") }}</li>
+            <li v-if="c.world.type !== 'feld'">{{ t("help-robot") }}</li>
             <li>{{ t(`help-map-${c.world.type}` as Key) }}</li>
             <li v-if="c.vorlage !== undefined">{{ t(`help-template-${c.vorlage.ansicht}` as Key) }}</li>
             <li v-if="(c.ansichten ?? []).length > 0">{{ t("help-views") }}</li>
@@ -615,6 +624,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
               :state="worldState"
               :crashed="state.run?.status === 'crashed'"
               :label="description"
+              :lang="lang"
               :still="still"
               :predicted="
                 predicting && !choosing && !tracing && c.world.type === 'labyrinth' ? predictedWay : undefined

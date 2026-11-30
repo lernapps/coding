@@ -35,7 +35,7 @@ const GERMAN: Readonly<Record<string, string>> = {
 /** Words of Python a counter may not be named. */
 const KEYWORDS = new Set(
   (
-    "False None True and as assert async await break class continue def del elif else except finally for from " +
+    "False None True and as assert async await break class continue def del elif else except finally for from feld len " +
     "global if import in is lambda nonlocal not or pass raise return try while with yield print range"
   ).split(" "),
 );
@@ -76,6 +76,7 @@ export function print(program: Program, l: string): string {
   const taken = new Set<string>();
   const collect = (e: Expr): void => {
     if (e.e === "var") taken.add(e.name);
+    if (e.e === "index") collect(e.i);
     if ("a" in e) collect(e.a);
     if ("b" in e) collect(e.b);
   };
@@ -83,8 +84,15 @@ export function print(program: Program, l: string): string {
     stmts.forEach((s) => {
       if (s.s === "set") taken.add(s.name);
       if (s.s === "set") collect(s.value);
+      if (s.s === "setAt") {
+        collect(s.i);
+        collect(s.value);
+      }
       if (s.s === "cmd" || s.s === "call") s.args.forEach(collect);
-      if (s.s === "repeat") collect(s.times);
+      if (s.s === "repeat") {
+        collect(s.times);
+        if (s.counter !== undefined) taken.add(s.counter);
+      }
       if (s.s === "while" || s.s === "if") collect(s.cond);
       if (s.s === "repeat" || s.s === "while") scan(s.body);
       if (s.s === "if") {
@@ -105,6 +113,10 @@ export function print(program: Program, l: string): string {
         return String(e.value);
       case "var":
         return e.name;
+      case "index":
+        return `feld[${expr(e.i)}]`;
+      case "len":
+        return "len(feld)";
       case "arith": {
         // 0 - x is written -x (the IR has no minus of its own)
         if (e.op === "-" && e.a.e === "num" && e.a.value === 0 && !(e.b.e === "num" && e.b.value === 0)) {
@@ -141,7 +153,7 @@ export function print(program: Program, l: string): string {
     for (const s of stmts)
       switch (s.s) {
         case "repeat":
-          out.push(`${pad}for ${vars[loops] ?? `i${loops}`} in range(${expr(s.times)}):`);
+          out.push(`${pad}for ${s.counter ?? vars[loops] ?? `i${loops}`} in range(${expr(s.times)}):`);
           body(s.body, depth + 1, loops + 1);
           break;
         case "while":
@@ -164,6 +176,9 @@ export function print(program: Program, l: string): string {
           break;
         case "call":
           out.push(`${pad}${s.name}(${s.args.map((a) => expr(a)).join(", ")})`);
+          break;
+        case "setAt":
+          out.push(`${pad}feld[${expr(s.i)}] = ${expr(s.value)}`);
           break;
         default:
           out.push(`${pad}# ?`);
@@ -312,7 +327,14 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
         const times = expression(m?.[2] ?? "", line.n, "number");
         if (times.e === "num" && (times.value < 1 || times.value > MAX_REPEAT))
           fail(line.n, "fail-text-times", { max: MAX_REPEAT });
-        return { s: "repeat", times, body: inner(line), id };
+        // a task with the array reads the counter (feld[i]); the others do not give it a value
+        return {
+          s: "repeat",
+          times,
+          body: inner(line),
+          id,
+          ...(v.toolbox.includes("feld") ? { counter } : {}),
+        };
       }
       if (/^while\b/.test(t)) {
         allow(line.n, "solange", "while");
@@ -377,6 +399,18 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
       if (/^elif\b/.test(t)) fail(line.n, "fail-text-elif");
       if (/^else\b/.test(t)) fail(line.n, before.at(-1)?.s === "if" ? "fail-text-else-indent" : "fail-text-else");
       if (t === "pass") return null;
+      // feld[i] = value, or feld[i] += value
+      const put = /^feld\s*\[(.+)\]\s*(\+=|-=|\*=|=)(?!=)\s*(.*)$/.exec(t);
+      if (put !== null) {
+        allow(line.n, "feld", "feld[…]");
+        if ((put[3] ?? "") === "") fail(line.n, "fail-text-number-expected");
+        const i = expression(put[1] ?? "", line.n, "number");
+        const value = expression(put[3] ?? "", line.n, "number");
+        if (put[2] === "=") return { s: "setAt", i, value, id };
+        allow(line.n, "rechne", put[2] ?? "");
+        const op = put[2] === "+=" ? "+" : put[2] === "-=" ? "-" : "*";
+        return { s: "setAt", i, value: { e: "arith", op, a: { e: "index", i }, b: value }, id };
+      }
       // an assignment: name = value, or name += value / name -= value
       const set = /^([\p{L}_][\p{L}\p{N}_]*)\s*(\+=|-=|\*=|=)(?!=)\s*(.*)$/u.exec(t);
       if (set !== null) {
@@ -605,12 +639,29 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
           return fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
         if (GERMAN[t] !== undefined) return fail(n, "fail-text-german", { fn: t, kw: GERMAN[t] ?? "" });
         if (t === "True" || t === "False") return fail(n, "fail-text-true");
+        if (t === "feld") {
+          allow(n, "feld", "feld[…]");
+          if (tokens[k] !== "[") return fail(n, "fail-text-feld-brackets");
+          k++;
+          const i = number(or());
+          if (tokens[k++] !== "]") return fail(n, "fail-text-feld-brackets");
+          return { e: "index", i };
+        }
+        if (t === "len") {
+          allow(n, "feld", "len(feld)");
+          if (tokens[k] !== "(" || tokens[k + 1] !== "feld" || tokens[k + 2] !== ")") return fail(n, "fail-text-len");
+          k += 3;
+          return { e: "len" };
+        }
         const joined = `${t}_${tokens[k] ?? ""}`;
         if (/^[A-Za-z]+$/.test(tokens[k] ?? "") && irOf(joined) !== undefined)
           return fail(n, "fail-text-underscore", { fn: joined });
         const ir = irOf(t);
         // a name without brackets that is no command: a variable
-        if (counters.has(t)) return fail(n, "fail-text-counter-use", { fn: t });
+        if (counters.has(t)) {
+          if (v.toolbox.includes("feld")) return { e: "var", name: t };
+          return fail(n, "fail-text-counter-use", { fn: t });
+        }
         if (ir === undefined && tokens[k] !== "(" && (v.toolbox.includes("variable") || params.includes(t))) {
           if (KEYWORDS.has(t))
             return fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
@@ -660,7 +711,7 @@ export function withLines(program: Program, v: Omit<Vocabulary, "toolbox">): Pro
     ...Object.keys(v.commands),
     ...Object.keys(v.sensors),
     ...["wiederhole", "solange", "wenn", "wenn-sonst", "nicht", "setze", "variable", "rechne", "vergleich"],
-    ...["unterprogramm", "parameter"],
+    ...["unterprogramm", "parameter", "feld"],
   ];
   const r = parse(print(program, "de"), { ...v, toolbox });
   return "program" in r ? r.program : program;

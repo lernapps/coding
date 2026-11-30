@@ -583,5 +583,17 @@
   "fail-text-def-global": "Zeile {line}: {fn} gehört dem Hauptprogramm. Im Unterprogramm kannst du {fn} lesen, aber nicht ändern; Python würde hier mit einem Fehler anhalten. Gib dem Unterprogramm den Wert als Parameter, oder nimm im Unterprogramm eine eigene Variable mit neuem Namen.",
   "fail-text-not-param": "Zeile {line}: {fn} kennt das Unterprogramm {kw} nicht. Soll {fn} ein Parameter sein? Dann schreib es in die Klammer: def {kw}({fn}):",
   "fail-proc-empty": "Dein Unterprogramm {fn} tut noch nichts. Schreib eingerückt darunter die Befehle, die es ausführen soll.",
-  "fail-proc-param-unused": "Das Unterprogramm {fn} hat den Parameter {kw}, benutzt ihn aber nicht. Schreib {kw} dorthin, wo bisher die feste Zahl steht, zum Beispiel gehe({kw})."
+  "fail-proc-param-unused": "Das Unterprogramm {fn} hat den Parameter {kw}, benutzt ihn aber nicht. Schreib {kw} dorthin, wo bisher die feste Zahl steht, zum Beispiel gehe({kw}).",
+  "describe-feld": "Schließfächer. Es gibt {count} Fächer, gezählt ab 0: {list}.",
+  "describe-feld-ziel": "Schließfächer. Es gibt {count} Fächer, gezählt ab 0: {list}. Am Ende soll es so aussehen: {goal}.",
+  "feld-now": "Die Fächer",
+  "feld-goal": "So soll es am Ende aussehen",
+  "fail-index-range": "Das Fach {index} gibt es nicht. Die Fächer sind von 0 bis {max} nummeriert.",
+  "fail-feld-different": "Fach {index} soll am Ende {want} enthalten, enthält aber {got}.",
+  "problem-feld-list": "Eine Reihe von 1 bis {max} ganzen Zahlen zwischen {min} und {top}.",
+  "fail-text-feld-brackets": "Zeile {line}: Ein Fach schreibst du mit eckigen Klammern: feld[0] ist das erste Fach, feld[i] das Fach mit der Nummer i.",
+  "fail-text-len": "Zeile {line}: So fragst du, wie viele Fächer es gibt: len(feld).",
+  "help-map-feld": "Die Fächer sind von 0 an nummeriert. feld[0] ist das erste Fach, feld[1] das zweite. len(feld) sagt, wie viele Fächer es gibt. Ein Wert, den du in ein Fach schreibst, bleibt dort.",
+  "explain-text-feld": "„feld[2]“ ist der Wert im Fach 2 (gezählt ab 0). „feld[2] = 7“ legt die 7 in das Fach. „len(feld)“ ist die Zahl der Fächer. Bei „for i in range(len(feld)):“ zählt i bei jeder Runde um 1 weiter, von 0 an, und du kannst es als Nummer benutzen: feld[i].",
+  "tests-explain-feld": "Diese Aufgabe hat {count} Rätsel: Varianten der Fächer mit anderen Zahlen oder anderer Anzahl. Dein Programm muss alle lösen. „Start“ probiert es in allen nacheinander aus. Mit den Reitern über den Fächern schaust du dir jedes Rätsel an."
 }

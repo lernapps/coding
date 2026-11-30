@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "id": "feld-4",
+  "title": {
+    "de": "Tauschen",
+    "en": "Swapping"
+  },
+  "task": {
+    "de": "Das erste und das letzte Fach sollen ihre Zahlen tauschen, die anderen bleiben (zum Beispiel 1 2 3 4 wird 4 2 3 1). 1. Merk dir die Zahl aus Fach 0 in merk. 2. Leg die Zahl des letzten Fachs in Fach 0. 3. Leg merk in das letzte Fach. Das letzte Fach hat die Nummer len(feld) - 1. Ohne merk ginge eine Zahl verloren.",
+    "en": "The first and the last locker should swap their numbers, the others stay (for example 1 2 3 4 becomes 4 2 3 1). 1. Remember the number from locker 0 in merk. 2. Put the number of the last locker into locker 0. 3. Put merk into the last locker. The last locker has the number len(feld) - 1. Without merk a number would be lost."
+  },
+  "world": {
+    "type": "feld",
+    "version": 1,
+    "config": {
+      "werte": [1, 2, 3, 4],
+      "ziel": [4, 2, 3, 1]
+    }
+  },
+  "toolbox": ["feld", "setze", "variable", "rechne", "vergleich", "wiederhole", "wenn"],
+  "start": {
+    "main": [
+      {
+        "s": "set",
+        "name": "merk",
+        "value": {
+          "e": "index",
+          "i": {
+            "e": "num",
+            "value": 0
+          }
+        }
+      }
+    ]
+  },
+  "limits": {
+    "steps": 200
+  },
+  "tests": [
+    {
+      "config": {
+        "werte": [5, 8, 1],
+        "ziel": [1, 8, 5]
+      }
+    },
+    {
+      "config": {
+        "werte": [7, 0, 0, 0, 9, 2],
+        "ziel": [2, 0, 0, 0, 9, 7]
+      }
+    }
+  ],
+  "checks": ["feld-gleich"],
+  "hints": [
+    {
+      "de": "Das letzte Fach heißt feld[len(feld) - 1], denn len(feld) ist die Zahl der Fächer, und gezählt wird ab 0.",
+      "en": "The last locker is feld[len(feld) - 1], because len(feld) is the number of lockers, and counting starts at 0."
+    },
+    {
+      "de": "Schreibst du zuerst in Fach 0, ist die alte Zahl weg. Darum steht sie schon in merk. Die letzte Zeile legt merk in das letzte Fach.",
+      "en": "If you write into locker 0 first, the old number is gone. That is why it is already in merk. The last line puts merk into the last locker."
+    }
+  ],
+  "view": "text"
+}

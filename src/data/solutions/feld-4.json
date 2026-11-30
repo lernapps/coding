@@ -1,0 +1,54 @@
+{
+  "main": [
+    {
+      "s": "set",
+      "name": "merk",
+      "value": {
+        "e": "index",
+        "i": {
+          "e": "num",
+          "value": 0
+        }
+      }
+    },
+    {
+      "s": "setAt",
+      "i": {
+        "e": "num",
+        "value": 0
+      },
+      "value": {
+        "e": "index",
+        "i": {
+          "e": "arith",
+          "op": "-",
+          "a": {
+            "e": "len"
+          },
+          "b": {
+            "e": "num",
+            "value": 1
+          }
+        }
+      }
+    },
+    {
+      "s": "setAt",
+      "i": {
+        "e": "arith",
+        "op": "-",
+        "a": {
+          "e": "len"
+        },
+        "b": {
+          "e": "num",
+          "value": 1
+        }
+      },
+      "value": {
+        "e": "var",
+        "name": "merk"
+      }
+    }
+  ]
+}

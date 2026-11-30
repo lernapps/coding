@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Ein typischer Fehler: fünf Fächer einzeln gefüllt statt mit einer Schleife. Das erste Rätsel stimmt, das zweite hat
+# mehr Fächer; die Rückmeldung nennt das erste falsche Fach.
+seed: 1
+route: feld-1
+steps:
+  - inputs:
+      [
+        { kind: action, name: text, value: "feld[0] = 0\nfeld[1] = 2\nfeld[2] = 4\nfeld[3] = 6\nfeld[4] = 8\n" },
+        { kind: action, name: start },
+      ]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict:
+          { ok: false, test: 2, why: { "key": "fail-feld-different", "params": { "index": 5, "want": 10, "got": 0 } } },
+      }
+    announce: "Rätsel 2: Fach 5 soll am Ende 10 enthalten, enthält aber 0."

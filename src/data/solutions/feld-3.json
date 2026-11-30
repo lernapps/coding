@@ -1,0 +1,55 @@
+{
+  "main": [
+    {
+      "s": "set",
+      "name": "groesste",
+      "value": {
+        "e": "index",
+        "i": {
+          "e": "num",
+          "value": 0
+        }
+      }
+    },
+    {
+      "s": "repeat",
+      "times": {
+        "e": "len"
+      },
+      "body": [
+        {
+          "s": "if",
+          "cond": {
+            "e": "cmp",
+            "op": ">",
+            "a": {
+              "e": "index",
+              "i": {
+                "e": "var",
+                "name": "i"
+              }
+            },
+            "b": {
+              "e": "var",
+              "name": "groesste"
+            }
+          },
+          "then": [
+            {
+              "s": "set",
+              "name": "groesste",
+              "value": {
+                "e": "index",
+                "i": {
+                  "e": "var",
+                  "name": "i"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "counter": "i"
+    }
+  ]
+}
