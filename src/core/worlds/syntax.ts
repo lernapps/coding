@@ -100,6 +100,15 @@ export function htmlError(text: string): SyntaxError | null {
     if (quote !== null) return err(quoteAt, "fail-syntax-html-quote", { tag });
     if (j >= text.length) return err(lt, "fail-syntax-html-no-gt", { tag });
     if (!KNOWN.has(tag)) return err(lt, "fail-syntax-html-unknown", { tag });
+    // an end tag has no attributes (</a href="…"> is a parse error of the WHATWG standard: end-tag-with-attributes)
+    if (
+      closing &&
+      text
+        .slice(lt + m[0].length, j)
+        .replace(/\/\s*$/, "")
+        .trim() !== ""
+    )
+      return err(lt, "fail-syntax-html-end-attr", { tag });
     // the attributes, one after the other: name, or name="value"; a value without quotation marks (href=x) is valid
     // HTML, but here every value is quoted; a quote right after the name lacks its "="
     const attr = attributeError(text.slice(lt + m[0].length, j).replace(/\/\s*$/, ""));

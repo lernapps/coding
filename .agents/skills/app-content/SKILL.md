@@ -340,6 +340,9 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   wird. Neue Eingabefelder folgen dem (Ersteller-Hinweis).
 - Ein Ergebnis, dessen Anzahl Lernende selbst bestimmen (Reihen einer Ablaufverfolgung), meldet bei falscher Anzahl
   eine allgemeine Meldung vor dem Lauf, ohne die Zahl zu nennen (`fail-trace-count`).
+- Das Prüfskript prüft in der Welt html eine Lösung `{ html, css, doms }` (Code und das DOM der Vorschau je Rätsel, so
+  wie der Browser es berechnet, `src/data/solutions/html-n.json`); ein End-Tag mit Angaben (`</a href="…">`) meldet die
+  Syntaxprüfung (`fail-syntax-html-end-attr`).
 - Der Kern ändert sich → `npm run build:check-script`, sonst schlägt der Test des Prüfskripts fehl (auch bei geänderten
   Message-Dateien).
 - Lernende bauen von oben nach unten und legen Blöcke unter das Programm (#495): Der Editor hängt einen Block, der
