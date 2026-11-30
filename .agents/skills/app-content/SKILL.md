@@ -257,7 +257,7 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   Angenommen werden Leerzeichen, `+3`, true/wahr, false/falsch; „-“ heißt „noch kein Wert“. Kiko hält in der ersten
   Reihe mit falscher Zelle an (oder dort, wo die Zeile öfter läuft, als die Tabelle Reihen hat); `fail-trace-cell(-first)`
   nennt Reihe, Variable, Wert des Laufs und Eingabe, `fail-trace-truth` sagt bei ja/1, dass Python True/False schreibt,
-  `fail-trace-fewer`/`-more` sagen, dass eine Reihe fehlt oder zu viel ist. Der Wert des Laufs steht in der
+  `fail-trace-count` sagt schon vor dem Lauf (kein Versuch) allgemein, dass die Anzahl der Reihen nicht zu den Läufen der Zeile passt, ohne die Zahl zu nennen. Der Wert des Laufs steht in der
   Rückmeldung, weil die Kisten ihn beim Anhalten ohnehin zeigen (entschieden nach Prüfer-Hinweis). Falsche Vorhersagen
   im Test: jede Zelle ±1, Wert der Reihe davor/danach, anderer Wahrheitswert, leer, eine Reihe zu wenig oder zu viel.
   Auf schmalen Bildschirmen steht das Programm über Welt und Tabelle; die gelaufene Zeile ist ganz hinterlegt. Modellvorhersage
@@ -311,6 +311,12 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
 
 ## Rules learned from mistakes
 
+- Ein Auftrag, der etwas Neues verlangt (Tabelle ausfüllen, Testfälle wählen, Unterprogramm schreiben), nennt in
+  nummerierten Schritten, was zu tun ist und wann man „Start“ drückt, und erklärt Fachwörter dort, wo sie vorkommen
+  (Ersteller-Hinweis zu „Zwei Kisten im Blick“: „Vorhersage für die Variablen“ war aus dem Text nicht klar). Der
+  Aufgabentext hat höchstens 400 Zeichen; die Schritte stehen dann im Text, die Erklärung im Hilfe-Kasten.
+- Ein Ergebnis, dessen Anzahl Lernende selbst bestimmen (Reihen einer Ablaufverfolgung), meldet bei falscher Anzahl
+  eine allgemeine Meldung vor dem Lauf, ohne die Zahl zu nennen (`fail-trace-count`).
 - Der Kern ändert sich → `npm run build:check-script`, sonst schlägt der Test des Prüfskripts fehl (auch bei geänderten
   Message-Dateien).
 - Lernende bauen von oben nach unten und legen Blöcke unter das Programm (#495): Der Editor hängt einen Block, der
