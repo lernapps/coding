@@ -1,4 +1,4 @@
-// source: e990e4f652c5a0bd
+// source: 26e7d20821c345d2
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -3873,10 +3873,6 @@ var de_default = {
   "trace-wrong": "stimmt nicht",
   "fail-trace-truth":
     "In Reihe {row} hat {name} den Wert {want}. {name} ist ein Wahrheitswert: Python schreibt True oder False, mit großem Anfangsbuchstaben. Du hast {got} eingetragen.",
-  "fail-trace-fewer":
-    "Bis Reihe {rows} stimmt deine Tabelle. Aber die Zeile läuft danach noch einmal: Füg mit „Reihe dazu“ eine Reihe an.",
-  "fail-trace-more":
-    "Alle Werte stimmen, aber die Zeile läuft nur {rows}-mal. Deine Tabelle hat mehr Reihen: Nimm die letzte mit „Letzte Reihe weg“ weg.",
   "problem-trace-tests": "Eine Ablaufverfolgung hat genau einen Testfall.",
   "problem-text-start":
     "Das Startprogramm lässt sich als Text nicht lesen (Zeile {line}). In Text-Aufgaben muss jede Variable bei einer Art bleiben, und eine Bedingung muss eine Frage oder ein Wahrheitswert sein.",
@@ -3922,6 +3918,8 @@ var de_default = {
     "Dein Unterprogramm {fn} tut noch nichts. Schreib eingerückt darunter die Befehle, die es ausführen soll.",
   "fail-proc-param-unused":
     "Das Unterprogramm {fn} hat den Parameter {kw}, benutzt ihn aber nicht. Schreib {kw} dorthin, wo bisher die feste Zahl steht, zum Beispiel gehe({kw}).",
+  "fail-trace-count":
+    "Die Anzahl deiner Reihen passt nicht dazu, wie oft Zeile {line} läuft. Jede Reihe ist ein Lauf dieser Zeile, zum Beispiel ein Durchlauf der Schleife. Zähl nach, wie oft das ist, und stell die Reihen mit „Reihe dazu“ und „Letzte Reihe weg“ ein.",
 };
 var en_default = {
   app: "Coding workshop",
@@ -4614,10 +4612,6 @@ var en_default = {
   "trace-wrong": "is not right",
   "fail-trace-truth":
     "In row {row} {name} has the value {want}. {name} is a truth value: Python writes True or False, with a capital letter. You wrote {got}.",
-  "fail-trace-fewer":
-    "Your table is right up to row {rows}. But the line runs once more after that: add a row with “Add row”.",
-  "fail-trace-more":
-    "All values are right, but the line runs only {rows} times. Your table has more rows: take the last one away with “Remove last row”.",
   "problem-trace-tests": "A trace table has exactly one test case.",
   "problem-text-start":
     "The start program cannot be read as text (line {line}). In text tasks each variable must keep one kind, and a condition must be a question or a truth value.",
@@ -4662,6 +4656,8 @@ var en_default = {
     "Your subprogram {fn} does nothing yet. Write the commands it should carry out below it, indented.",
   "fail-proc-param-unused":
     "The subprogram {fn} has the parameter {kw} but does not use it. Write {kw} where the fixed number is now, for example move({kw}).",
+  "fail-trace-count":
+    "The number of your rows does not match how often line {line} runs. Each row is one run of that line, for example one pass of the loop. Count how often that is, and set the rows with “Add row” and “Remove last row”.",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";

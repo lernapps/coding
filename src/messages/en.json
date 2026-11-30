@@ -557,8 +557,6 @@
   "trace-cell": "Row {row}, {name}",
   "trace-wrong": "is not right",
   "fail-trace-truth": "In row {row} {name} has the value {want}. {name} is a truth value: Python writes True or False, with a capital letter. You wrote {got}.",
-  "fail-trace-fewer": "Your table is right up to row {rows}. But the line runs once more after that: add a row with “Add row”.",
-  "fail-trace-more": "All values are right, but the line runs only {rows} times. Your table has more rows: take the last one away with “Remove last row”.",
   "problem-trace-tests": "A trace table has exactly one test case.",
   "problem-text-start": "The start program cannot be read as text (line {line}). In text tasks each variable must keep one kind, and a condition must be a question or a truth value.",
   "phase-paused-trace": "Paused. The marked line has just run. The boxes under “Variables” show the values now.",
@@ -583,5 +581,6 @@
   "fail-text-def-global": "Line {line}: {fn} belongs to the main program. In the subprogram you can read {fn}, but not change it; Python would stop with an error here. Give the value to the subprogram as a parameter, or use a variable of its own with a new name.",
   "fail-text-not-param": "Line {line}: The subprogram {kw} does not know {fn}. Should {fn} be a parameter? Then write it in the brackets: def {kw}({fn}):",
   "fail-proc-empty": "Your subprogram {fn} does nothing yet. Write the commands it should carry out below it, indented.",
-  "fail-proc-param-unused": "The subprogram {fn} has the parameter {kw} but does not use it. Write {kw} where the fixed number is now, for example move({kw})."
+  "fail-proc-param-unused": "The subprogram {fn} has the parameter {kw} but does not use it. Write {kw} where the fixed number is now, for example move({kw}).",
+  "fail-trace-count": "The number of your rows does not match how often line {line} runs. Each row is one run of that line, for example one pass of the loop. Count how often that is, and set the rows with “Add row” and “Remove last row”."
 }

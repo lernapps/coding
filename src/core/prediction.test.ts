@@ -268,8 +268,17 @@ describe("every wrong prediction of the built-in tasks gets its own feedback", (
                   wrong.push({ zellen: right.map((r, k) => (k === i ? r.map((x, m) => (m === j ? v : x)) : r)) });
             }),
           );
-          // one row too few (the loop stops too early) or too many (once more)
-          wrong.push({ zellen: right.slice(0, -1) }, { zellen: [...right, right.at(-1) ?? []] });
+          // one row too few (the loop stops too early) or too many (once more): told before any run, not as a cell
+          for (const zellen of [right.slice(0, -1), [...right, right.at(-1) ?? []], [right[0] ?? []]])
+            if (zellen.length !== right.length) {
+              const verdict = missingPrediction(
+                c,
+                Array.from({ length: n }, (_, i) => (i === n - 1 ? { zellen } : null)),
+              );
+              expect(verdict?.why.key, JSON.stringify(zellen)).toBe("fail-trace-count");
+              filled(verdict?.why.key ?? "", verdict?.why.params ?? {});
+              tried++;
+            }
         } else if (c.world.type === "labyrinth" && !isViewChoice(c)) {
           const right = (PREDICTIONS[id]?.[n - 1] ?? []) as string[];
           for (let k = 1; k < right.length; k++) wrong.push(right.slice(0, k));
@@ -335,7 +344,7 @@ describe("trace table", () => {
     ).toMatchObject({
       why: { key: "fail-trace-missing", params: { row: 2, name: "schritte" } },
     });
-    expect(missingPrediction(c, [null])).toMatchObject({ why: { key: "fail-trace-missing", params: { row: 1 } } });
+    expect(missingPrediction(c, [null])).toMatchObject({ why: { key: "fail-trace-count" } });
   });
   it("names a value Python would not write as a truth value", () =>
     expect(
@@ -345,21 +354,19 @@ describe("trace table", () => {
         ["3", "False"],
       ]),
     ).toMatchObject({ ok: false, why: { key: "fail-trace-truth", params: { row: 1, name: "frei", got: "ja" } } }));
-  it("says when the line runs more often or less often than the table has rows", () => {
-    expect(
-      judge([
-        ["1", "True"],
-        ["2", "True"],
-      ]),
-    ).toMatchObject({ ok: false, why: { key: "fail-trace-fewer", params: { rows: 2 } } });
-    expect(
-      judge([
-        ["1", "True"],
-        ["2", "True"],
-        ["3", "False"],
-        ["4", "False"],
-      ]),
-    ).toMatchObject({ ok: false, why: { key: "fail-trace-more", params: { rows: 3 } } });
+  it("says before any run, and generically, that the number of rows does not match the runs of the line", () => {
+    const short = [
+      ["1", "True"],
+      ["2", "True"],
+    ];
+    expect(missingPrediction(c, [{ zellen: short }])).toMatchObject({
+      why: { key: "fail-trace-count", params: { line: 6 } },
+    });
+    expect(missingPrediction(c, [{ zellen: [...short, ["3", "False"], ["4", "False"]] }])).toMatchObject({
+      why: { key: "fail-trace-count" },
+    });
+    // the number is not told: the message is the same for too few and too many rows
+    expect(missingPrediction(c, [null])?.why).toEqual(missingPrediction(c, [{ zellen: short }])?.why);
   });
   it("changes a cell, adds a row at the end and takes the last one away", () => {
     expect(emptyTrace(c).zellen).toEqual([["", ""]]);
