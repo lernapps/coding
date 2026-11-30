@@ -15,10 +15,20 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
 
 ## Competencies
 
-- Reihenfolge der Routen (`src/app.yaml`, `src/data/index.ts`): labyrinth-1, turtle-1 (Sequenz) → labyrinth-2, turtle-2,
-  turtle-3 (Zählschleife) → labyrinth-3 (bedingte Wiederholung allein) → labyrinth-4 (einfache Verzweigung) →
-  labyrinth-5 (beides zusammen) → vorhersage-1 … (Programme lesen und voraussagen) → struktogramm-1 … ueberfuehren-2
-  (Darstellungen) → html-1 … (Webseiten).
+- **Lernweg** (`src/data/lernweg.ts`, Route `lernweg` als erste Route): Die Aufgaben stehen in 9 Kapiteln und einem
+  Nebenpfad (Webseiten), je Kapitel in bis zu drei Stufen: 1 Einstieg (fertiges Programm lesen, eine Zeile ändern),
+  2 Üben (selbst schreiben, mehrere Rätsel, ein Konzept), 3 Anwenden (zwei Konzepte zusammen, Übertragen, eine Falle).
+  Kapitel: 1 Blöcke, 2 Bedingungen, 3 Programme lesen, 4 Darstellen, 5 Programmieren im Text, 6 Variablen, 7 Testen,
+  8 Unterprogramme, 9 Felder; jedes nennt die Voraussetzung als Empfehlung (nichts ist gesperrt). Je Kapitel gilt die
+  Folge Lesen, Vorhersagen, Ändern, Schreiben. Jede Aufgabe steht genau einmal darin, mit ihrer Stufe und dem Satz „Das
+  übst du“ (de, en); ein Test prüft das und die Reihenfolge der Routen in `src/app.yaml`. Eine neue Aufgabe bekommt dort
+  ihren Platz, dann wird ihr Titel in `app.yaml` nach `routeTitle` eingetragen („6 Variablen · Stufe 2: Schritte
+  zählen“; der Test sagt, wenn er abweicht). Der Stand „gelöst“ kommt aus dem Browser des Kindes, nichts wird gesendet.
+  Die Seite nutzt nur die Farben des Themes (`--page-*`), nie Farbe allein für den Stand (Zeichen und Wort).
+- Die Routenliste im Rahmen der Plattform kennt keine Gruppen und steht über jeder Seite (auf dem Handy schiebt sie den
+  Lernweg weit nach unten); Gruppen oder Ausblenden sind ein Wunsch an die Plattform.
+- Lücken im Angebot (offen): keine Vorhersage-Aufgabe zu Text, Unterprogrammen und Feldern; Testen ohne Stufe 1;
+  Bedingungen nur mit Blöcken; Webseiten ohne Lesen vor dem Schreiben.
 - Kapitel Labyrinth (Routen `labyrinth-1` … `labyrinth-5`, Daten `src/data/challenges/labyrinth-*.json`):
   - `sequenz` – Ich kann Anweisungen in der richtigen Reihenfolge zu einer Sequenz anordnen. → `labyrinth-1`
   - `wiederholung-feste-anzahl` – Ich kann mit einer Wiederholung mit fester Anzahl Anweisungen mehrmals ausführen lassen. → `labyrinth-2`

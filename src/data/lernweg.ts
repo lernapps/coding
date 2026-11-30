@@ -39,6 +39,8 @@ export interface Chapter {
   /** The id of the chapter ("variablen"); the number is its place in the path (0 for the side path). */
   id: string;
   n: number;
+  /** The chapter's name in a title ("Variablen"). */
+  short: Words;
   title: Words;
   /** What learners can do after the chapter. */
   goal: Words;
@@ -56,6 +58,7 @@ const task = (id: string, stage: 1 | 2 | 3, de: string, en: string): PathTask =>
 export const CHAPTERS: readonly Chapter[] = [
   {
     id: "bloecke",
+    short: w("Blöcke", "Blocks"),
     n: 1,
     title: w("Blöcke: erste Schritte", "Blocks: first steps"),
     goal: w("Befehle ordnen und wiederholen.", "Put commands in order and repeat them."),
@@ -75,6 +78,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "bedingungen",
+    short: w("Bedingungen", "Conditions"),
     n: 2,
     title: w("Bedingungen", "Conditions"),
     goal: w("Wiederholen, bis etwas eintritt, und verzweigen.", "Repeat until something happens, and choose."),
@@ -92,6 +96,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "lesen",
+    short: w("Lesen", "Reading"),
     n: 3,
     title: w("Programme lesen", "Reading programs"),
     goal: w("Den Ablauf eines Programms von Hand vorhersagen.", "Predict by hand what a program does."),
@@ -119,6 +124,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "darstellen",
+    short: w("Darstellen", "Views"),
     n: 4,
     title: w("Darstellen", "Views"),
     goal: w(
@@ -164,6 +170,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "text",
+    short: w("Text", "Text"),
     n: 5,
     title: w("Programmieren im Text", "Programming in text"),
     goal: w("Python lesen, ändern und schreiben.", "Read, change and write Python."),
@@ -193,6 +200,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "variablen",
+    short: w("Variablen", "Variables"),
     n: 6,
     title: w("Variablen", "Variables"),
     goal: w(
@@ -215,6 +223,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "testen",
+    short: w("Testen", "Testing"),
     n: 7,
     title: w("Testen", "Testing"),
     goal: w("Testfälle gezielt wählen, die einen Fehler zeigen.", "Choose test cases on purpose that show a mistake."),
@@ -231,6 +240,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "unterprogramme",
+    short: w("Unterprogramme", "Subprograms"),
     n: 8,
     title: w("Unterprogramme", "Subprograms"),
     goal: w("Teile benennen und mit Parametern anpassen.", "Name parts and adapt them with parameters."),
@@ -253,6 +263,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "felder",
+    short: w("Felder", "Arrays"),
     n: 9,
     title: w("Felder", "Arrays"),
     goal: w("Werte in Fächern lesen und schreiben.", "Read and write values in lockers."),
@@ -269,6 +280,7 @@ export const CHAPTERS: readonly Chapter[] = [
 /** The side path: web pages with HTML and CSS, independent of the rest. */
 export const SIDE: Chapter = {
   id: "webseiten",
+  short: w("Webseiten", "Web pages"),
   n: 0,
   title: w("Nebenpfad: Webseiten mit HTML und CSS", "Side path: web pages with HTML and CSS"),
   goal: w(

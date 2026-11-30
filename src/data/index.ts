@@ -1,6 +1,6 @@
 // The built-in collection (way B): one challenge per route of src/app.yaml, in its order, and the model solutions
 // and model predictions (only for the playthroughs and tests, never sent to a learner).
-import { ORDER, OVERVIEW } from "./lernweg.ts";
+import { ORDER, OVERVIEW, placeOf } from "./lernweg.ts";
 import type { Challenge } from "../core/challenge.ts";
 import type { Program } from "../core/ir.ts";
 import type { Prediction } from "../core/prediction.ts";
@@ -148,6 +148,20 @@ const list = [
   h8,
   h9,
 ] as unknown as Challenge[];
+
+/**
+ * The title of a route in the list of routes, with its place in the path: "6 Variablen · Stufe 2: Schritte zählen"
+ * (the chapter's number, name and stage, then the task's own title); the overview is "Lernweg".
+ */
+export function routeTitle(id: string, lang: "de" | "en"): string | null {
+  if (id === OVERVIEW) return lang === "en" ? "Learning path" : "Lernweg";
+  const place = placeOf(id);
+  const title = BUILT_IN[id]?.title[lang] ?? BUILT_IN[id]?.title.de;
+  if (place === null || title === undefined) return null;
+  const stage = lang === "en" ? "Stage" : "Stufe";
+  const number = place.chapter.n > 0 ? `${place.chapter.n} ` : "";
+  return `${number}${place.chapter.short[lang]} · ${stage} ${place.task.stage}: ${title}`;
+}
 
 /** The routes: the overview first, then the tasks in the order of the learning path (`lernweg.ts`). */
 export const ROUTES: readonly string[] = [OVERVIEW, ...ORDER];

@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
 import { start } from "../core/index.ts";
-import { BUILT_IN, ROUTES } from "./index.ts";
+import { BUILT_IN, ROUTES, routeTitle } from "./index.ts";
 import { ALL_CHAPTERS, CHAPTERS, firstOpen, ORDER, OVERVIEW, placeOf, SIDE, whereNext } from "./lernweg.ts";
 
 describe("the learning path", () => {
@@ -53,5 +54,17 @@ describe("the learning path", () => {
     expect(start(1, OVERVIEW)).toMatchObject({ overview: true, challenge: null });
     expect(start(1, "gibt-es-nicht")).toMatchObject({ overview: true, challenge: null });
     expect(start(1, "feld-1")).toMatchObject({ overview: false, challenge: { id: "feld-1" } });
+  });
+  it("has its routes in src/app.yaml in the same order and with the titles of the path", () => {
+    const yaml = readFileSync("src/app.yaml", "utf8");
+    const found = [
+      ...yaml.matchAll(/  - id: ([a-z0-9-]+)\n    title:\s*\{\s*de: "([^"]+)",\s*en: "([^"]+)",?\s*\}/g),
+    ].map((m) => ({
+      id: m[1],
+      de: m[2],
+      en: m[3],
+    }));
+    const wanted = ROUTES.map((id) => ({ id, de: routeTitle(id, "de"), en: routeTitle(id, "en") }));
+    expect(found.filter((r) => r.id !== "autoren")).toEqual(wanted);
   });
 });
