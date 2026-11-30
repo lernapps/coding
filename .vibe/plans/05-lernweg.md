@@ -4,7 +4,7 @@
 # Archetype, as in the app's first plan. Allowed values: explainer, interactive, quiz.
 archetype: interactive
 # Current phase. Allowed values: explore, plan, code, commit.
-phase: explore
+phase: code
 # prePushFailures: failed pre-push runs of this increment, written by the hook.
 prePushFailures: 0
 # failedChecks: failed rules and runs, written by lernapps check and the hooks.
@@ -117,20 +117,21 @@ Die Stufen im Webseiten-Pfad folgen der heutigen Reihenfolge; ob sie so schwer s
 
 ### Tasks
 
-- [ ] Read the README of the archetype's template (its path is in skill `lernapps-app`): what the app can do now.
+- [x] Read the README of the archetype's template (its path is in skill `lernapps-app`): what the app can do now.
       Tell the creator what is new, if it matters for this increment.
-- [ ] Load the content guide `.agents/skills/app-content/SKILL.md` and read the earlier plans in `.vibe/plans/`: what
+- [x] Load the content guide `.agents/skills/app-content/SKILL.md` and read the earlier plans in `.vibe/plans/`: what
       the app teaches, how its content is made, what is open.
-- [ ] Interview, one topic per question, the creator's words under "Answers": which competencies, chapters or rounds,
+- [x] Interview, one topic per question, the creator's words under "Answers": which competencies, chapters or rounds,
       for which school years; hurdles and examples; the amount; any change of look and feel or of terms. No answer:
       ask once more, then write your assumption with "(guess)".
-- [ ] Load skill `lernapps-content-research`. Research what the content guide does not cover. Write under "Notes":
+- [x] (skipped: keine neuen Kompetenzen und keine neue fachliche Recherche: Kapitel und Stufen ordnen die 48 vorhandenen Aufgaben (Quellen: Leitfaden und Pläne 04-9-10)) Load skill `lernapps-content-research`. Research what the content guide does not cover. Write under "Notes":
       the new competencies by chapter with their ids, the sources you opened.
-- [ ] Write under "Notes" the didactic approach per competency and the scope (in, out, data range).
-- [ ] The increment needs a kind of content the guide does not cover (a new page structure, screen, component or kind
+- [x] Write under "Notes" the didactic approach per competency and the scope (in, out, data range).
+- [x] The increment needs a kind of content the guide does not cover (a new page structure, screen, component or kind
       of exercise): load skills `lernapps-interactive-design` and `lernapps-exercise-patterns`. Else skip this task.
-- [ ] **Checkpoint:** research. Show in plain words: the new competencies by chapter, the didactic approach, the
+- [x] **Checkpoint:** research. Show in plain words: the new competencies by chapter, the didactic approach, the
       scope, every "(guess)", the sources and what is unchecked. Stop and wait. Changes: change them, then ask again.
+      Creator: Inhalte, Kapitel und Stufen passen. … passt so, bis auf die Farben. Die bitte im lernapps.net theme. – Soll ich bauen? – ja
 
 ### Answers
 
@@ -149,21 +150,38 @@ Die Stufen im Webseiten-Pfad folgen der heutigen Reihenfolge; ob sie so schwer s
 
 ### Tasks
 
-- [ ] Load skill `lernapps-content-growth`. Add the tasks of Code as slices, one per competency, in the guide's
+- [x] Load skill `lernapps-content-growth`. Add the tasks of Code as slices, one per competency, in the guide's
       order, one call each: `npx --no -- lernapps plan add --at slices "<task>"`. Say in each which sub-agent may
       write it in parallel, if any.
-- [ ] Write "Content method": the guide's patterns, figures and components per slice. Anything new: map it as skill
+- [x] Write "Content method": the guide's patterns, figures and components per slice. Anything new: map it as skill
       `lernapps-interactive-design` says, and say why the guide's patterns do not fit.
-- [ ] Draw a sketch of each new component or interactive exercise, in `.vibe/sketches/`.
-- [ ] Show the creator, short: goal, new competencies by chapter, slices; in plain words what learners see and do and
+- [x] Draw a sketch of each new component or interactive exercise, in `.vibe/sketches/`.
+- [x] Show the creator, short: goal, new competencies by chapter, slices; in plain words what learners see and do and
       what is new. At most 2 questions.
-- [ ] **Checkpoint:** confirm the plan and the content method. Stop and wait for an explicit yes. Changes: change
+- [x] **Checkpoint:** confirm the plan and the content method. Stop and wait for an explicit yes. Changes: change
       them, then ask again.
+      Creator: ja (auf: Soll ich bauen? – mit den sechs Schritten: Daten, Lernweg-Seite, Kopfzeile, Weiter, Titel, Prüfer/PR)
 
 ### Content method
 
-<!-- One line each: the guide's patterns, figures and components used, and where; anything new, what it does and
-cannot. Something new goes into the guide in the slice that adds it. -->
+Kein neuer Inhalt, sondern eine Ordnung über den vorhandenen 48 Aufgaben. Es gibt kein Muster des Leitfadens dafür; eine
+neue Seite (Übersicht) und eine neue Kopfzeile sind Bausteine der App, keine Aufgaben. Warum die Muster nicht passen:
+Sie beschreiben Aufgaben (Lesen, Vorhersagen, Ändern, Schreiben), nicht die Navigation zwischen ihnen.
+
+- **Daten:** `src/data/lernweg.ts` hält Kapitel (Nummer, Titel, Ziel, Voraussetzung als Satz) mit Stufen (1 Einstieg, 2 Üben,
+  3 Anwenden) und den Aufgaben je Stufe, dazu den Nebenpfad. Jede Route steht genau einmal darin; ein Test prüft das.
+  `ROUTES` und „Weiter zur nächsten Aufgabe“ folgen dieser Reihenfolge. Neue Aufgaben bekommen dort ihren Platz; der
+  Inhaltsleitfaden nennt das.
+- **Kern:** Die Route `lernweg` ist die erste Route; ihr Zustand hat keine Aufgabe (nur die Ansicht). Der Stand je Aufgabe
+  kommt aus dem vorhandenen Browser-Speicher der gelösten Aufgaben, nichts wird gesendet.
+- **Oberfläche:** `Lernweg.vue` (Weiter-Karte, Streifen der 9 Kapitel, aktuelles Kapitel offen mit drei Stufenspalten,
+  andere Kapitel eingeklappt, Nebenpfad), `Laufleiste.vue` (Kopfzeile je Aufgabe: Pfad, Stufe mit Punkten, Aufgabe n von m,
+  „Das übst du“, „Danach“). Theme: `--page-*` der Plattform, hell und dunkel; Stand mit Zeichen und Wort; 44 px;
+  360 px. Einklappen mit `<details>`, Tastatur ohne Skript.
+- **Texte:** Titel „Kapitel · Stufe n: Name“; Kapitelziele und „Das übst du“ je Aufgabe als Daten, de und en.
+- **Plattform-Wunsch (nicht gebaut):** Die Routenliste im Rahmen kennt keine Gruppen und steht über jeder Seite; ein
+  Ausblenden oder Gruppieren meldet der Orchestrator an die Plattform.
+- **Skizze:** das Mockup https://claude.ai/artifact/1UMK99dGNFYENGoN1sQRRc (Lernweg-Seite Desktop und Handy, Kopfzeile).
 
 ## Code
 
@@ -180,7 +198,10 @@ cannot. Something new goes into the guide in the slice that adds it. -->
 - [ ] Load skill `lernapps-cli`. Update the app as its section "Update" says. Commit the update alone and fix its
       findings before any content. The update replaces the `lernapps-*` skills: read again those you use.
 - [ ] Load skill `lernapps-interactive` and the content guide.
-<!-- tasks: slices: one per competency, as written in Plan -->
+- [ ] Slice A Lernweg-Daten und Kern: src/data/lernweg.ts (Kapitel, Stufen, Aufgaben, Nebenpfad), Route lernweg als erste Route, Reihenfolge von ROUTES und „Weiter“ nach dem Lernweg, Stand je Aufgabe aus dem Browser; Tests der Daten (jede Route genau einmal) (kein Sub-Agent)
+- [ ] Slice B Lernweg-Seite und Kopfzeile je Aufgabe nach dem Mockup: Weiter-Karte, Streifen der 9 Kapitel, Kapitel mit Stufenspalten, Handy, Theme --page-*, hell und dunkel, 360 px (kein Sub-Agent)
+- [ ] Slice C Titel vereinheitlichen (Kapitel · Stufe), Beschreibung und howto in app.yaml, Playthroughs, Inhaltsleitfaden, arc42; Prüfer (Lernende, fachlich), PR (kein Sub-Agent)
+<!-- tasks: slices (3 added): one per competency, as written in Plan -->
 - [ ] **Checkpoint:** the pattern page, after the first slice. A slice in a pattern the app already has: show it to
       the creator and go on. A new pattern: load skill `lernapps-learner-check`, do its learner check, fix what it
       finds, then ask the creator whether the others may follow it, and wait.
