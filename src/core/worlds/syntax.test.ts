@@ -29,6 +29,10 @@ describe("HTML syntax", () => {
     expect(key(htmlError("<p\n<b>x</b>"))).toEqual(["fail-syntax-html-no-gt", 1]);
     expect(key(htmlError('<a href="x.html>Link</a>\n<p>y</p>'))).toEqual(["fail-syntax-html-quote", 1]);
     expect(key(htmlError("<img src='a.svg'></img>"))).toEqual(["fail-syntax-html-void-close", 1]);
+    // an attribute in the end tag
+    expect(key(htmlError('<p><a href="x">Link</a href="x"></p>'))).toEqual(["fail-syntax-html-end-attr", 1]);
+    expect(key(htmlError("<p>Text</p >"))).toBeNull();
+    expect(key(htmlError("<p>Text</ p>"))).not.toEqual(["fail-syntax-html-end-attr", 1]);
     expect(key(htmlError("<!-- offen\n<p>x</p>"))).toEqual(["fail-syntax-html-comment", 1]);
   });
 });

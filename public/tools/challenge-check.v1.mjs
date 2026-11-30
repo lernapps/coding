@@ -1,4 +1,4 @@
-// source: 5fe1448fde11a7d7
+// source: e6d7379ac0384d02
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -893,7 +893,7 @@ var GERMAN = {
   oder: "or",
 };
 /** Words of Python a counter may not be named. */
-var KEYWORDS = new Set(
+var KEYWORDS$1 = new Set(
   "False None True and as assert async await break class continue def del elif else except finally for from feld len global if import in is lambda nonlocal not or pass raise return try while with yield print range".split(
     " ",
   ),
@@ -1153,7 +1153,7 @@ function parse$1(text, v) {
         if (m === null) fail(line.n, "fail-text-for");
         if (splitArgs(m?.[2] ?? "").length > 1) fail(line.n, "fail-text-range-args");
         const counter = m?.[1] ?? "";
-        if (KEYWORDS.has(counter) || irOf(counter) !== void 0) fail(line.n, "fail-text-counter", { fn: counter });
+        if (KEYWORDS$1.has(counter) || irOf(counter) !== void 0) fail(line.n, "fail-text-counter", { fn: counter });
         counters.add(counter);
         const times = expression(m?.[2] ?? "", line.n, "number");
         if (times.e === "num" && (times.value < 1 || times.value > MAX_REPEAT))
@@ -1208,14 +1208,14 @@ function parse$1(text, v) {
         const m = /^([A-Za-z_]\w*)\s*\(([^()]*)\)$/.exec(head("def"));
         if (m === null) fail(line.n, "fail-text-def");
         const name = m?.[1] ?? "";
-        if (!/^[a-z_]\w*$/.test(name) || KEYWORDS.has(name) || irOf(name) !== void 0 || procs.has(name))
+        if (!/^[a-z_]\w*$/.test(name) || KEYWORDS$1.has(name) || irOf(name) !== void 0 || procs.has(name))
           fail(line.n, "fail-text-def-name", { fn: name });
         const list = (m?.[2] ?? "").trim() === "" ? [] : (m?.[2] ?? "").split(",").map((p) => p.trim());
         if (list.length > 0) allow(line.n, "parameter", "def …(…)");
         list.forEach((p) => {
           if (
             !/^[a-z_]\w*$/.test(p) ||
-            KEYWORDS.has(p) ||
+            KEYWORDS$1.has(p) ||
             irOf(p) !== void 0 ||
             p === name ||
             list.indexOf(p) !== list.lastIndexOf(p)
@@ -1284,14 +1284,14 @@ function parse$1(text, v) {
         if (
           /^[A-Za-z_]\w*$/.test(name) &&
           name !== name.toLowerCase() &&
-          !KEYWORDS.has(name) &&
+          !KEYWORDS$1.has(name) &&
           irOf(name.toLowerCase()) === void 0
         )
           fail(line.n, "fail-text-variable-lower", {
             fn: name,
             fnRight: name.toLowerCase(),
           });
-        if (!/^[a-z_]\w*$/.test(name) || KEYWORDS.has(name) || irOf(name) !== void 0 || counters.has(name))
+        if (!/^[a-z_]\w*$/.test(name) || KEYWORDS$1.has(name) || irOf(name) !== void 0 || counters.has(name))
           fail(line.n, "fail-text-variable-name", { fn: name });
         if ((set[3] ?? "") === "") fail(line.n, "fail-text-number-expected");
         if (/^(not\s+)?(True|False)$/.test((set[3] ?? "").trim())) fail(line.n, "fail-text-true-assign");
@@ -1617,7 +1617,7 @@ function parse$1(text, v) {
           return fail(n, "fail-text-counter-use", { fn: t });
         }
         if (ir === void 0 && tokens[k] !== "(" && (v.toolbox.includes("variable") || params.includes(t))) {
-          if (KEYWORDS.has(t))
+          if (KEYWORDS$1.has(t))
             return fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
           return {
             e: "var",
@@ -2010,7 +2010,7 @@ function meets(dom, e) {
 }
 /** The vocabulary of a challenge's toolbox: elements and properties it names (a reference, not blocks). */
 var ELEMENTS = ["h1", "h2", "h3", "p", "strong", "em", "ul", "ol", "li", "a", "img", "div", "span"];
-var PROPERTIES = STYLES.map((s) => s.replace(/-top/, "")).filter((v, i, a) => a.indexOf(v) === i);
+var PROPERTIES$1 = STYLES.map((s) => s.replace(/-top/, "")).filter((v, i, a) => a.indexOf(v) === i);
 var html = {
   id: "html",
   version: 1,
@@ -2081,7 +2081,7 @@ var html = {
       });
     return p;
   },
-  commands: Object.fromEntries([...ELEMENTS, ...PROPERTIES].map((w) => [w, 0])),
+  commands: Object.fromEntries([...ELEMENTS, ...PROPERTIES$1].map((w) => [w, 0])),
   sensors: {},
   checks: {
     "syntax-ok": () => ({ ok: true }),
@@ -2102,6 +2102,27 @@ var html = {
   }),
 };
 var count = (n) => 1 + n.children.reduce((sum, c) => sum + count(c), 0);
+/** A snapshot of the preview from the UI: a tree of elements; null when it is not one. */
+function domOf(value, depth = 0) {
+  if (depth > 200 || typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const v = value;
+  const str = (x) => typeof x === "string";
+  const record = (x) =>
+    typeof x === "object" && x !== null && !Array.isArray(x) && Object.values(x).every(str) ? x : null;
+  const attrs = record(v["attrs"]);
+  const style = record(v["style"]);
+  if (!str(v["tag"]) || !str(v["text"]) || attrs === null || style === null || !Array.isArray(v["children"]))
+    return null;
+  const children = v["children"].map((ch) => domOf(ch, depth + 1));
+  if (children.some((ch) => ch === null)) return null;
+  return {
+    tag: v["tag"],
+    text: v["text"],
+    attrs,
+    style,
+    children,
+  };
+}
 // src/core/worlds/labyrinth.ts
 var FACINGS = ["north", "east", "south", "west"];
 var DELTA = {
@@ -3474,6 +3495,402 @@ function templateVerdict(c, program, ran = true) {
     },
   };
 }
+// src/core/worlds/syntax.ts
+/** Elements a page of grades 7-10 uses; others are reported as unknown (a typo like <h7> or <pp>). */
+var KNOWN = new Set(
+  "html head body title meta link style h1 h2 h3 h4 h5 h6 p br hr strong em b i u s small mark sub sup q blockquote code pre kbd ul ol li dl dt dd a img figure figcaption div span header footer main nav section article aside table caption thead tbody tfoot tr th td label input button textarea select option audio video source abbr time wbr col colgroup area map details summary del ins cite dfn var samp".split(
+    " ",
+  ),
+);
+/** Elements without end tag. */
+var VOID = new Set("area base br col embed hr img input link meta source track wbr".split(" "));
+/** Elements that may not stand inside a paragraph <p>. */
+var BLOCKS = new Set(
+  "p div ul ol li h1 h2 h3 h4 h5 h6 table blockquote pre header footer main nav section article aside figure hr dl".split(
+    " ",
+  ),
+);
+/** The first error among the attributes of a tag (the text between its name and ">"), or null. */
+function attributeError(inner) {
+  const re = /\s*([^\s"'=<>/]+)(\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?|\s*(["'])/gy;
+  let m;
+  let last = "";
+  while (re.lastIndex < inner.length && (m = re.exec(inner)) !== null) {
+    if (m[4] !== void 0)
+      return {
+        key: "fail-syntax-html-equals",
+        name: last || "?",
+      };
+    last = (m[1] ?? "").toLowerCase();
+    const value = m[3];
+    if (value !== void 0 && !/^["']/.test(value))
+      return {
+        key: "fail-syntax-html-unquoted",
+        name: last,
+      };
+    if (m[0] === "") break;
+  }
+  return null;
+}
+var lineAt = (text, index) => text.slice(0, index).split("\n").length;
+/** The first syntax error of the HTML, or null. */
+function htmlError(text) {
+  const open = [];
+  const err = (index, key, params = {}) => {
+    const line = lineAt(text, index);
+    return {
+      part: "html",
+      line,
+      why: {
+        key,
+        params: {
+          line,
+          ...params,
+        },
+      },
+    };
+  };
+  let i = 0;
+  while (i < text.length) {
+    const lt = text.indexOf("<", i);
+    if (lt < 0) break;
+    if (text.startsWith("<!--", lt)) {
+      const end = text.indexOf("-->", lt + 4);
+      if (end < 0) return err(lt, "fail-syntax-html-comment");
+      i = end + 3;
+      continue;
+    }
+    if (/^<!doctype/i.test(text.slice(lt, lt + 9))) {
+      const end = text.indexOf(">", lt);
+      if (end < 0) return err(lt, "fail-syntax-html-no-gt", { tag: "!DOCTYPE" });
+      i = end + 1;
+      continue;
+    }
+    if (/^<\\[a-zA-Z]/.test(text.slice(lt, lt + 3))) return err(lt, "fail-syntax-html-backslash");
+    const m = /^<(\/?)([a-zA-Z][a-zA-Z0-9]*)/.exec(text.slice(lt));
+    if (m === null) {
+      i = lt + 1;
+      continue;
+    }
+    const closing = m[1] === "/";
+    const tag = (m[2] ?? "").toLowerCase();
+    let j = lt + m[0].length;
+    let quote = null;
+    let quoteAt = 0;
+    for (; j < text.length; j++) {
+      const ch = text[j];
+      if (quote !== null) {
+        if (ch === quote) quote = null;
+        else if (ch === "\n" || ch === "<") return err(quoteAt, "fail-syntax-html-quote", { tag });
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        quote = ch;
+        quoteAt = j;
+      } else if (ch === ">") break;
+      else if (ch === "<") return err(lt, "fail-syntax-html-no-gt", { tag });
+    }
+    if (quote !== null) return err(quoteAt, "fail-syntax-html-quote", { tag });
+    if (j >= text.length) return err(lt, "fail-syntax-html-no-gt", { tag });
+    if (!KNOWN.has(tag)) return err(lt, "fail-syntax-html-unknown", { tag });
+    if (
+      closing &&
+      text
+        .slice(lt + m[0].length, j)
+        .replace(/\/\s*$/, "")
+        .trim() !== ""
+    )
+      return err(lt, "fail-syntax-html-end-attr", { tag });
+    const attr = attributeError(text.slice(lt + m[0].length, j).replace(/\/\s*$/, ""));
+    if (attr !== null)
+      return err(lt, attr.key, {
+        tag,
+        name: attr.name,
+      });
+    const selfClosing = text[j - 1] === "/" && /[\s"'a-zA-Z0-9]/.test(text[j - 2] ?? "");
+    if (selfClosing && !closing && !VOID.has(tag)) return err(lt, "fail-syntax-html-self-closing", { tag });
+    if (closing) {
+      if (VOID.has(tag)) return err(lt, "fail-syntax-html-void-close", { tag });
+      const top = open.at(-1);
+      if (top === void 0) return err(lt, "fail-syntax-html-stray", { tag });
+      if (!open.some((o) => o.tag === tag))
+        return err(lt, "fail-syntax-html-mismatch", {
+          tag,
+          open: top.tag,
+          openLine: top.line,
+        });
+      if (top.tag !== tag)
+        return err(lt, "fail-syntax-html-nesting", {
+          tag,
+          open: top.tag,
+          openLine: top.line,
+        });
+      open.pop();
+    } else {
+      const top = open.at(-1);
+      if (top?.tag === "p" && BLOCKS.has(tag))
+        return err(lt, "fail-syntax-html-in-p", {
+          tag,
+          openLine: top.line,
+        });
+      if (tag === "li" && top?.tag !== "ul" && top?.tag !== "ol") return err(lt, "fail-syntax-html-li");
+      if (tag === "a" && open.some((o) => o.tag === "a")) return err(lt, "fail-syntax-html-a-in-a");
+      if (!VOID.has(tag) && !selfClosing)
+        open.push({
+          tag,
+          line: lineAt(text, lt),
+        });
+    }
+    if (!closing && tag === "style") {
+      const end = text.toLowerCase().indexOf("</style", j);
+      i = end < 0 ? text.length : end;
+      continue;
+    }
+    i = j + 1;
+  }
+  const last = open.at(-1);
+  if (last !== void 0) {
+    const line = last.line;
+    return {
+      part: "html",
+      line,
+      why: {
+        key: "fail-syntax-html-unclosed",
+        params: {
+          line,
+          tag: last.tag,
+        },
+      },
+    };
+  }
+  return null;
+}
+/** The first syntax error of the CSS, or null. */
+function cssError(source) {
+  const err = (index, key, params = {}) => {
+    const line = lineAt(source, index);
+    return {
+      part: "css",
+      line,
+      why: {
+        key,
+        params: {
+          line,
+          ...params,
+        },
+      },
+    };
+  };
+  let text = "";
+  for (let i = 0; i < source.length;)
+    if (source.startsWith("/*", i)) {
+      const end = source.indexOf("*/", i + 2);
+      if (end < 0) return err(i, "fail-syntax-css-comment");
+      text += source.slice(i, end + 2).replace(/[^\n]/g, " ");
+      i = end + 2;
+    } else text += source[i++];
+  const blocks = [];
+  let declAt = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"' || ch === "'") {
+      const end = text.indexOf(ch, i + 1);
+      if (end < 0 || text.slice(i, end).includes("\n")) return err(i, "fail-syntax-css-quote");
+      i = end;
+    } else if (ch === "(") {
+      const end = text.indexOf(")", i + 1);
+      if (end < 0) return err(i, "fail-syntax-css-bracket");
+      i = end;
+    } else if (ch === "{") {
+      const top = blocks.at(-1);
+      if (top?.kind === "rule") return err(top.at, "fail-syntax-css-unclosed");
+      const selector = text.slice(declAt, i).trim();
+      if (selector === "") return err(i, "fail-syntax-css-selector");
+      const at = declAt + text.slice(declAt, i).search(/\S/);
+      blocks.push({
+        kind: /^@media/i.test(selector) ? "media" : "rule",
+        at,
+      });
+      declAt = i + 1;
+    } else if (ch === "}") {
+      const top = blocks.pop();
+      if (top === void 0) return err(i, "fail-syntax-css-stray");
+      if (top.kind === "rule") {
+        const e = declaration(text, declAt, i, err);
+        if (e !== null) return e;
+      } else if (text.slice(declAt, i).trim() !== "")
+        return err(declAt + text.slice(declAt, i).search(/\S/), "fail-syntax-css-brace");
+      declAt = i + 1;
+    } else if (ch === ";") {
+      if (blocks.at(-1)?.kind !== "rule") {
+        if (text.slice(declAt, i).trim() === "") return err(i, "fail-syntax-css-stray-semicolon");
+        return err(declAt + text.slice(declAt, i).search(/\S/), "fail-syntax-css-brace");
+      }
+      const e = declaration(text, declAt, i, err);
+      if (e !== null) return e;
+      declAt = i + 1;
+    }
+  }
+  const open = blocks.at(-1);
+  if (open !== void 0) return err(open.at, "fail-syntax-css-unclosed");
+  if (text.slice(declAt).trim() !== "") return err(declAt + text.slice(declAt).search(/\S/), "fail-syntax-css-brace");
+  return null;
+}
+/** One declaration "property: value" between `from` and `to`; empty is fine (";;" or "{ }"). */
+function declaration(text, from, to, err) {
+  const raw = text.slice(from, to);
+  if (raw.trim() === "") return null;
+  const at = from + raw.search(/\S/);
+  const colon = raw.indexOf(":");
+  if (colon < 0) return err(at, "fail-syntax-css-colon", { decl: raw.trim().slice(0, 40) });
+  const property = raw.slice(0, colon).trim();
+  if (!/^(--|-)?[a-zA-Z][a-zA-Z0-9-]*$/.test(property))
+    return err(at, "fail-syntax-css-property", { property: property.slice(0, 40) });
+  const value = raw.slice(colon + 1);
+  const plain = value.replace(/"[^"]*"|'[^']*'|\([^)]*\)/g, (q) => " ".repeat(q.length));
+  const next = /\s-?[a-zA-Z][a-zA-Z-]*\s*:/.exec(plain);
+  if (next !== null)
+    return err(from + colon + 1 + plain.slice(0, next.index).trimEnd().length, "fail-syntax-css-semicolon", {
+      property,
+    });
+  if (value.trim() === "") return err(at, "fail-syntax-css-value", { property });
+  const name = property.toLowerCase();
+  if (!name.startsWith("-") && !PROPERTIES.has(name)) return err(at, "fail-syntax-css-unknown-property", { property });
+  const v = value
+    .trim()
+    .replace(/\s*!important$/i, "")
+    .toLowerCase();
+  if (COLOUR_PROPERTIES.has(name)) {
+    const word = v.split(/\s+/).find((w) => /^[a-zäöüß]+$/.test(w) && !COLOURS.has(w) && !KEYWORDS.has(w));
+    if (word !== void 0)
+      return err(at, "fail-syntax-css-colour", {
+        property,
+        value: word,
+      });
+  }
+  if (LENGTH_PROPERTIES.has(name) && /(^|\s)[1-9][0-9]*(\.[0-9]+)?(\s|$)/.test(v))
+    return err(at, "fail-syntax-css-unit", {
+      property,
+      value: v,
+    });
+  return null;
+}
+/** CSS properties a page of grades 7-10 uses; an unknown one is a typo ("colour", "align"). */
+var PROPERTIES = new Set(
+  "color background background-color background-image font font-size font-weight font-style font-family line-height letter-spacing text-align text-decoration text-decoration-line text-transform text-indent border border-top border-right border-bottom border-left border-color border-width border-style border-radius width height max-width min-width max-height min-height margin margin-top margin-right margin-bottom margin-left padding padding-top padding-right padding-bottom padding-left display list-style list-style-type float clear position top right bottom left z-index overflow opacity vertical-align white-space box-shadow text-shadow outline cursor gap flex flex-direction justify-content align-items flex-wrap grid-template-columns grid-template-areas grid-area box-sizing visibility content src transition transform".split(
+    " ",
+  ),
+);
+var COLOUR_PROPERTIES = /* @__PURE__ */ new Set(["color", "background-color", "border-color"]);
+var LENGTH_PROPERTIES = /* @__PURE__ */ new Set([
+  "font-size",
+  "width",
+  "height",
+  "margin",
+  "margin-top",
+  "margin-right",
+  "margin-bottom",
+  "margin-left",
+  "padding",
+  "padding-top",
+  "padding-right",
+  "padding-bottom",
+  "padding-left",
+  "border-width",
+  "border-radius",
+  "letter-spacing",
+]);
+var KEYWORDS = /* @__PURE__ */ new Set(["transparent", "currentcolor", "inherit", "initial", "unset"]);
+/** The colour names of CSS. */
+var COLOURS = new Set(
+  "aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen".split(
+    " ",
+  ),
+);
+/** What may stand in <head> (of the tags this workshop knows); everything else belongs into <body>. */
+var HEAD = /* @__PURE__ */ new Set(["title", "meta", "style"]);
+/**
+ * In the document mode, after `htmlError` found none: the frame of a whole document. First <!DOCTYPE html>, then
+ * <html> around everything, in it <head> and then <body> and nothing else, the title and the meta data in <head>, the
+ * content in <body>. Browsers add what is missing on their own, so only the text shows it.
+ */
+function documentError(text) {
+  const err = (index, key, params = {}) => {
+    const line = lineAt(text, Math.max(0, index));
+    return {
+      part: "html",
+      line,
+      why: {
+        key,
+        params: {
+          line,
+          ...params,
+        },
+      },
+    };
+  };
+  const blank = (c) => c.replace(/[^\n]/g, " ");
+  const plain = text
+    .replace(/<!--[\s\S]*?-->/g, blank)
+    .replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style)/gi, (_, a, b, c) => a + blank(b) + c)
+    .replace(/(<title\b[^>]*>)([\s\S]*?)(<\/title)/gi, (_, a, b, c) => a + blank(b) + c);
+  const first = plain.search(/\S/);
+  if (first < 0 || !/^<!doctype\s+html\s*>/i.test(plain.slice(first))) return err(first, "fail-syntax-doc-doctype");
+  const tags = [...plain.matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)(?:[^>"']|"[^"]*"|'[^']*')*>/g)];
+  const afterDoctype = plain.indexOf(">", first) + 1;
+  const htmlTag = tags[0];
+  if (htmlTag === void 0 || htmlTag[2]?.toLowerCase() !== "html" || htmlTag[1] === "/")
+    return err(htmlTag?.index ?? afterDoctype, "fail-syntax-doc-html");
+  if (/\S/.test(plain.slice(afterDoctype, htmlTag.index))) return err(afterDoctype, "fail-syntax-doc-html");
+  const closeAt = tags.findLastIndex((t) => t[1] === "/" && t[2]?.toLowerCase() === "html");
+  const close = tags[closeAt];
+  if (close === void 0) return err(tags.at(-1)?.index ?? text.length, "fail-syntax-doc-html-end");
+  if (/\S/.test(plain.slice((close.index ?? 0) + close[0].length)))
+    return err(close.index ?? 0, "fail-syntax-doc-after");
+  let depth = 0;
+  let part = "";
+  let headAt = htmlTag.index ?? 0;
+  let seenBody = false;
+  let titles = 0;
+  let last = (htmlTag.index ?? 0) + htmlTag[0].length;
+  const textBetween = (to) => {
+    const i = plain.slice(last, to).search(/\S/);
+    return i < 0 ? null : last + i;
+  };
+  for (const t of tags.slice(1, closeAt)) {
+    const at = t.index ?? 0;
+    const tag = (t[2] ?? "").toLowerCase();
+    const closing = t[1] === "/";
+    const loose = textBetween(at);
+    if (loose !== null && depth === 0) return err(loose, "fail-syntax-doc-text");
+    if (loose !== null && depth === 1 && part === "head") return err(loose, "fail-syntax-doc-text-head");
+    last = at + t[0].length;
+    if (tag === "html") return err(at, "fail-syntax-doc-html-twice");
+    if (depth === 0 && !closing) {
+      if (tag === "head" && part === "") [part, headAt] = ["head", at];
+      else if (tag === "body" && !seenBody) {
+        if (part === "") return err(at, "fail-syntax-doc-head");
+        [part, seenBody] = ["body", true];
+      } else if (tag === "head" || tag === "body") return err(at, "fail-syntax-doc-twice", { tag });
+      else if (HEAD.has(tag) && part === "") return err(at, "fail-syntax-doc-head");
+      else return err(at, "fail-syntax-doc-outside", { tag });
+    } else if (depth === 1 && !closing) {
+      if (part === "head" && !HEAD.has(tag)) return err(at, "fail-syntax-doc-in-head", { tag });
+      if (part === "body" && (tag === "title" || tag === "meta")) return err(at, "fail-syntax-doc-in-body", { tag });
+    }
+    if (tag === "title" && !closing && ++titles > 1) return err(at, "fail-syntax-doc-title-twice");
+    if (!VOID.has(tag) && !/\/\s*>$/.test(t[0])) depth += closing ? -1 : 1;
+  }
+  const loose = textBetween(close.index ?? 0);
+  if (loose !== null && depth === 0) return err(loose, "fail-syntax-doc-text");
+  if (part === "") return err(htmlTag.index ?? 0, "fail-syntax-doc-head");
+  if (!seenBody) return err(close.index ?? 0, "fail-syntax-doc-body");
+  if (titles === 0) return err(headAt, "fail-syntax-doc-title");
+  return null;
+}
+/** The first syntax error of both parts, HTML first; in the document mode the frame of the document too. */
+var syntaxError = (html, css, dokument = false) =>
+  htmlError(html) ?? (dokument ? documentError(html) : null) ?? cssError(css);
 var de_default = {
   app: "Programmierwerkstatt",
   "robot-name": "Kiko",
@@ -3678,6 +4095,8 @@ var de_default = {
   "word-dir-none": "nirgends",
   "copy-for": "{what} kopieren",
   "copy-missing": "Kopieren geht hier nicht. Markier den Text und kopier ihn selbst.",
+  "problem-html-solution":
+    "Eine Lösung der Welt html ist eine JSON-Datei { html, css, doms }: der Code und für jedes Rätsel das DOM der Vorschau, so wie der Browser es berechnet.",
   "problem-solution-block": "Die Musterlösung benutzt den Block „{name}“, der nicht in der Werkzeugkiste ist.",
   "solved-both": "Geschafft! Dein Programm löst beide Rätsel.",
   "all-done": "Das war die letzte Aufgabe der Werkstatt.",
@@ -3792,6 +4211,8 @@ var de_default = {
   "fail-syntax-html-no-gt": "HTML, Zeile {line}: Dem Tag <{tag} fehlt das >.",
   "fail-syntax-html-quote": "HTML, Zeile {line}: Im Tag <{tag}> fehlt ein schließendes Anführungszeichen.",
   "fail-syntax-html-unknown": "HTML, Zeile {line}: Das Tag <{tag}> kennt diese Werkstatt nicht. Ein Tippfehler?",
+  "fail-syntax-html-end-attr":
+    "HTML, Zeile {line}: Im End-Tag </{tag}> steht etwas hinter dem Namen. Ein End-Tag hat nur den Namen. Angaben wie href gehören in das Start-Tag <{tag} …>.",
   "fail-syntax-html-void-close": "HTML, Zeile {line}: <{tag}> hat kein End-Tag. Lass </{tag}> weg.",
   "fail-syntax-html-stray": "HTML, Zeile {line}: Zu </{tag}> gibt es kein offenes <{tag}>.",
   "fail-syntax-html-nesting":
@@ -4453,6 +4874,8 @@ var en_default = {
   "word-dir-none": "nowhere",
   "copy-for": "Copy {what}",
   "copy-missing": "Copying does not work here. Select the text and copy it yourself.",
+  "problem-html-solution":
+    "A solution of the world html is a JSON file { html, css, doms }: the code and, for each puzzle, the DOM of the preview as the browser computes it.",
   "problem-solution-block": "The model solution uses the block “{name}”, which is not in the toolbox.",
   "solved-both": "Done! Your program solves both puzzles.",
   "all-done": "That was the last task of the workshop.",
@@ -4566,6 +4989,8 @@ var en_default = {
   "fail-syntax-html-no-gt": "HTML, line {line}: the tag <{tag} is missing its >.",
   "fail-syntax-html-quote": "HTML, line {line}: in the tag <{tag}> a closing quotation mark is missing.",
   "fail-syntax-html-unknown": "HTML, line {line}: this workshop does not know the tag <{tag}>. A typo?",
+  "fail-syntax-html-end-attr":
+    "HTML, line {line}: In the end tag </{tag}> there is something after the name. An end tag has only the name. Details like href belong in the start tag <{tag} …>.",
   "fail-syntax-html-void-close": "HTML, line {line}: <{tag}> has no end tag. Leave out </{tag}>.",
   "fail-syntax-html-stray": "HTML, line {line}: there is no open <{tag}> for </{tag}>.",
   "fail-syntax-html-nesting":
@@ -5056,7 +5481,44 @@ function main(argv) {
   if (packed.length > 2e3) fail(t("problem-too-long", { max: MAX_LINK }));
   if (solutionFile !== void 0) {
     let solution;
-    if (/\.(py|txt)$/i.test(solutionFile)) {
+    if (challenge.world.type === "html") {
+      const bad = () => {
+        fail(`${solutionFile}: ${t("problem-html-solution")}`);
+        return 1;
+      };
+      let model;
+      try {
+        model = read(solutionFile);
+      } catch {
+        fail(`${solutionFile}: ${t("problem-json")}`);
+        return 1;
+      }
+      const c = challenge;
+      const m = model;
+      if (typeof m?.html !== "string" || typeof m.css !== "string" || !Array.isArray(m.doms)) return bad();
+      const doms = m.doms.map((d) => domOf(d));
+      if (doms.length !== testCount(c) || doms.some((d) => d === null)) return bad();
+      const cfg = c.world.config;
+      if (c.checks.includes("syntax-ok")) {
+        const error = syntaxError(m.html, m.css, cfg.dokument === true);
+        if (error !== null) fail(`${solutionFile}: ${say(error.why)}`);
+      }
+      for (let n = 1; n <= testCount(c) && ok; n++) {
+        const verdict = check(doms[n - 1], configAt(c, n).erwartet);
+        if (!verdict.ok)
+          fail(
+            `${solutionFile}: ${
+              testCount(c) > 1
+                ? t("failed-test", {
+                    n,
+                    why: say(verdict.why),
+                  })
+                : say(verdict.why)
+            }`,
+          );
+      }
+      solution = null;
+    } else if (/\.(py|txt)$/i.test(solutionFile)) {
       const c = challenge;
       const world = worldOf(c.world.type, c.world.version);
       if (world === void 0 || c.world.type === "html") {
@@ -5081,29 +5543,31 @@ function main(argv) {
         fail(`${solutionFile}: ${t("problem-json")}`);
         return 1;
       }
-    const wrong = programProblems(solution);
-    for (const p of wrong)
-      fail(
-        `${solutionFile}: ${t("problem-at", {
-          path: p.path,
-          what: say(p),
-        })}`,
-      );
-    const outside = wrong.length > 0 ? [] : blocksOf(solution).filter((b) => !inToolbox(challenge.toolbox, b));
-    for (const b of new Set(outside)) fail(`${solutionFile}: ${t("problem-solution-block", { name: b })}`);
-    if (wrong.length === 0) {
-      const failure = firstFailure(challenge, solution);
-      if (failure !== null)
+    if (solution !== null) {
+      const wrong = programProblems(solution);
+      for (const p of wrong)
         fail(
-          `${solutionFile}: ${
-            failure.test === 0
-              ? say(failure.why)
-              : t("failed-test", {
-                  n: failure.test,
-                  why: say(failure.why),
-                })
-          }`,
+          `${solutionFile}: ${t("problem-at", {
+            path: p.path,
+            what: say(p),
+          })}`,
         );
+      const outside = wrong.length > 0 ? [] : blocksOf(solution).filter((b) => !inToolbox(challenge.toolbox, b));
+      for (const b of new Set(outside)) fail(`${solutionFile}: ${t("problem-solution-block", { name: b })}`);
+      if (wrong.length === 0) {
+        const failure = firstFailure(challenge, solution);
+        if (failure !== null)
+          fail(
+            `${solutionFile}: ${
+              failure.test === 0
+                ? say(failure.why)
+                : t("failed-test", {
+                    n: failure.test,
+                    why: say(failure.why),
+                  })
+            }`,
+          );
+      }
     }
   }
   if (ok) {

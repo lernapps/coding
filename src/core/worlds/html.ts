@@ -298,3 +298,21 @@ export const html: World<HtmlConfig, HtmlState> = {
 };
 
 const count = (n: Node): number => 1 + n.children.reduce((sum, c) => sum + count(c), 0);
+
+/** A snapshot of the preview from the UI: a tree of elements; null when it is not one. */
+export function domOf(value: unknown, depth = 0): Node | null {
+  if (depth > 200 || typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const v = value as Record<string, unknown>;
+  const str = (x: unknown): x is string => typeof x === "string";
+  const record = (x: unknown): Record<string, string> | null =>
+    typeof x === "object" && x !== null && !Array.isArray(x) && Object.values(x).every(str)
+      ? (x as Record<string, string>)
+      : null;
+  const attrs = record(v["attrs"]);
+  const style = record(v["style"]);
+  if (!str(v["tag"]) || !str(v["text"]) || attrs === null || style === null || !Array.isArray(v["children"]))
+    return null;
+  const children = v["children"].map((ch) => domOf(ch, depth + 1));
+  if (children.some((ch) => ch === null)) return null;
+  return { tag: v["tag"], text: v["text"], attrs, style, children: children as Node[] };
+}

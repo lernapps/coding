@@ -30,7 +30,7 @@ import {
   type Prediction,
 } from "./prediction.ts";
 import { worldOf } from "./worlds/index.ts";
-import { check as checkDom, MAX_CODE, type HtmlConfig, type Node } from "./worlds/html.ts";
+import { check as checkDom, domOf, MAX_CODE, type HtmlConfig, type Node } from "./worlds/html.ts";
 import { syntaxError } from "./worlds/syntax.ts";
 import { isTesting, toggled } from "./testing.ts";
 import { MAX_TEXT, parse as parseText, withLines, type TextError } from "./text.ts";
@@ -302,24 +302,6 @@ function launch(state: State, c: Challenge, phase: Phase): State {
     };
   // Every start begins with the first test case.
   return { ...begun({ ...state, verdict: null, test: 1, results: [] }, c), phase };
-}
-
-/** A snapshot of the preview from the UI: a tree of elements; null when it is not one. */
-function domOf(value: Json | undefined, depth = 0): Node | null {
-  if (depth > 200 || typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  const v = value as Record<string, Json>;
-  const str = (x: Json | undefined): x is string => typeof x === "string";
-  const record = (x: Json | undefined): Record<string, string> | null =>
-    typeof x === "object" && x !== null && !Array.isArray(x) && Object.values(x).every(str)
-      ? (x as Record<string, string>)
-      : null;
-  const attrs = record(v["attrs"]);
-  const style = record(v["style"]);
-  if (!str(v["tag"]) || !str(v["text"]) || attrs === null || style === null || !Array.isArray(v["children"]))
-    return null;
-  const children = v["children"].map((ch) => domOf(ch, depth + 1));
-  if (children.some((ch) => ch === null)) return null;
-  return { tag: v["tag"], text: v["text"], attrs, style, children: children as Node[] };
 }
 
 /** World html: the learner changes the code, or checks the preview (the UI sends its DOM). */

@@ -974,7 +974,9 @@ path: src/core/worlds/types.ts
 The check script for the apps that send challenges (`src/tools/challenge-check.ts`): built by
 `npm run build:check-script` into one file without dependencies, `public/tools/challenge-check.v1.mjs`, published with
 the app. It checks a challenge as the workshop does, the length of its link and a model solution on every test case,
-and prints the links; a test checks that the published file is the build of the current sources.
+and prints the links; in the world html a solution is the code with the DOM a browser computes for each puzzle
+(`{ html, css, doms }`), checked by syntax and expectations. A test checks that the published file is the build of the
+current sources.
 
 ```arc42
 :::building-block
