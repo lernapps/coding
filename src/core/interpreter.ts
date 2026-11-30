@@ -15,7 +15,11 @@ export const MAX_CALLS = 50;
 
 /** The value of a variable: a number, or a truth value (from a question or a comparison). */
 export type Value = number | boolean;
-type Loop = { k: "repeat"; left: number } | { k: "while"; cond: Expr } | { k: "proc"; vars: Record<string, Value> };
+/** A counting loop: `left` rounds to go; with a `counter` (for i in range(n)) the name, and the round now (from 0). */
+type Loop =
+  | { k: "repeat"; left: number; counter?: string; round?: number }
+  | { k: "while"; cond: Expr }
+  | { k: "proc"; vars: Record<string, Value> };
 interface Frame {
   body: Stmt[];
   at: number;
@@ -81,6 +85,19 @@ function evaluate(e: Expr, run: Run, world: World, config: Json): number | boole
       }
       return v;
     }
+    case "len":
+      return world.sense(run.world, config, "laenge", []) as number;
+    case "index": {
+      // the array of the world "feld": an element that is not there stops the run
+      const i = num(e.i);
+      const value = world.sense(run.world, config, "lesen", [i]) as number;
+      if (!Number.isInteger(i) || Number.isNaN(value))
+        throw new RunError({
+          key: "fail-index-range",
+          params: { index: String(i), max: (world.sense(run.world, config, "laenge", []) as number) - 1 },
+        });
+      return value;
+    }
     case "sense":
       if (!(e.name in world.sensors)) throw new RunError({ key: "fail-unknown-block", params: { name: e.name } });
       return world.sense(run.world, config, e.name, e.args.map(num));
@@ -139,6 +156,13 @@ export function visibleVars(run: Run): Record<string, Value> {
   return run.vars;
 }
 
+/** Sets a variable: inside a subprogram its own (a parameter, or a new one), as in Python; else of the program. */
+function setVar(run: Run, name: string, value: Value): void {
+  const frame = [...run.frames].reverse().find((f) => f.loop?.k === "proc");
+  if (frame?.loop?.k === "proc") frame.loop = { k: "proc", vars: { ...frame.loop.vars, [name]: value } };
+  else run.vars[name] = value;
+}
+
 const truthy = (v: number | boolean): boolean => (typeof v === "boolean" ? v : v !== 0);
 
 /** Runs control steps up to and including the next world command; the run as it is then. */
@@ -156,7 +180,13 @@ export function advance(start: Run, program: Program, world: World, config: Json
         run.steps++;
         const loop = top.loop;
         if (loop?.k === "repeat" && loop.left > 1) {
-          top.loop = { k: "repeat", left: loop.left - 1 };
+          const round = (loop.round ?? 0) + 1;
+          top.loop = {
+            k: "repeat",
+            left: loop.left - 1,
+            ...(loop.counter === undefined ? {} : { counter: loop.counter, round }),
+          };
+          if (loop.counter !== undefined) setVar(run, loop.counter, round);
           top.at = 0;
         } else if (loop?.k === "while" && truthy(evaluate(loop.cond, run, world, config))) {
           top.at = 0;
@@ -171,9 +201,18 @@ export function advance(start: Run, program: Program, world: World, config: Json
           const n = Number(evaluate(s.times, run, world, config));
           if (!Number.isFinite(n) || n > 100)
             throw new RunError({ key: "fail-value-times", params: { value: String(n), max: 100 } });
-          if (n >= 1 && s.body.length > 0)
-            run.frames.push({ body: s.body, at: 0, loop: { k: "repeat", left: Math.floor(n) } });
-          else if (n >= 1) run.steps += Math.min(Math.floor(n), MAX_STEPS);
+          if (n >= 1 && s.body.length > 0) {
+            run.frames.push({
+              body: s.body,
+              at: 0,
+              loop: {
+                k: "repeat",
+                left: Math.floor(n),
+                ...(s.counter === undefined ? {} : { counter: s.counter, round: 0 }),
+              },
+            });
+            if (s.counter !== undefined) setVar(run, s.counter, 0);
+          } else if (n >= 1) run.steps += Math.min(Math.floor(n), MAX_STEPS);
           continue;
         }
         case "while":
@@ -192,10 +231,24 @@ export function advance(start: Run, program: Program, world: World, config: Json
           const value: Value = typeof raw === "boolean" ? raw : Number(raw);
           if (typeof value === "number" && (!Number.isFinite(value) || Math.abs(value) > 1e6))
             throw new RunError({ key: "fail-value-big", params: { name: s.name, max: 1000000 } });
-          const frame = [...run.frames].reverse().find((f) => f.loop?.k === "proc");
-          if (frame?.loop?.k === "proc") frame.loop = { k: "proc", vars: { ...frame.loop.vars, [s.name]: value } };
-          else run.vars[s.name] = value;
+          setVar(run, s.name, value);
           // a step of its own: with "Ein Schritt" learners see the line that changed the variable, and its new value
+          return run;
+        }
+        case "setAt": {
+          // feld[i] = value: a command of the world "feld", with its range of values
+          const i = Number(evaluate(s.i, run, world, config));
+          const value = Number(evaluate(s.value, run, world, config));
+          const [min, max] = world.ranges?.["schreibe"]?.[1] ?? [-1e6, 1e6];
+          if (!Number.isFinite(value) || value < min || value > max)
+            throw new RunError({
+              key: "fail-value-range",
+              params: { block: "feld[…]", value: String(value), min, max },
+            });
+          const next = world.command(run.world, config, "schreibe", [i, value]);
+          run.commands++;
+          if (isFailure(next)) return { ...run, status: "crashed", why: next.fail };
+          run.world = next;
           return run;
         }
         case "call": {

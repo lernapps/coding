@@ -34,7 +34,10 @@ const ALL = [
   "unterprogramm",
   "parameter",
 ];
-const vocabulary = (type: string, toolbox: readonly string[] = ALL): Vocabulary => {
+const vocabulary = (
+  type: string,
+  toolbox: readonly string[] = type === "feld" ? [...ALL, "feld"] : ALL,
+): Vocabulary => {
   const w = worldOf(type, 1);
   if (w === undefined) throw new Error(type);
   return { commands: w.commands, sensors: w.sensors, ...(w.ranges ? { ranges: w.ranges } : {}), toolbox };
@@ -185,6 +188,58 @@ describe("text: subprograms with parameters", () => {
     expect(
       key("def q(a):\n    gehe(a)\ngehe(a)", vocabulary("turtle", ["gehe", "unterprogramm", "parameter"])),
     ).not.toBe("none");
+  });
+});
+
+describe("text: the array and the counter", () => {
+  const t = vocabulary("feld", ["feld", "setze", "variable", "rechne", "vergleich", "wiederhole", "wenn"]);
+  const key = (src: string, v = t): string => {
+    const r = parse(src, v);
+    return "error" in r ? r.error.why.key : "none";
+  };
+  it("reads and prints feld[i], len(feld), feld[i] = … and the counter, and runs them", () => {
+    const text =
+      "summe = 0\nfor i in range(len(feld)):\n    feld[i] = feld[i] + 1\n    summe = summe + feld[len(feld) - 1 - i]\n";
+    const r = parse(text, t);
+    expect("program" in r && print(r.program, "de")).toBe(text);
+    const w = worldOf("feld", 1);
+    if (!("program" in r) || w === undefined) throw new Error("parse");
+    const run = runToEnd(r.program, w, { werte: [1, 2, 3] } as never, 100);
+    expect(run.status).toBe("done");
+    expect(run.vars).toEqual({ i: 2, summe: 8 });
+    expect((run.world as { werte: number[] }).werte).toEqual([2, 3, 4]);
+  });
+  it("feld[i] += x writes the sum", () => {
+    const r = parse("feld[0] += 5\n", t);
+    expect(r).toMatchObject({ program: { main: [{ s: "setAt", value: { e: "arith", op: "+", a: { e: "index" } } }] } });
+  });
+  it("names the mistakes", () => {
+    expect(key("x = feld\n")).toBe("fail-text-feld-brackets");
+    expect(key("x = feld[0\n")).toBe("fail-text-feld-brackets");
+    expect(key("x = len(feld\n")).toBe("fail-text-bracket");
+    expect(key("x = len(5)\n")).toBe("fail-text-len");
+    expect(key("feld(0) = 1\n")).toBe("fail-text-feld-brackets");
+    expect(key("for i in range(1, len(feld)):\n    x = i\n")).toBe("fail-text-range-args");
+    expect(key("feld[0] = 1 < 2\n")).toBe("fail-text-number-expected");
+    expect(key("x = feld[0]\n", vocabulary("labyrinth", ["setze", "variable"]))).toBe("fail-text-not-here");
+    // the counter is a number here, and no variable to assign
+    expect(key("for i in range(3):\n    i = 2\n")).toBe("fail-text-variable-name");
+    expect(key("for i in range(3):\n    x = i\n")).toBe("none");
+  });
+  it("the runtime stops at a locker that is not there", () => {
+    const r = parse("x = feld[5]\n", t);
+    const w = worldOf("feld", 1);
+    if (!("program" in r) || w === undefined) throw new Error("parse");
+    expect(runToEnd(r.program, w, { werte: [1, 2, 3] } as never, 100)).toMatchObject({
+      status: "error",
+      why: { key: "fail-index-range", params: { index: "5", max: 2 } },
+    });
+    const put = parse("feld[3] = 1\n", t);
+    if (!("program" in put)) throw new Error("parse");
+    expect(runToEnd(put.program, w, { werte: [1, 2, 3] } as never, 100)).toMatchObject({
+      status: "crashed",
+      why: { key: "fail-index-range", params: { index: "3", max: 2 } },
+    });
   });
 });
 

@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "id": "feld-2",
+  "title": {
+    "de": "Die Summe",
+    "en": "The sum"
+  },
+  "task": {
+    "de": "In den Fächern liegen Zahlen. Die Variable summe soll am Ende die Summe aller Zahlen sein, also alle zusammengezählt. 1. Geh mit einer Schleife durch alle Fächer: for i in range(len(feld)): 2. Zähl in der Schleife den Wert des Fachs i zu summe dazu. Die Rätsel haben verschieden viele Fächer, eine feste Zahl hilft nicht.",
+    "en": "The lockers hold numbers. At the end the variable summe should be the sum of all the numbers, all added together. 1. Go through all lockers with a loop: for i in range(len(feld)): 2. In the loop, add the value of locker i to summe. The puzzles have different numbers of lockers, a fixed number does not help."
+  },
+  "world": {
+    "type": "feld",
+    "version": 1,
+    "config": {
+      "werte": [3, 5, 2, 6]
+    }
+  },
+  "toolbox": ["feld", "setze", "variable", "rechne", "vergleich", "wiederhole", "wenn"],
+  "start": {
+    "main": [
+      {
+        "s": "set",
+        "name": "summe",
+        "value": {
+          "e": "num",
+          "value": 0
+        }
+      }
+    ]
+  },
+  "limits": {
+    "steps": 200
+  },
+  "tests": [
+    {
+      "config": {
+        "werte": [4, 1, 7]
+      }
+    },
+    {
+      "config": {
+        "werte": [9, 0, 2, 2, 5, 1]
+      }
+    },
+    {
+      "config": {
+        "werte": [8]
+      }
+    }
+  ],
+  "checks": ["feld-summe:summe", "benutzt-block:wiederhole"],
+  "hints": [
+    {
+      "de": "Die Schleife geht von Fach 0 bis zum letzten: for i in range(len(feld)):",
+      "en": "The loop goes from locker 0 to the last: for i in range(len(feld)):"
+    },
+    {
+      "de": "In der Schleife wird summe größer: summe = summe + feld[i]. feld[i] ist der Wert im Fach i.",
+      "en": "In the loop summe grows: summe = summe + feld[i]. feld[i] is the value in locker i."
+    }
+  ],
+  "view": "text"
+}

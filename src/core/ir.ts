@@ -7,6 +7,10 @@ export type Expr =
   /** An empty slot of a block (a "solange" without its question): the program does not run. */
   | { e: "empty" }
   | { e: "var"; name: string }
+  /** The element of the world's array at the index (the world "feld"; written feld[i] in the text). */
+  | { e: "index"; i: Expr }
+  /** The length of the world's array (len(feld)). */
+  | { e: "len" }
   | { e: "sense"; name: string; args: Expr[] }
   | { e: "not"; a: Expr }
   | { e: "and" | "or"; a: Expr; b: Expr }
@@ -19,11 +23,14 @@ export type Expr =
  */
 export type Stmt = (
   | { s: "cmd"; name: string; args: Expr[] }
-  | { s: "repeat"; times: Expr; body: Stmt[] }
+  /** `counter`: the name of the loop's counter in a text (for i in range(n)); it counts from 0 where a task allows it. */
+  | { s: "repeat"; times: Expr; body: Stmt[]; counter?: string }
   | { s: "while"; cond: Expr; body: Stmt[] }
   | { s: "if"; cond: Expr; then: Stmt[]; else?: Stmt[] }
   | { s: "set"; name: string; value: Expr }
   | { s: "call"; name: string; args: Expr[] }
+  /** Puts a value into the element of the world's array at the index (feld[i] = value). */
+  | { s: "setAt"; i: Expr; value: Expr }
 ) & { id?: string; locked?: boolean };
 
 export interface Proc {
@@ -65,6 +72,10 @@ export function programProblems(value: unknown, path = "program"): Problem[] {
       case "var":
         if (!name(v["name"])) bad(at);
         return;
+      case "len":
+        return;
+      case "index":
+        return expr(v["i"], `${at}.i`, depth + 1);
       case "sense":
         if (!name(v["name"]) || !Array.isArray(v["args"])) return bad(at);
         (v["args"] as unknown[]).forEach((a, i) => expr(a, `${at}.args[${i}]`, depth + 1));
@@ -98,6 +109,7 @@ export function programProblems(value: unknown, path = "program"): Problem[] {
         (v["args"] as unknown[]).forEach((a, i) => expr(a, `${at}.args[${i}]`, depth + 1));
         return;
       case "repeat":
+        if (v["counter"] !== undefined && !name(v["counter"])) bad(`${at}.counter`);
         expr(v["times"], `${at}.times`, depth + 1);
         return block(v["body"], `${at}.body`, depth + 1);
       case "while":
@@ -110,6 +122,9 @@ export function programProblems(value: unknown, path = "program"): Problem[] {
         return;
       case "set":
         if (!name(v["name"])) bad(at);
+        return expr(v["value"], `${at}.value`, depth + 1);
+      case "setAt":
+        expr(v["i"], `${at}.i`, depth + 1);
         return expr(v["value"], `${at}.value`, depth + 1);
       default:
         return bad(at);
@@ -145,6 +160,8 @@ function blockOf(node: Stmt | Expr): string | null {
         return "setze";
       case "call":
         return "aufruf";
+      case "setAt":
+        return "feld";
     }
   }
   switch (node.e) {
@@ -157,6 +174,9 @@ function blockOf(node: Stmt | Expr): string | null {
       return "nicht";
     case "var":
       return "variable";
+    case "index":
+    case "len":
+      return "feld";
     case "and":
     case "or":
       return node.e === "and" ? "und" : "oder";
@@ -181,9 +201,13 @@ function children(node: Stmt | Expr): (Stmt | Expr)[] {
         return [node.cond, ...node.then, ...(node.else ?? [])];
       case "set":
         return [node.value];
+      case "setAt":
+        return [node.i, node.value];
     }
   }
   switch (node.e) {
+    case "index":
+      return [node.i];
     case "sense":
       return node.args;
     case "not":

@@ -1,0 +1,32 @@
+{
+  "main": [
+    {
+      "s": "repeat",
+      "times": {
+        "e": "len"
+      },
+      "body": [
+        {
+          "s": "setAt",
+          "i": {
+            "e": "var",
+            "name": "i"
+          },
+          "value": {
+            "e": "arith",
+            "op": "*",
+            "a": {
+              "e": "var",
+              "name": "i"
+            },
+            "b": {
+              "e": "num",
+              "value": 2
+            }
+          }
+        }
+      ],
+      "counter": "i"
+    }
+  ]
+}
