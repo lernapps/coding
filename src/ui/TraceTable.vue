@@ -92,7 +92,7 @@ caption {
   text-align: left;
   white-space: nowrap;
   padding-bottom: 0.25rem;
-  color: #374151;
+  color: var(--page-muted, #374151);
 }
 th,
 td {
@@ -102,6 +102,7 @@ td {
 }
 thead th {
   background: #f3efe4;
+  color: #1f2a44;
 }
 input {
   font: inherit;
@@ -111,6 +112,8 @@ input {
   text-align: center;
   border: 1px solid #1f2a44;
   border-radius: 0.3rem;
+  background: #fff;
+  color: #1f2a44;
 }
 td.wrong input {
   border: 2px solid #b3261e;

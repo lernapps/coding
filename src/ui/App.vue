@@ -875,6 +875,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
   border: 2px solid #b9b4a5;
   border-radius: 0.4rem;
   background: #fff;
+  color: #1f2a44;
   overflow-x: auto;
 }
 .template h3 {
@@ -1035,6 +1036,9 @@ button[aria-disabled="true"] {
   border-radius: 0.4rem;
   overflow: hidden;
   background: #fff;
+  color: #1f2a44;
+  /* a light panel also when the device is dark: its fields stay light, its text dark */
+  color-scheme: light;
 }
 .back {
   margin-top: 1rem;

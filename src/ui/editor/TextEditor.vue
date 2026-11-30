@@ -167,6 +167,7 @@ const words = computed(() =>
   border-radius: 0.4rem;
   overflow: hidden;
   background: #fff;
+  color: #1f2a44;
 }
 .gutter {
   display: flex;
@@ -263,6 +264,7 @@ textarea:focus-visible {
   border: 1px solid #1f2a44;
   border-radius: 0.4rem;
   background: #fff;
+  color: #1f2a44;
   font-family: ui-monospace, monospace;
   overflow-x: auto;
 }
@@ -279,6 +281,7 @@ textarea:focus-visible {
 }
 .read li.current {
   background: #fff4c2;
+  color: #1f2a44;
   outline: 2px solid #8a6d00;
   outline-offset: -2px;
   font-weight: 700;

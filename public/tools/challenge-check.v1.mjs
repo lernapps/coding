@@ -4602,4 +4602,3 @@ function inToolbox(toolbox, block) {
     (block === "variable" && toolbox.includes("parameter"))
   );
 }
-export {};

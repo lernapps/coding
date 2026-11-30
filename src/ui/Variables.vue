@@ -48,11 +48,11 @@ h3 {
 .legend {
   font-weight: 400;
   font-size: 0.9rem;
-  color: #374151;
+  color: var(--page-muted, #374151);
 }
 .none {
   margin: 0;
-  color: #4b5563;
+  color: var(--page-muted, #4b5563);
 }
 ul {
   list-style: none;
@@ -70,6 +70,7 @@ ul {
   border: 2px solid #2f5fb3;
   border-radius: 0.4rem;
   background: #fff;
+  color: #1f2a44;
   font-family: ui-monospace, monospace;
 }
 .type {
