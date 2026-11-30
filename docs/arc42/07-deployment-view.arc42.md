@@ -1,6 +1,6 @@
 # Deployment View
 
-<!-- From @lernapps/app-templates 0.30.2 (the generic part and the interactive extension): lernapps update replaces this file except the app sections, between <!-- app: begin … --> and <!-- app: end … -->, which hold the app's own architecture. -->
+<!-- From @lernapps/app-templates 0.32.3 (the generic part and the interactive extension): lernapps update replaces this file except the app sections, between <!-- app: begin … --> and <!-- app: end … -->, which hold the app's own architecture. -->
 
 ## Deployment overview
 
@@ -186,7 +186,7 @@ hosts: bb-shell, bb-interactive-core, bb-interactive-ui, bb-interactive-data, bb
 <!-- app: begin -->
 ## Workshop in the browser
 
-The workshop's own blocks (prediction, testing, the text language and the program views included) run on the app page; the block editor is a second bundle, loaded once the page runs.
+The workshop's own blocks (prediction, testing, the text language, the program views and the learning path included) run on the app page; the block editor is a second bundle, loaded once the page runs.
 
 ```arc42
 :::deployment-node
@@ -194,7 +194,7 @@ id: dn-workshop-page
 title: Workshop app page
 type: container
 parent: dn-interactive-app-page
-hosts: bb-program, bb-text, bb-testing, bb-interpreter, bb-challenge, bb-prediction, bb-worlds, bb-editor, bb-world-views, bb-program-views, bb-collection
+hosts: bb-program, bb-text, bb-testing, bb-interpreter, bb-challenge, bb-prediction, bb-worlds, bb-editor, bb-world-views, bb-program-views, bb-collection, bb-learning-path
 :::
 ```
 

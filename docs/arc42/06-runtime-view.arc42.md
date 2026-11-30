@@ -1,6 +1,6 @@
 # Runtime View
 
-<!-- From @lernapps/app-templates 0.30.2 (the generic part and the interactive extension): lernapps update replaces this file except the app sections, between <!-- app: begin … --> and <!-- app: end … -->, which hold the app's own architecture. -->
+<!-- From @lernapps/app-templates 0.32.3 (the generic part and the interactive extension): lernapps update replaces this file except the app sections, between <!-- app: begin … --> and <!-- app: end … -->, which hold the app's own architecture. -->
 
 Six scenarios that every app shares. Each extension adds its archetype's own scenarios.
 
@@ -174,6 +174,22 @@ id: scenario-workshop-prediction
 title: Predicting a run
 trigger: The learner sets fields, chooses a picture or fills in a trace table, then presses Run
 involves: bb-world-views, bb-prediction, bb-text, bb-interpreter, bb-challenge, bb-worlds
+:::
+```
+
+## Choosing a task on the learning path
+
+The first route, `lernweg`, opens the overview instead of a task: the core starts with no challenge and the page shows the
+chapters of the path (`src/data/lernweg.ts`) with what the device remembers as solved. A learner follows "Hier geht es
+weiter" or opens any task; above each task a strip shows its chapter, stage and place, and after a solved task the next
+one of the path is offered. An unknown route opens the overview too.
+
+```arc42
+:::runtime-scenario
+id: scenario-workshop-learning-path
+title: Choosing a task on the learning path
+trigger: The learner opens the workshop or follows a link to the learning path
+involves: bb-learning-path, bb-collection, bb-challenge
 :::
 ```
 

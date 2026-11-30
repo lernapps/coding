@@ -34,7 +34,7 @@ import { check as checkDom, domOf, MAX_CODE, type HtmlConfig, type Node } from "
 import { syntaxError } from "./worlds/syntax.ts";
 import { isTesting, toggled } from "./testing.ts";
 import { MAX_TEXT, parse as parseText, withLines, type TextError } from "./text.ts";
-import { BUILT_IN, ROUTES } from "../data/index.ts";
+import { BUILT_IN } from "../data/index.ts";
 
 export type Phase = "edit" | "running" | "paused" | "done";
 export interface Verdict {
@@ -51,6 +51,8 @@ export interface State {
   challenge: Challenge | null;
   /** Why the challenge from the address (or the draft) cannot run. */
   problems: Problem[];
+  /** The overview of the learning path (route "lernweg"): no challenge, the page shows the path. */
+  overview: boolean;
   /** The authoring page (route "autoren"): the draft as text; null elsewhere. Kept while the draft is tried out. */
   draft: string | null;
   program: Program;
@@ -106,6 +108,7 @@ function fresh(seed: number, source: State["source"], challenge: Challenge | nul
     source,
     challenge,
     problems,
+    overview: false,
     draft: null,
     program,
     blocks: blocksOf(program).length,
@@ -153,7 +156,9 @@ function fromAddress(seed: number, c: string): State {
 /** A route of the collection, the authoring page, or (an unknown id) the first route. */
 function fromRoute(seed: number, route: string): State {
   if (route === AUTHORING) return { ...fresh(seed, "route", null), draft: EXAMPLE };
-  return fresh(seed, "route", BUILT_IN[route] ?? BUILT_IN[ROUTES[0] ?? ""] ?? null);
+  // the overview is the first route and the one an address without a route (or with an unknown one) opens
+  const challenge = BUILT_IN[route];
+  return challenge === undefined ? { ...fresh(seed, "route", null), overview: true } : fresh(seed, "route", challenge);
 }
 
 /**

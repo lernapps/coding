@@ -26,6 +26,7 @@ import {
 import type { LabyrinthConfig } from "../core/worlds/labyrinth.ts";
 import { worldOf } from "../core/worlds/index.ts";
 import { BUILT_IN, ROUTES } from "../data/index.ts";
+import { ORDER, placeOf } from "../data/lernweg.ts";
 import { progress, type Progress } from "./progress.ts";
 import { texts, type Key } from "./texts.ts";
 import de from "../messages/de.json";
@@ -38,6 +39,8 @@ import TextEditor from "./editor/TextEditor.vue";
 import { print as printText } from "../core/text.ts";
 import TraceTable from "./TraceTable.vue";
 import ViewChoice from "./ViewChoice.vue";
+import Laufleiste from "./Laufleiste.vue";
+import Lernweg from "./Lernweg.vue";
 import Variables from "./Variables.vue";
 import ProgramView from "./views/ProgramView.vue";
 import ViewTabs from "./views/ViewTabs.vue";
@@ -79,6 +82,7 @@ onMounted(() => {
   still.value = prefersReducedMotion();
   if (navigator.clipboard !== undefined) copyText = (value) => navigator.clipboard.writeText(value);
   memory = progress();
+  refreshSolved();
   remember();
   // A challenge of the address is no route of the list, but the runtime marks the first route as current (no hash):
   // take the mark off, so that "Labyrinth 1" does not look open. Reported to the platform (lernapps/apps#509).
@@ -286,9 +290,21 @@ const explained = computed(() =>
       return t((own in de ? own : `explain-${b}`) as Key);
     }),
 );
-/** The last task of the collection, solved. */
+/** Where the task stands in the learning path, or null (a challenge of the address, the authoring page). */
+const place = computed(() => (c.value === null ? null : placeOf(c.value.id)));
+/** The task after this one in the path (solved or not), for the line "Danach". */
+const after = computed(() => {
+  const id = place.value?.next ?? null;
+  const task = id === null ? undefined : BUILT_IN[id];
+  return id === null || task === undefined ? null : { href: `#${id}`, title: text(task.title) };
+});
+/** The ids of the tasks solved on this device (the learning path shows them). */
+const solvedIds = ref<string[]>([]);
+function refreshSolved(): void {
+  solvedIds.value = ORDER.filter((id) => memory?.solved(`route:${id}`) === true);
+}
 const lastOfCollection = computed(
-  () => props.state.source === "route" && props.state.solved && c.value !== null && ROUTES.at(-1) === c.value.id,
+  () => props.state.source === "route" && props.state.solved && c.value !== null && placeOf(c.value.id)?.next === null,
 );
 /** The first task of its world in the collection: the help is open there. */
 const firstOfWorld = computed(
@@ -297,12 +313,12 @@ const firstOfWorld = computed(
     c.value !== null &&
     ROUTES.find((id) => BUILT_IN[id]?.world.type === c.value?.world.type) === c.value.id,
 );
-/** The next task of the collection, after a solved one. */
+/** The next task of the learning path, after a solved one. */
 const next = computed(() => {
   if (props.state.source !== "route" || c.value === null || !props.state.solved) return null;
-  const id = ROUTES[ROUTES.indexOf(c.value.id) + 1];
-  const task = id === undefined ? undefined : BUILT_IN[id];
-  return id === undefined || task === undefined ? null : { href: `#${id}`, title: text(task.title) };
+  const id = placeOf(c.value.id)?.next ?? null;
+  const task = id === null ? undefined : BUILT_IN[id];
+  return id === null || task === undefined ? null : { href: `#${id}`, title: text(task.title) };
 });
 const statusText = computed(() => {
   const s = props.state;
@@ -406,6 +422,7 @@ watch(
   () => props.state.solved,
   (solved) => {
     if (solved && taskKey.value !== null) memory?.markSolved(taskKey.value);
+    refreshSolved();
   },
 );
 /** The program the editor starts with: the one saved for this task, else the challenge's own. */
@@ -422,7 +439,13 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
 <template>
   <section class="werkstatt" :aria-label="t('app')">
     <p class="rotate-hint">{{ t("rotate-hint") }}</p>
-    <Authoring v-if="c === null && state.draft !== null" :state="state" :lang="lang" @input="emit('input', $event)" />
+    <Lernweg v-if="state.overview" :lang="lang" :solved="solvedIds" />
+    <Authoring
+      v-else-if="c === null && state.draft !== null"
+      :state="state"
+      :lang="lang"
+      @input="emit('input', $event)"
+    />
     <div v-else-if="c === null" class="problems" role="alert">
       <h2>{{ t("problems-title") }}</h2>
       <ul>
@@ -440,10 +463,19 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
         <a v-if="backHref !== null && c.back !== undefined" class="back-top" :href="backHref"
           >← {{ text(c.back.label) }}</a
         >
+        <Laufleiste v-if="state.source === 'route'" :id="c.id" :lang="lang" :solved="solvedIds" />
         <h2>
           {{ text(c.title) }} <span v-if="solvedBefore" class="solved-before">✓ {{ t("solved-before") }}</span>
         </h2>
         <p>{{ text(c.task) }}</p>
+        <p v-if="place !== null && state.source === 'route'" class="path-line">
+          <span
+            >{{ t("path-practises") }}: <strong>{{ place.task.practises[lang === "en" ? "en" : "de"] }}</strong></span
+          >
+          <span v-if="after !== null"
+            >{{ t("path-after") }}: <a :href="after.href">{{ after.title }} →</a></span
+          >
+        </p>
         <p
           v-if="
             !predicting && !testing && c.world.type !== 'html' && (c.view !== 'text' || c.limits.blocks !== undefined)
@@ -553,7 +585,8 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             <a :href="next.href">{{ t("next", { title: next.title }) }} →</a>
           </p>
           <p v-else-if="lastOfCollection">
-            {{ t("all-done") }} <a href="#autoren">{{ t("all-done-more") }} →</a>
+            {{ t("all-done") }} <a href="#lernweg">{{ t("path-link") }} →</a> ·
+            <a href="#autoren">{{ t("all-done-more") }} →</a>
           </p>
         </div>
         <div v-if="c.hints.length > 0" class="hints">
@@ -765,7 +798,8 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
               <a :href="next.href">{{ t("next", { title: next.title }) }} →</a>
             </p>
             <p v-else-if="lastOfCollection">
-              {{ t("all-done") }} <a href="#autoren">{{ t("all-done-more") }} →</a>
+              {{ t("all-done") }} <a href="#lernweg">{{ t("path-link") }} →</a> ·
+              <a href="#autoren">{{ t("all-done-more") }} →</a>
             </p>
           </div>
           <div v-if="c.hints.length > 0" class="hints">
@@ -842,6 +876,18 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
 }
 .task p {
   margin: 0.25rem 0;
+}
+.path-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.95rem;
+  color: var(--page-muted);
+}
+.path-line strong {
+  color: var(--page-text);
+  font-weight: 600;
 }
 .meta {
   color: var(--page-muted, #555);

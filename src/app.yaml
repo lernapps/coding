@@ -5,7 +5,7 @@ description:
   en: "You program with blocks. Kiko, a robot, runs your program, one command after another: it walks through mazes and draws pictures. You predict what a program does, read and build programs as structograms, flowcharts and pseudocode, and you write web pages with HTML and CSS. For year 7 to 10 (age 12 to 16)."
 howto:
   de: |
-    - Wähl eine Aufgabe.
+    - Der Lernweg zeigt dir neun Kapitel mit je bis zu drei Stufen: Einstieg, Üben, Anwenden. Fang vorn an oder wähl selbst; die Reihenfolge ist eine Empfehlung. Dein Stand bleibt nur in deinem Browser.
     - Zieh Blöcke in die Arbeitsfläche und steck sie zusammen. Mit der Tastatur: Tab bis zu den Blöcken, Enter fügt einen Block ein.
     - Drück „Start“. Mit „Ein Schritt“ siehst du jeden Befehl einzeln.
     - Manche Aufgaben probieren dein Programm in mehreren Labyrinthen aus. Es muss in allen klappen.
@@ -13,7 +13,7 @@ howto:
     - In den Darstellen-Aufgaben wählst du das Struktogramm, den Programmablaufplan oder den Pseudocode, der zu einem Programm passt, oder du baust ein Programm nach einer Vorlage.
     - In den Webseiten-Aufgaben schreibst du HTML und CSS als Text; „Prüfen“ zeigt Schreibfehler mit Zeile und schaut, ob die Seite passt.
   en: |
-    - Choose a task.
+    - The learning path shows nine chapters with up to three stages each: start, practise, apply. Begin at the front or choose yourself; the order is a recommendation. Your progress stays in your browser only.
     - Drag blocks onto the work area and snap them together. With the keyboard: Tab to the blocks, Enter adds a block.
     - Press “Run”. With “One step” you see each command on its own.
     - Some tasks try your program in several mazes. It has to work in all of them.
@@ -63,105 +63,164 @@ competencies:
     en: I can set the look of a web page with CSS and explain why content and presentation are kept apart.
 languages: [de, en]
 routes:
+  - id: lernweg
+    title: { de: "Lernweg", en: "Learning path" }
   - id: labyrinth-1
-    title: { de: "Labyrinth 1: Um die Ecke", en: "Maze 1: Around the corner" }
+    title: { de: "1 Blöcke · Stufe 1: Um die Ecke", en: "1 Blocks · Stage 1: Around the corner" }
   - id: turtle-1
-    title: { de: "Zeichnen 1: Ein Quadrat", en: "Drawing 1: A square" }
+    title: { de: "1 Blöcke · Stufe 1: Ein Quadrat", en: "1 Blocks · Stage 1: A square" }
   - id: labyrinth-2
-    title: { de: "Labyrinth 2: Die Treppe", en: "Maze 2: The stairs" }
+    title: { de: "1 Blöcke · Stufe 2: Die Treppe", en: "1 Blocks · Stage 2: The stairs" }
   - id: turtle-2
-    title: { de: "Zeichnen 2: Quadrat mit Wiederholung", en: "Drawing 2: Square with repeat" }
+    title: { de: "1 Blöcke · Stufe 2: Quadrat mit Wiederholung", en: "1 Blocks · Stage 2: Square with repeat" }
   - id: turtle-3
-    title: { de: "Zeichnen 3: Die Blume", en: "Drawing 3: The flower" }
+    title: { de: "1 Blöcke · Stufe 2: Die Blume", en: "1 Blocks · Stage 2: The flower" }
   - id: labyrinth-3
-    title: { de: "Labyrinth 3: Der lange Gang", en: "Maze 3: The long corridor" }
+    title: { de: "2 Bedingungen · Stufe 2: Der lange Gang", en: "2 Conditions · Stage 2: The long corridor" }
   - id: labyrinth-4
-    title: { de: "Labyrinth 4: Geradeaus oder abbiegen?", en: "Maze 4: Straight on or turn?" }
+    title:
+      { de: "2 Bedingungen · Stufe 3: Geradeaus oder abbiegen?", en: "2 Conditions · Stage 3: Straight on or turn?" }
   - id: labyrinth-5
-    title: { de: "Labyrinth 5: Immer dem Gang nach", en: "Maze 5: Follow the corridor" }
+    title: { de: "2 Bedingungen · Stufe 3: Immer dem Gang nach", en: "2 Conditions · Stage 3: Follow the corridor" }
   - id: vorhersage-1
-    title: { de: "Vorhersage 1: Wohin geht Kiko?", en: "Prediction 1: Where does Kiko go?" }
-  - id: vorhersage-2
-    title: { de: "Vorhersage 2: Wohin führt das Programm?", en: "Prediction 2: Where does the program lead?" }
+    title: { de: "3 Lesen · Stufe 1: Wohin geht Kiko?", en: "3 Reading · Stage 1: Where does Kiko go?" }
   - id: vorhersage-3
-    title: { de: "Vorhersage 3: Welches Bild malt Kiko?", en: "Prediction 3: Which picture does Kiko draw?" }
+    title:
+      { de: "3 Lesen · Stufe 1: Welches Bild malt Kiko?", en: "3 Reading · Stage 1: Which picture does Kiko draw?" }
+  - id: vorhersage-2
+    title:
+      { de: "3 Lesen · Stufe 2: Wohin führt das Programm?", en: "3 Reading · Stage 2: Where does the program lead?" }
   - id: struktogramm-1
-    title: { de: "Darstellen 1: Welches Struktogramm passt?", en: "Views 1: Which structogram matches?" }
-  - id: struktogramm-2
-    title: { de: "Darstellen 2: Bau nach dem Struktogramm", en: "Views 2: Build from the structogram" }
+    title:
+      {
+        de: "4 Darstellen · Stufe 1: Welches Struktogramm passt?",
+        en: "4 Representations · Stage 1: Which structogram matches?",
+      }
   - id: pap-1
-    title: { de: "Darstellen 3: Welcher Programmablaufplan passt?", en: "Views 3: Which flowchart matches?" }
-  - id: pap-2
-    title: { de: "Darstellen 4: Bau nach dem Programmablaufplan", en: "Views 4: Build from the flowchart" }
+    title:
+      {
+        de: "4 Darstellen · Stufe 1: Welcher Programmablaufplan passt?",
+        en: "4 Representations · Stage 1: Which flowchart matches?",
+      }
   - id: pseudocode-1
-    title: { de: "Darstellen 5: Welcher Pseudocode passt?", en: "Views 5: Which pseudocode matches?" }
+    title:
+      {
+        de: "4 Darstellen · Stufe 1: Welcher Pseudocode passt?",
+        en: "4 Representations · Stage 1: Which pseudocode matches?",
+      }
+  - id: struktogramm-2
+    title:
+      {
+        de: "4 Darstellen · Stufe 2: Bau nach dem Struktogramm",
+        en: "4 Representations · Stage 2: Build from the structogram",
+      }
+  - id: pap-2
+    title:
+      {
+        de: "4 Darstellen · Stufe 2: Bau nach dem Programmablaufplan",
+        en: "4 Representations · Stage 2: Build from the flowchart",
+      }
   - id: pseudocode-2
-    title: { de: "Darstellen 6: Bau nach dem Pseudocode", en: "Views 6: Build from the pseudocode" }
+    title:
+      {
+        de: "4 Darstellen · Stufe 2: Bau nach dem Pseudocode",
+        en: "4 Representations · Stage 2: Build from the pseudocode",
+      }
   - id: ueberfuehren-1
-    title: { de: "Darstellen 7: Vom Struktogramm zum Programmablaufplan", en: "Views 7: From structogram to flowchart" }
+    title:
+      {
+        de: "4 Darstellen · Stufe 3: Vom Struktogramm zum Programmablaufplan",
+        en: "4 Representations · Stage 3: From structogram to flowchart",
+      }
   - id: ueberfuehren-2
-    title: { de: "Darstellen 8: Vom Pseudocode zum Struktogramm", en: "Views 8: From pseudocode to structogram" }
-  - id: text-1
-    title: { de: "Text 1: Die Treppe als Text", en: "Text 1: The stairs as text" }
-  - id: text-2
-    title: { de: "Text 2: Ein Sechseck als Text", en: "Text 2: A hexagon as text" }
+    title:
+      {
+        de: "4 Darstellen · Stufe 3: Vom Pseudocode zum Struktogramm",
+        en: "4 Representations · Stage 3: From pseudocode to structogram",
+      }
   - id: aendern-1
-    title: { de: "Text 3: Ändere das Programm – andersherum", en: "Text 3: Change the program – the other way round" }
+    title:
+      {
+        de: "5 Text · Stufe 1: Ändere das Programm: andersherum",
+        en: "5 Text · Stage 1: Change the program: the other way round",
+      }
+  - id: text-1
+    title: { de: "5 Text · Stufe 2: Die Treppe als Text", en: "5 Text · Stage 2: The stairs as text" }
   - id: aendern-2
-    title: { de: "Text 4: Vom Quadrat zum Fünfeck", en: "Text 4: From square to pentagon" }
+    title:
+      {
+        de: "5 Text · Stufe 2: Ändere das Programm: vom Quadrat zum Fünfeck",
+        en: "5 Text · Stage 2: Change the program: from square to pentagon",
+      }
+  - id: text-2
+    title: { de: "5 Text · Stufe 2: Ein Sechseck als Text", en: "5 Text · Stage 2: A hexagon as text" }
   - id: ueberfuehren-3
-    title: { de: "Text 5: Vom Struktogramm zum Programmcode", en: "Text 5: From structogram to program code" }
+    title:
+      {
+        de: "5 Text · Stufe 3: Vom Struktogramm zum Programmcode",
+        en: "5 Text · Stage 3: From structogram to program code",
+      }
   - id: variable-1
-    title: { de: "Variablen 1: Die Spirale", en: "Variables 1: The spiral" }
-  - id: variable-2
-    title: { de: "Variablen 2: Schritte zählen", en: "Variables 2: Counting steps" }
-  - id: variable-3
-    title: { de: "Variablen 3: Genau so weit, wie zahl sagt", en: "Variables 3: Exactly as far as zahl says" }
+    title: { de: "6 Variablen · Stufe 1: Die Spirale", en: "6 Variables · Stage 1: The spiral" }
   - id: tabelle-1
-    title: { de: "Variablen 4: Zwei Kisten im Blick", en: "Variables 4: Watching two boxes" }
+    title: { de: "6 Variablen · Stufe 2: Zwei Kisten im Blick", en: "6 Variables · Stage 2: Watching two boxes" }
+  - id: variable-2
+    title: { de: "6 Variablen · Stufe 2: Schritte zählen", en: "6 Variables · Stage 2: Counting steps" }
   - id: tabelle-2
-    title: { de: "Variablen 5: Ist der Weg frei?", en: "Variables 5: Is the way clear?" }
-  - id: unterprogramm-1
-    title: { de: "Unterprogramme 1: Drei Quadrate", en: "Subprograms 1: Three squares" }
-  - id: parameter-1
-    title: { de: "Unterprogramme 2: Quadrate wachsen", en: "Subprograms 2: Growing squares" }
-  - id: parameter-2
-    title: { de: "Unterprogramme 3: Gänge mit Länge", en: "Subprograms 3: Corridors with a length" }
-  - id: feld-1
-    title: { de: "Felder 1: Fächer füllen", en: "Arrays 1: Filling lockers" }
-  - id: feld-2
-    title: { de: "Felder 2: Die Summe", en: "Arrays 2: The sum" }
-  - id: feld-3
-    title: { de: "Felder 3: Das Größte", en: "Arrays 3: The largest" }
-  - id: feld-4
-    title: { de: "Felder 4: Tauschen", en: "Arrays 4: Swapping" }
+    title: { de: "6 Variablen · Stufe 2: Ist der Weg frei?", en: "6 Variables · Stage 2: Is the way clear?" }
+  - id: variable-3
+    title:
+      {
+        de: "6 Variablen · Stufe 3: Genau so weit, wie zahl sagt",
+        en: "6 Variables · Stage 3: Exactly as far as zahl says",
+      }
   - id: testen-1
-    title: { de: "Testen 1: Welches Labyrinth zeigt den Fehler?", en: "Testing 1: Which maze shows the mistake?" }
+    title:
+      {
+        de: "7 Testen · Stufe 2: Finde den Fehler: Welches Labyrinth?",
+        en: "7 Testing · Stage 2: Find the mistake: which maze?",
+      }
   - id: testen-2
-    title: { de: "Testen 2: Feste Zahlen", en: "Testing 2: Fixed numbers" }
+    title:
+      {
+        de: "7 Testen · Stufe 3: Finde den Fehler: Feste Zahlen",
+        en: "7 Testing · Stage 3: Find the mistake: fixed numbers",
+      }
+  - id: unterprogramm-1
+    title: { de: "8 Unterprogramme · Stufe 2: Drei Quadrate", en: "8 Subprograms · Stage 2: Three squares" }
+  - id: parameter-1
+    title: { de: "8 Unterprogramme · Stufe 3: Quadrate wachsen", en: "8 Subprograms · Stage 3: Growing squares" }
+  - id: parameter-2
+    title: { de: "8 Unterprogramme · Stufe 3: Gänge mit Länge", en: "8 Subprograms · Stage 3: Corridors with a length" }
+  - id: feld-1
+    title: { de: "9 Felder · Stufe 2: Fächer füllen", en: "9 Arrays · Stage 2: Filling lockers" }
+  - id: feld-2
+    title: { de: "9 Felder · Stufe 3: Die Summe", en: "9 Arrays · Stage 3: The sum" }
+  - id: feld-3
+    title: { de: "9 Felder · Stufe 3: Das Größte", en: "9 Arrays · Stage 3: The largest" }
+  - id: feld-4
+    title: { de: "9 Felder · Stufe 3: Tauschen", en: "9 Arrays · Stage 3: Swapping" }
   - id: html-1
-    title: { de: "Webseite 1: Repariere das Rezept", en: "Web page 1: Repair the recipe" }
+    title: { de: "Webseiten · Stufe 1: Repariere das Rezept", en: "Web pages · Stage 1: Repair the recipe" }
   - id: html-2
-    title: { de: "Webseite 2: Repariere die Farben", en: "Web page 2: Repair the colours" }
+    title: { de: "Webseiten · Stufe 1: Repariere die Farben", en: "Web pages · Stage 1: Repair the colours" }
   - id: html-3
-    title: { de: "Webseite 3: Ein Steckbrief", en: "Web page 3: A profile" }
+    title: { de: "Webseiten · Stufe 1: Ein Steckbrief", en: "Web pages · Stage 1: A profile" }
   - id: html-4
-    title: { de: "Webseite 4: Schritt für Schritt", en: "Web page 4: Step by step" }
+    title: { de: "Webseiten · Stufe 2: Schritt für Schritt", en: "Web pages · Stage 2: Step by step" }
   - id: html-5
-    title: { de: "Webseite 5: Ein Link", en: "Web page 5: A link" }
+    title: { de: "Webseiten · Stufe 2: Ein Link", en: "Web pages · Stage 2: A link" }
   - id: html-6
-    title: { de: "Webseite 6: Ein Bild", en: "Web page 6: A picture" }
+    title: { de: "Webseiten · Stufe 2: Ein Bild", en: "Web pages · Stage 2: A picture" }
   - id: html-7
-    title: { de: "Webseite 7: Gestalte die Seite", en: "Web page 7: Style the page" }
+    title: { de: "Webseiten · Stufe 3: Gestalte die Seite", en: "Web pages · Stage 3: Style the page" }
   - id: html-8
-    title: { de: "Webseite 8: Ein Stil für viele Seiten", en: "Web page 8: One style for many pages" }
+    title: { de: "Webseiten · Stufe 3: Ein Stil für viele Seiten", en: "Web pages · Stage 3: One style for many pages" }
   - id: html-9
-    title: { de: "Webseite 9: Das Grundgerüst", en: "Web page 9: The basic structure" }
+    title: { de: "Webseiten · Stufe 3: Das Grundgerüst", en: "Web pages · Stage 3: The basic structure" }
   - id: autoren
     title: { de: "Eigene Aufgabe bauen", en: "Build your own task" }
-    description:
-      de: Für Lehrkräfte und Apps, die der Werkstatt eine Aufgabe als Link schicken.
-      en: For teachers and apps that send the workshop a task as a link.
+
 sections:
   - id: fuer-autoren
     title: { de: Für Lehrkräfte und Apps, en: For teachers and apps }
