@@ -1,4 +1,4 @@
-// source: e6d7379ac0384d02
+// source: 8359df39a05db2f2
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
