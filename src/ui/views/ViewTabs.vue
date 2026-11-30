@@ -69,12 +69,14 @@ h3 {
   border-bottom: none;
   border-radius: 0.4rem 0.4rem 0 0;
   background: #f3efe3;
+  color: #1f2a44;
   padding: 0.35rem 0.75rem;
   font: inherit;
   cursor: pointer;
 }
 [role="tab"][aria-selected="true"] {
   background: #fff;
+  color: #1f2a44;
   border-color: #1f5fbf;
   font-weight: 700;
 }
@@ -83,6 +85,7 @@ h3 {
   border-radius: 0 0.4rem 0.4rem 0.4rem;
   padding: 0.5rem;
   background: #fff;
+  color: #1f2a44;
   overflow-x: auto;
 }
 </style>

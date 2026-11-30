@@ -73,6 +73,7 @@ const Tree = computed(() => () => list(props.program.main));
   outline: 3px solid #111827;
   outline-offset: 1px;
   background: #fff7d6;
+  color: #1f2a44;
 }
 .program-text h3 {
   margin: 0.5rem 0 0.25rem;
