@@ -336,6 +336,10 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   Aufgabentext hat höchstens 400 Zeichen; die Schritte stehen dann im Text, die Erklärung im Hilfe-Kasten.
 - Ein Ergebnis, dessen Anzahl Lernende selbst bestimmen (Reihen einer Ablaufverfolgung), meldet bei falscher Anzahl
   eine allgemeine Meldung vor dem Lauf, ohne die Zahl zu nennen (`fail-trace-count`).
+- Englisch in der Welt html: „opening tag“ und „closing tag“ (einmal „also called start tag and end tag“), „void
+  element“ für Elemente ohne End-Tag (KS3-üblich). Bilder sind in der Vorschau standardmäßig 64 px breit
+  (`:where(img)`, jede Regel der Lernenden gewinnt), damit das 128-px-Piktogramm den Text darunter nicht aus der
+  Vorschau schiebt.
 - Das Prüfskript prüft in der Welt html eine Lösung `{ html, css, doms }` (Code und das DOM der Vorschau je Rätsel, so
   wie der Browser es berechnet, `src/data/solutions/html-n.json`); ein End-Tag mit Angaben (`</a href="…">`) meldet die
   Syntaxprüfung (`fail-syntax-html-end-attr`).
