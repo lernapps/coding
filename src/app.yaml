@@ -62,6 +62,8 @@ competencies:
   - de: Ich kann das Aussehen einer Webseite mit CSS festlegen und erklären, warum man Inhalt und Darstellung trennt.
     en: I can set the look of a web page with CSS and explain why content and presentation are kept apart.
 languages: [de, en]
+# The learning path is the navigation: the page shows no list of the routes.
+navigation: none
 routes:
   - id: lernweg
     title: { de: "Lernweg", en: "Learning path" }

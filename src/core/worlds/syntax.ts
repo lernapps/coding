@@ -99,7 +99,7 @@ export function htmlError(text: string): SyntaxError | null {
     }
     if (quote !== null) return err(quoteAt, "fail-syntax-html-quote", { tag });
     if (j >= text.length) return err(lt, "fail-syntax-html-no-gt", { tag });
-    if (!KNOWN.has(tag)) return err(lt, "fail-syntax-html-unknown", { tag });
+    if (!KNOWN.has(tag)) return err(lt, "fail-syntax-html-unknown", { tag, shown: closing ? `</${tag}>` : `<${tag}>` });
     // an end tag has no attributes (</a href="…"> is a parse error of the WHATWG standard: end-tag-with-attributes)
     if (
       closing &&

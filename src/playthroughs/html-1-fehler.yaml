@@ -22,4 +22,4 @@ steps:
             "why": { "key": "fail-syntax-html-unknown", "params": { "line": 1, "tag": "hl" } },
           },
       }
-    announce: "HTML, Zeile 1: Das Tag <hl> kennt diese Werkstatt nicht. Ein Tippfehler?"
+    announce: "HTML, Zeile 1: Das Tag </hl> kennt diese Werkstatt nicht. Ein Tippfehler?"

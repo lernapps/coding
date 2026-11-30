@@ -1,4 +1,4 @@
-// source: 1a6e7a43dbbcdfe8
+// source: 6204cd05235c8c66
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -3592,7 +3592,11 @@ function htmlError(text) {
     }
     if (quote !== null) return err(quoteAt, "fail-syntax-html-quote", { tag });
     if (j >= text.length) return err(lt, "fail-syntax-html-no-gt", { tag });
-    if (!KNOWN.has(tag)) return err(lt, "fail-syntax-html-unknown", { tag });
+    if (!KNOWN.has(tag))
+      return err(lt, "fail-syntax-html-unknown", {
+        tag,
+        shown: closing ? `</${tag}>` : `<${tag}>`,
+      });
     if (
       closing &&
       text
@@ -4210,7 +4214,7 @@ var de_default = {
   "fail-syntax-html-comment": "HTML, Zeile {line}: Der Kommentar <!-- wird nicht mit --> geschlossen.",
   "fail-syntax-html-no-gt": "HTML, Zeile {line}: Dem Tag <{tag} fehlt das >.",
   "fail-syntax-html-quote": "HTML, Zeile {line}: Im Tag <{tag}> fehlt ein schließendes Anführungszeichen.",
-  "fail-syntax-html-unknown": "HTML, Zeile {line}: Das Tag <{tag}> kennt diese Werkstatt nicht. Ein Tippfehler?",
+  "fail-syntax-html-unknown": "HTML, Zeile {line}: Das Tag {shown} kennt diese Werkstatt nicht. Ein Tippfehler?",
   "fail-syntax-html-end-attr":
     "HTML, Zeile {line}: Im End-Tag </{tag}> steht etwas hinter dem Namen. Ein End-Tag hat nur den Namen. Angaben wie href gehören in das Start-Tag <{tag} …>.",
   "fail-syntax-html-void-close": "HTML, Zeile {line}: <{tag}> hat kein End-Tag. Lass </{tag}> weg.",
@@ -4265,7 +4269,8 @@ var de_default = {
   "fail-syntax-html-equals": "HTML, Zeile {line}: Im Tag <{tag}> fehlt das = zwischen {name} und seinem Wert.",
   "fail-syntax-html-in-p":
     "HTML, Zeile {line}: <{tag}> darf nicht in einem Absatz <p> (Zeile {openLine}) stehen. Schließ den Absatz vorher mit </p>.",
-  "fail-syntax-html-li": "HTML, Zeile {line}: Ein Listenpunkt <li> steht nur direkt in einer Liste <ul> oder <ol>.",
+  "fail-syntax-html-li":
+    "HTML, Zeile {line}: Ein Listenpunkt <li> steht nur direkt in einer Liste <ul> oder <ol>. Steht davor ein <li> ohne </li>? Der Browser würde es oft zulassen, diese Werkstatt will jedes </li> sehen.",
   "fail-syntax-html-a-in-a":
     "HTML, Zeile {line}: Ein Link <a> darf nicht in einem anderen Link stehen. Schließ den ersten vorher mit </a>.",
   "fail-syntax-css-quote": "CSS, Zeile {line}: Hier fehlt ein schließendes Anführungszeichen.",
@@ -5016,7 +5021,7 @@ var en_default = {
   "fail-syntax-html-comment": "HTML, line {line}: the comment <!-- is not closed with -->.",
   "fail-syntax-html-no-gt": "HTML, line {line}: the tag <{tag} is missing its >.",
   "fail-syntax-html-quote": "HTML, line {line}: in the tag <{tag}> a closing quotation mark is missing.",
-  "fail-syntax-html-unknown": "HTML, line {line}: this workshop does not know the tag <{tag}>. A typo?",
+  "fail-syntax-html-unknown": "HTML, line {line}: this workshop does not know the tag {shown}. A typo?",
   "fail-syntax-html-end-attr":
     "HTML, line {line}: In the closing tag </{tag}> there is something after the name. A closing tag has only the name. Details like href belong in the opening tag <{tag} …>.",
   "fail-syntax-html-void-close": "HTML, line {line}: <{tag}> has no closing tag. Leave out </{tag}>.",
@@ -5069,7 +5074,8 @@ var en_default = {
   "fail-syntax-html-equals": "HTML, line {line}: in the tag <{tag}> the = between {name} and its value is missing.",
   "fail-syntax-html-in-p":
     "HTML, line {line}: <{tag}> may not stand inside a paragraph <p> (line {openLine}). Close the paragraph first with </p>.",
-  "fail-syntax-html-li": "HTML, line {line}: a list item <li> only stands directly inside a list <ul> or <ol>.",
+  "fail-syntax-html-li":
+    "HTML, line {line}: a list item <li> only stands directly inside a list <ul> or <ol>. Is there an earlier <li> without </li>? A browser would often allow that, this workshop wants every </li>.",
   "fail-syntax-html-a-in-a":
     "HTML, line {line}: a link <a> may not stand inside another link. Close the first one with </a> first.",
   "fail-syntax-css-quote": "CSS, line {line}: a closing quotation mark is missing here.",
@@ -5647,3 +5653,4 @@ function inToolbox(toolbox, block) {
     (block === "variable" && (toolbox.includes("parameter") || toolbox.includes("feld")))
   );
 }
+export {};
