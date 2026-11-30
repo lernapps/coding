@@ -237,7 +237,7 @@ function partsOf(program: Program, by: Count): string[] {
   for (const p of program.procs ?? []) {
     out.push(key({ proc: p.name, params: p.params }));
     body(p.body, 1);
-    if (by !== "blocks") out.push("end-proc");
+    if (by !== "blocks" && by !== "code") out.push("end-proc");
   }
   if (boxes) out.push("start");
   body(program.main, 0);

@@ -74,11 +74,22 @@ export function fitProblems(program: Program, world: World, path: string, text =
             return question ? expr(v, `${here}.value`) : number(v, `${here}.value`);
           }
           return bad(here);
+        case "call": {
+          // a text: the call of a subprogram of the program, with a value for each parameter
+          const proc = (program.procs ?? []).find((p) => p.name === s.name);
+          if (!text || proc === undefined || proc.params.length !== s.args.length) return bad(here, s.name);
+          s.args.forEach((a, j) => number(a, `${here}.args[${j}]`));
+          return;
+        }
         default:
           return bad(here);
       }
     });
   block(program.main, `${path}.main`);
-  if ((program.procs ?? []).length > 0) bad(`${path}.procs`);
+  // subprograms are written as text (def)
+  if (!text && (program.procs ?? []).length > 0) bad(`${path}.procs`);
+  (program.procs ?? []).forEach((p, i) => {
+    if (text) block(p.body, `${path}.procs[${i}].body`);
+  });
   return problems.slice(0, 5);
 }

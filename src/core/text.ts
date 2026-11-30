@@ -2,7 +2,7 @@
 // (vorwaerts() / forward()), the Python words stay as they are: for … in range(n):, while …:, if …: / else:, not, and,
 // or (and/or without a block of their own), pass, and # for a comment. Blocks are indented (4 spaces a level, as Python's style guide says; any consistent
 // number of spaces works). Parsed to the same IR as the blocks, without eval; every error names its line and reason.
-import type { Expr, Program, Stmt } from "./ir.ts";
+import type { Expr, Proc, Program, Stmt } from "./ir.ts";
 import type { Msg } from "./json.ts";
 
 /** The function name of each command and question of the IR, in German and English. */
@@ -72,7 +72,32 @@ function irOf(name: string): string | undefined {
 /** The program as text; each statement gets its line number as id ("L3") in the parse, not here. */
 export function print(program: Program, l: string): string {
   const out: string[] = [];
-  const vars = ["i", "j", "k", "m", "n"];
+  // the counters of the loops: names no variable or parameter of the program has
+  const taken = new Set<string>();
+  const collect = (e: Expr): void => {
+    if (e.e === "var") taken.add(e.name);
+    if ("a" in e) collect(e.a);
+    if ("b" in e) collect(e.b);
+  };
+  const scan = (stmts: readonly Stmt[]): void =>
+    stmts.forEach((s) => {
+      if (s.s === "set") taken.add(s.name);
+      if (s.s === "set") collect(s.value);
+      if (s.s === "cmd" || s.s === "call") s.args.forEach(collect);
+      if (s.s === "repeat") collect(s.times);
+      if (s.s === "while" || s.s === "if") collect(s.cond);
+      if (s.s === "repeat" || s.s === "while") scan(s.body);
+      if (s.s === "if") {
+        scan(s.then);
+        scan(s.else ?? []);
+      }
+    });
+  scan(program.main);
+  for (const p of program.procs ?? []) {
+    p.params.forEach((x) => taken.add(x));
+    scan(p.body);
+  }
+  const vars = ["i", "j", "k", "m", "n", "a", "b", "c", "d"].filter((x) => !taken.has(x));
   const expr = (e: Expr | undefined): string => {
     if (e === undefined) return "?";
     switch (e.e) {
@@ -109,25 +134,26 @@ export function print(program: Program, l: string): string {
         return "?";
     }
   };
-  const body = (stmts: readonly Stmt[], depth: number): void => {
+  // the counter of a loop is named by how many loops are around it (i, j, …), also inside a def
+  const body = (stmts: readonly Stmt[], depth: number, loops = depth): void => {
     const pad = "    ".repeat(depth);
     if (stmts.length === 0) out.push(`${pad}pass`);
     for (const s of stmts)
       switch (s.s) {
         case "repeat":
-          out.push(`${pad}for ${vars[depth] ?? `i${depth}`} in range(${expr(s.times)}):`);
-          body(s.body, depth + 1);
+          out.push(`${pad}for ${vars[loops] ?? `i${loops}`} in range(${expr(s.times)}):`);
+          body(s.body, depth + 1, loops + 1);
           break;
         case "while":
           out.push(`${pad}while ${expr(s.cond)}:`);
-          body(s.body, depth + 1);
+          body(s.body, depth + 1, loops + 1);
           break;
         case "if":
           out.push(`${pad}if ${expr(s.cond)}:`);
-          body(s.then, depth + 1);
+          body(s.then, depth + 1, loops + 1);
           if (s.else !== undefined) {
             out.push(`${pad}else:`);
-            body(s.else, depth + 1);
+            body(s.else, depth + 1, loops + 1);
           }
           break;
         case "cmd":
@@ -136,15 +162,60 @@ export function print(program: Program, l: string): string {
         case "set":
           out.push(`${pad}${s.name} = ${expr(s.value)}`);
           break;
+        case "call":
+          out.push(`${pad}${s.name}(${s.args.map((a) => expr(a)).join(", ")})`);
+          break;
         default:
           out.push(`${pad}# ?`);
       }
   };
+  // the subprograms first (Python knows a name only after its def), each followed by an empty line
+  for (const p of program.procs ?? []) {
+    out.push(`def ${p.name}(${p.params.join(", ")}):`);
+    body(p.body, 1, 0);
+    out.push("");
+  }
   if (program.main.length > 0) body(program.main, 0);
   return out.join("\n") + (out.length > 0 ? "\n" : "");
 }
 
 // ---------------------------------------------------------------- parsing
+
+/** The values of a call, split at the commas that are not inside brackets. */
+function splitArgs(raw: string): string[] {
+  if (raw.trim() === "") return [];
+  const out: string[] = [];
+  let depth = 0;
+  let from = 0;
+  for (let i = 0; i < raw.length; i++) {
+    if (raw[i] === "(") depth++;
+    else if (raw[i] === ")") depth--;
+    else if (raw[i] === "," && depth === 0) {
+      out.push(raw.slice(from, i).trim());
+      from = i + 1;
+    }
+  }
+  out.push(raw.slice(from).trim());
+  return out;
+}
+/** The message for a call with the wrong number of values: one parameter, or several. */
+const callKey = (count: number): string => (count === 1 ? "fail-text-call-arg" : "fail-text-call-args");
+/** Whether an expression reads the variable. */
+function uses(e: Expr, name: string): boolean {
+  switch (e.e) {
+    case "var":
+      return e.name === name;
+    case "not":
+      return uses(e.a, name);
+    case "and":
+    case "or":
+    case "cmp":
+    case "arith":
+      return uses(e.a, name) || uses(e.b, name);
+    default:
+      return false;
+  }
+}
 
 interface Line {
   n: number;
@@ -186,8 +257,19 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
     });
     if ((lines[0]?.indent ?? 0) > 0) fail((lines[0] as Line).n, "fail-text-indent");
     let at = 0;
+    /** The subprograms read so far, in order (a call needs its def above it, as in Python). */
+    const procs = new Map<string, Proc>();
+    /** The names of all defs of the text: a call to one of them before its def gets its own message. */
+    const later = new Set(lines.map((l) => /^def\s+([a-z_]\w*)/.exec(l.text)?.[1]).filter((x) => x !== undefined));
+    /** The parameters of the def being read (variables there, also without the block "variable"). */
+    let params: readonly string[] = [];
+    /** The def being read, and the variables it has set so far (its own, as in Python); null in the main program. */
+    let inDef: string | null = null;
+    let locals = new Set<string>();
+    /** Calls in a def of a def further down (Python looks them up when they run): checked at the end. */
+    const pending: { name: string; count: number; n: number }[] = [];
     /** The names of the counters of the loops (they count, but the workshop does not give them a value). */
-    const counters = new Set<string>();
+    let counters = new Set<string>();
     const block = (indent: number): Stmt[] => {
       const out: Stmt[] = [];
       while (at < lines.length) {
@@ -255,6 +337,43 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
         allow(line.n, "wenn", "if");
         return { s: "if", cond, then, id };
       }
+      if (/^def\b/.test(t)) {
+        allow(line.n, "unterprogramm", "def");
+        if (line.indent > 0) fail(line.n, "fail-text-def-nested");
+        const m = /^([A-Za-z_]\w*)\s*\(([^()]*)\)$/.exec(head("def"));
+        if (m === null) fail(line.n, "fail-text-def");
+        const name = m?.[1] ?? "";
+        if (!/^[a-z_]\w*$/.test(name) || KEYWORDS.has(name) || irOf(name) !== undefined || procs.has(name))
+          fail(line.n, "fail-text-def-name", { fn: name });
+        const list = (m?.[2] ?? "").trim() === "" ? [] : (m?.[2] ?? "").split(",").map((p) => p.trim());
+        if (list.length > 0) allow(line.n, "parameter", "def …(…)");
+        list.forEach((p) => {
+          if (
+            !/^[a-z_]\w*$/.test(p) ||
+            KEYWORDS.has(p) ||
+            irOf(p) !== undefined ||
+            p === name ||
+            list.indexOf(p) !== list.lastIndexOf(p)
+          )
+            fail(line.n, "fail-text-param-name", { fn: p });
+        });
+        // known in its own body (it may call itself), its parameters are variables there; its variables and counters
+        // are its own, as in Python
+        const proc: Proc = { name, params: list, body: [] };
+        procs.set(name, proc);
+        const outer = { types, counters };
+        types = new Map([...types, ...list.map((p): [string, "number"] => [p, "number"])]);
+        counters = new Set();
+        params = list;
+        inDef = name;
+        locals = new Set(list);
+        proc.body = inner(line);
+        ({ types, counters } = outer);
+        params = [];
+        inDef = null;
+        return null;
+      }
+      if (/^return\b/.test(t)) fail(line.n, "fail-text-return");
       if (/^elif\b/.test(t)) fail(line.n, "fail-text-elif");
       if (/^else\b/.test(t)) fail(line.n, before.at(-1)?.s === "if" ? "fail-text-else-indent" : "fail-text-else");
       if (t === "pass") return null;
@@ -277,6 +396,10 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
         if (/^(not\s+)?(True|False)$/.test((set[3] ?? "").trim())) fail(line.n, "fail-text-true-assign");
         // "=" may give a truth value (frei = not wand_voraus()); +=, -=, *= calculate with numbers
         const value = expression(set[3] ?? "", line.n, set[2] === "=" ? "any" : "number");
+        // in a def: a variable of the main program can be read, not changed (Python would stop with an error)
+        if (inDef !== null && !locals.has(name) && (set[2] !== "=" || uses(value, name)))
+          fail(line.n, "fail-text-def-global", { fn: name });
+        if (inDef !== null) locals.add(name);
         const kind = isQuestion(value) ? "question" : "number";
         const before = types.get(name);
         if (before !== undefined && before !== kind) fail(line.n, "fail-text-variable-type", { fn: name });
@@ -308,6 +431,22 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
       if (!v.toolbox.includes(block)) fail(n, "fail-text-not-here", { fn: word });
     };
     const command = (t: string, n: number, id: string): Stmt => {
+      // a call of a subprogram: its def above (or, inside a def, further down), as many values as parameters
+      const call = /^([a-z_]\w*)\s*\((.*)\)$/.exec(t);
+      const callee = call?.[1] ?? "";
+      if (call !== null && (procs.has(callee) || later.has(callee))) {
+        const args = splitArgs(call[2] ?? "");
+        const proc = procs.get(callee);
+        if (proc === undefined) {
+          if (inDef === null) fail(n, "fail-text-def-later", { fn: callee });
+          pending.push({ name: callee, count: args.length, n });
+        } else if (args.length !== proc.params.length)
+          fail(n, proc.params.length === 0 ? "fail-text-no-args" : callKey(proc.params.length), {
+            fn: callee,
+            count: proc.params.length,
+          });
+        return { s: "call", name: callee, args: args.map((a) => expression(a, n, "number")), id };
+      }
       if (/^(True|False)\b/.test(t)) fail(n, "fail-text-true");
       const first = /^[a-zäöü]+/i.exec(t)?.[0]?.toLowerCase() ?? "";
       if (GERMAN[first] !== undefined) fail(n, "fail-text-german", { fn: first, kw: GERMAN[first] ?? "" });
@@ -327,6 +466,20 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
       if (m === null) fail(n, "fail-text-statement");
       const name = m?.[1] ?? "";
       const ir = irOf(name);
+      // a call of a subprogram: its def above, as many values as it has parameters
+      const proc = procs.get(name);
+      if (proc !== undefined) {
+        if (m?.[2] === undefined) fail(n, "fail-text-parens", { fn: name });
+        const raw = (m?.[3] ?? "").trim();
+        const args = raw === "" ? [] : raw.split(",").map((a) => a.trim());
+        if (args.length !== proc.params.length)
+          fail(n, proc.params.length === 0 ? "fail-text-no-args" : callKey(proc.params.length), {
+            fn: name,
+            count: proc.params.length,
+          });
+        return { s: "call", name, args: args.map((a) => expression(a, n, "number")), id };
+      }
+      if (ir === undefined && later.has(name)) fail(n, "fail-text-def-later", { fn: name });
       if (ir !== undefined && v.sensors[ir] !== undefined) fail(n, "fail-text-question", { fn: name });
       if (ir === undefined || v.commands[ir] === undefined) fail(n, "fail-text-unknown", { fn: name });
       if (m?.[2] === undefined) fail(n, "fail-text-parens", { fn: name });
@@ -352,7 +505,7 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
       };
     };
     /** The kind of each variable, from its first assignment: a number, or a truth value (a question). */
-    const types = new Map<string, "number" | "question">();
+    let types = new Map<string, "number" | "question">();
     /** Whether an expression is a question (yes or no) or a number. */
     const isQuestion = (e: Expr): boolean =>
       e.e === "sense" ||
@@ -458,11 +611,14 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
         const ir = irOf(t);
         // a name without brackets that is no command: a variable
         if (counters.has(t)) return fail(n, "fail-text-counter-use", { fn: t });
-        if (ir === undefined && tokens[k] !== "(" && v.toolbox.includes("variable")) {
+        if (ir === undefined && tokens[k] !== "(" && (v.toolbox.includes("variable") || params.includes(t))) {
           if (KEYWORDS.has(t))
             return fail(n, want === "question" ? "fail-text-condition" : "fail-text-number-expected");
           return { e: "var", name: t };
         }
+        // inside a def, a name it does not know: perhaps meant as its parameter
+        if (ir === undefined && inDef !== null && tokens[k] !== "(" && v.toolbox.includes("parameter"))
+          return fail(n, "fail-text-not-param", { fn: t, kw: inDef });
         if (ir === undefined || v.sensors[ir] === undefined)
           return fail(
             n,
@@ -484,7 +640,11 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
     const condition = (src: string, n: number): Expr => expression(src, n, "question");
     const main = block(0);
     if (at < lines.length) fail((lines[at] as Line).n, "fail-text-dedent");
-    return { program: { main } };
+    for (const c of pending) {
+      const count = procs.get(c.name)?.params.length ?? 0;
+      if (c.count !== count) fail(c.n, count === 0 ? "fail-text-no-args" : callKey(count), { fn: c.name, count });
+    }
+    return { program: procs.size > 0 ? { main, procs: [...procs.values()] } : { main } };
   } catch (e) {
     if (e instanceof Stop) return { error: e.error };
     throw e;
@@ -500,6 +660,7 @@ export function withLines(program: Program, v: Omit<Vocabulary, "toolbox">): Pro
     ...Object.keys(v.commands),
     ...Object.keys(v.sensors),
     ...["wiederhole", "solange", "wenn", "wenn-sonst", "nicht", "setze", "variable", "rechne", "vergleich"],
+    ...["unterprogramm", "parameter"],
   ];
   const r = parse(print(program, "de"), { ...v, toolbox });
   return "program" in r ? r.program : program;

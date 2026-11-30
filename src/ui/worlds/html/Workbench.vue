@@ -325,6 +325,7 @@ const numbers = (text: string): string =>
   border-radius: 0.4rem;
   overflow: hidden;
   background: #fff;
+  color: #1f2a44;
 }
 .gutter {
   margin: 0;
@@ -396,6 +397,7 @@ button.primary {
   border: 2px solid #b9b4a5;
   border-radius: 0.4rem;
   background: #fff;
+  color: #1f2a44;
 }
 .hidden-pages {
   position: absolute;

@@ -1,0 +1,75 @@
+{
+  "main": [
+    {
+      "s": "repeat",
+      "times": {
+        "e": "num",
+        "value": 3
+      },
+      "body": [
+        {
+          "s": "call",
+          "name": "quadrat",
+          "args": []
+        },
+        {
+          "s": "cmd",
+          "name": "stift-hoch",
+          "args": []
+        },
+        {
+          "s": "cmd",
+          "name": "gehe",
+          "args": [
+            {
+              "e": "num",
+              "value": 60
+            }
+          ]
+        },
+        {
+          "s": "cmd",
+          "name": "stift-runter",
+          "args": []
+        }
+      ]
+    }
+  ],
+  "procs": [
+    {
+      "name": "quadrat",
+      "params": [],
+      "body": [
+        {
+          "s": "repeat",
+          "times": {
+            "e": "num",
+            "value": 4
+          },
+          "body": [
+            {
+              "s": "cmd",
+              "name": "gehe",
+              "args": [
+                {
+                  "e": "num",
+                  "value": 40
+                }
+              ]
+            },
+            {
+              "s": "cmd",
+              "name": "drehe-links-um",
+              "args": [
+                {
+                  "e": "num",
+                  "value": 90
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

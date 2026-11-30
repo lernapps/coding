@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "id": "parameter-2",
+  "title": {
+    "de": "Gänge mit Länge",
+    "en": "Corridors with a length"
+  },
+  "task": {
+    "de": "Kiko soll zum Ziel. Der Weg besteht aus drei geraden Gängen. Das Unterprogramm gang(laenge) ist schon da, aber es geht immer nur einen Schritt. Lass es laenge Schritte gehen. Ruf es dann für jeden Gang mit seiner Länge auf, mit einer Drehung dazwischen. Zähl die Schritte auf der Karte: Das Feld, auf dem Kiko gerade steht, zählt nicht mit.",
+    "en": "Kiko should get to the goal. The way is made of three straight corridors. The subprogram gang(laenge) is already there, but it always walks just one step. Make it walk laenge steps. Then call it for each corridor with its length, with a turn in between. Count the steps on the map: the square Kiko is standing on does not count."
+  },
+  "world": {
+    "type": "labyrinth",
+    "version": 1,
+    "config": {
+      "map": ["##########", "#S....####", "#####.####", "#####...Z#", "##########"],
+      "facing": "east"
+    }
+  },
+  "toolbox": ["vorwaerts", "links", "rechts", "wiederhole", "unterprogramm", "parameter"],
+  "start": {
+    "main": [
+      {
+        "s": "call",
+        "name": "gang",
+        "args": [
+          {
+            "e": "num",
+            "value": 4
+          }
+        ]
+      }
+    ],
+    "procs": [
+      {
+        "name": "gang",
+        "params": ["laenge"],
+        "body": [
+          {
+            "s": "cmd",
+            "name": "vorwaerts",
+            "args": []
+          }
+        ]
+      }
+    ]
+  },
+  "limits": {
+    "steps": 100
+  },
+  "tests": [],
+  "checks": ["ziel-erreicht", "unterprogramm:gang:1"],
+  "hints": [
+    {
+      "de": "Im Unterprogramm brauchst du eine Schleife, die so oft läuft, wie laenge sagt: for i in range(laenge):",
+      "en": "In the subprogram you need a loop that runs as often as laenge says: for i in range(laenge):"
+    },
+    {
+      "de": "Der erste Gang ist 4 Felder lang: gang(4). Dann dreht Kiko sich nach rechts und geht den nächsten Gang.",
+      "en": "The first corridor is 4 squares long: gang(4). Then Kiko turns right and walks the next corridor."
+    }
+  ],
+  "view": "text"
+}

@@ -1,0 +1,155 @@
+{
+  "format": 1,
+  "id": "unterprogramm-1",
+  "title": {
+    "de": "Drei Quadrate",
+    "en": "Three squares"
+  },
+  "task": {
+    "de": "Das Programm zeichnet ein Quadrat und geht dann ein Stück weiter. Kiko soll drei Quadrate nebeneinander zeichnen. Schreib das Quadrat dafür als Unterprogramm: def quadrat(): mit den Zeilen des Quadrats darunter. Dann ruf quadrat() so auf, dass die drei grauen Quadrate entstehen.",
+    "en": "The program draws a square and then moves on a bit. Kiko should draw three squares side by side. For that, write the square as a subprogram: def quadrat(): with the lines of the square below it. Then call quadrat() so that the three grey squares appear."
+  },
+  "world": {
+    "type": "turtle",
+    "version": 1,
+    "config": {
+      "ziel": {
+        "main": [
+          {
+            "s": "repeat",
+            "times": {
+              "e": "num",
+              "value": 3
+            },
+            "body": [
+              {
+                "s": "repeat",
+                "times": {
+                  "e": "num",
+                  "value": 4
+                },
+                "body": [
+                  {
+                    "s": "cmd",
+                    "name": "gehe",
+                    "args": [
+                      {
+                        "e": "num",
+                        "value": 40
+                      }
+                    ]
+                  },
+                  {
+                    "s": "cmd",
+                    "name": "drehe-links-um",
+                    "args": [
+                      {
+                        "e": "num",
+                        "value": 90
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "s": "cmd",
+                "name": "stift-hoch",
+                "args": []
+              },
+              {
+                "s": "cmd",
+                "name": "gehe",
+                "args": [
+                  {
+                    "e": "num",
+                    "value": 60
+                  }
+                ]
+              },
+              {
+                "s": "cmd",
+                "name": "stift-runter",
+                "args": []
+              }
+            ]
+          }
+        ]
+      },
+      "start": {
+        "x": 20,
+        "y": 120,
+        "winkel": 90
+      }
+    }
+  },
+  "toolbox": ["gehe", "drehe-links-um", "drehe-rechts-um", "stift-hoch", "stift-runter", "wiederhole", "unterprogramm"],
+  "start": {
+    "main": [
+      {
+        "s": "repeat",
+        "times": {
+          "e": "num",
+          "value": 4
+        },
+        "body": [
+          {
+            "s": "cmd",
+            "name": "gehe",
+            "args": [
+              {
+                "e": "num",
+                "value": 40
+              }
+            ]
+          },
+          {
+            "s": "cmd",
+            "name": "drehe-links-um",
+            "args": [
+              {
+                "e": "num",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "s": "cmd",
+        "name": "stift-hoch",
+        "args": []
+      },
+      {
+        "s": "cmd",
+        "name": "gehe",
+        "args": [
+          {
+            "e": "num",
+            "value": 60
+          }
+        ]
+      },
+      {
+        "s": "cmd",
+        "name": "stift-runter",
+        "args": []
+      }
+    ]
+  },
+  "limits": {
+    "steps": 200
+  },
+  "tests": [],
+  "checks": ["bild-gleich", "unterprogramm:quadrat:0"],
+  "hints": [
+    {
+      "de": "Ganz oben steht def quadrat(): – darunter, 4 Leerzeichen eingerückt, die drei Zeilen des Quadrats (die for-Zeile und ihre zwei Zeilen noch weiter eingerückt).",
+      "en": "At the very top goes def quadrat(): – below it, indented by 4 spaces, the three lines of the square (the for line and its two lines indented further)."
+    },
+    {
+      "de": "Unter dem Unterprogramm, wieder ganz links: eine Schleife, die 3-mal quadrat() aufruft und danach mit hochgezogenem Stift 60 weitergeht.",
+      "en": "Below the subprogram, at the very left again: a loop that calls quadrat() 3 times and then moves on 60 with the pen up."
+    }
+  ],
+  "view": "text"
+}

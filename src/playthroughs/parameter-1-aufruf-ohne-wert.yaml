@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Ein typischer Fehler: quadrat() ohne Wert aufgerufen, obwohl es einen Parameter hat. Die Werkstatt nennt Zeile
+# und Zahl der Parameter.
+seed: 1
+route: parameter-1
+steps:
+  - inputs:
+      [
+        {
+          kind: action,
+          name: text,
+          value: "def quadrat(seite):\n    for i in range(4):\n        gehe(seite)\n        drehe_links(90)\n\nquadrat()\nquadrat(40)\nquadrat(60)\n",
+        },
+        { kind: action, name: start },
+      ]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict:
+          {
+            ok: false,
+            test: 0,
+            why: { "key": "fail-text-call-arg", "params": { "line": 6, "fn": "quadrat", "count": 1 } },
+          },
+      }
+    announce: "Zeile 6: quadrat(…) hat einen Parameter. Schreib beim Aufruf genau einen Wert in die Klammern, zum Beispiel quadrat(3)."

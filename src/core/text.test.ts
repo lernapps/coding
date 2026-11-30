@@ -4,6 +4,7 @@ import de from "../messages/de.json";
 import en from "../messages/en.json";
 import { firstDifference, type Program } from "./ir.ts";
 import { parse, print, type Vocabulary } from "./text.ts";
+import { runToEnd } from "./interpreter.ts";
 import { worldOf } from "./worlds/index.ts";
 
 const ALL = [
@@ -30,6 +31,8 @@ const ALL = [
   "variable",
   "rechne",
   "vergleich",
+  "unterprogramm",
+  "parameter",
 ];
 const vocabulary = (type: string, toolbox: readonly string[] = ALL): Vocabulary => {
   const w = worldOf(type, 1);
@@ -121,6 +124,91 @@ describe("text: variables, calculating, comparing", () => {
   it("only with the blocks of the task", () =>
     expect(parse("x = 1\nx = x + 1", vocabulary("turtle", ["gehe", "setze", "variable"]))).toMatchObject({
       error: { why: { key: "fail-text-not-here" } },
+    }));
+});
+
+describe("text: subprograms with parameters", () => {
+  const t = vocabulary("turtle", [...ALL, "unterprogramm", "parameter"]);
+  const key = (src: string, v = t): string => {
+    const r = parse(src, v);
+    return "error" in r ? r.error.why.key : "none";
+  };
+  it("names the counters so that they are no parameter", () => {
+    const text = "def b(i):\n    for j in range(i):\n        gehe(10)\n\nb(3)\n";
+    const r = parse(text, t);
+    expect("program" in r && print(r.program, "de")).toBe(text);
+  });
+  it("reads and prints def and the call, the def first", () => {
+    const text =
+      "def quadrat(seite):\n    for i in range(4):\n        gehe(seite)\n        drehe_rechts(90)\n\nquadrat(40)\nquadrat(20)\n";
+    const r = parse(text, t);
+    expect("program" in r && print(r.program, "de")).toBe(text);
+    expect(r).toMatchObject({
+      program: {
+        procs: [{ name: "quadrat", params: ["seite"] }],
+        main: [{ s: "call", name: "quadrat" }, { s: "call" }],
+      },
+    });
+  });
+  it("names the mistakes", () => {
+    expect(key("quadrat()\ndef quadrat():\n    gehe(10)")).toBe("fail-text-def-later");
+    expect(key("for i in range(2):\n    def q():\n        gehe(10)")).toBe("fail-text-def-nested");
+    expect(key("def gehe():\n    gehe(10)")).toBe("fail-text-def-name");
+    expect(key("def q(Seite):\n    gehe(10)")).toBe("fail-text-param-name");
+    expect(key("def q(a, a):\n    gehe(a)")).toBe("fail-text-param-name");
+    expect(key("def q(a):\n    gehe(a)\nq()")).toBe("fail-text-call-arg");
+    expect(key("def q(a, b):\n    gehe(a)\n    gehe(b)\nq(1)")).toBe("fail-text-call-args");
+    // a def may call a def further down (Python looks it up when it runs); the main program may not
+    expect(key("def a():\n    b()\ndef b():\n    gehe(10)\na()")).toBe("none");
+    expect(key("def a():\n    b(1)\ndef b():\n    gehe(10)\na()")).toBe("fail-text-no-args");
+    // variables and counters of a def are its own; a variable of the main program is read, not changed
+    expect(key("frei = 1 < 2\ndef q(frei):\n    gehe(frei)\nq(3)")).toBe("none");
+    expect(key("def a():\n    for i in range(2):\n        gehe(5)\ndef b(i):\n    gehe(i)\nb(3)")).toBe("none");
+    expect(key("s = 0\ndef q():\n    s = s + 1\n    gehe(10)\nq()")).toBe("fail-text-def-global");
+    expect(key("s = 0\ndef q():\n    s += 1\n    gehe(10)\nq()")).toBe("fail-text-def-global");
+    expect(key("def q():\n    s = 1\n    s = s + 1\n    gehe(s)\nq()")).toBe("none");
+    expect(key("def q():\n    gehe(seite)\nq()", vocabulary("turtle", ["gehe", "unterprogramm", "parameter"]))).toBe(
+      "fail-text-not-param",
+    );
+    expect(key("def q(a):\n    gehe(a)\nq((2 + 3) * 4)")).toBe("none");
+    expect(key("def q():\n    gehe(10)\nq(3)")).toBe("fail-text-no-args");
+    expect(key("def q():\n    return")).toBe("fail-text-return");
+    expect(key("def q:\n    gehe(10)")).toBe("fail-text-def");
+    expect(key("def q(a):\n    gehe(a)\nq(5)", vocabulary("turtle", ["gehe", "unterprogramm"]))).toBe(
+      "fail-text-not-here",
+    );
+    expect(key("def q():\n    gehe(10)", vocabulary("turtle", ["gehe"]))).toBe("fail-text-not-here");
+    // a parameter is a variable in its def, also without the block "variable"
+    expect(key("def q(a):\n    gehe(a)\nq(5)", vocabulary("turtle", ["gehe", "unterprogramm", "parameter"]))).toBe(
+      "none",
+    );
+    expect(
+      key("def q(a):\n    gehe(a)\ngehe(a)", vocabulary("turtle", ["gehe", "unterprogramm", "parameter"])),
+    ).not.toBe("none");
+  });
+});
+
+describe("subprograms run as in Python", () => {
+  const t = vocabulary("turtle", ALL);
+  const w = worldOf("turtle", 1);
+  const runText = (src: string) => {
+    const r = parse(src, t);
+    if (!("program" in r) || w === undefined) throw new Error(JSON.stringify(r));
+    return runToEnd(r.program, w, { ziel: { main: [] } } as never, 1000);
+  };
+  it("a variable set in a def is its own, the parameters too", () => {
+    const run = runText("seite = 5\ndef q(a):\n    seite = a * 2\n    gehe(seite)\nq(10)\ngehe(seite)\n");
+    expect(run.status).toBe("done");
+    expect(run.vars).toEqual({ seite: 5 });
+  });
+  it("a def does not see the variables of the def that called it", () => {
+    const run = runText("def a(x):\n    gehe(x)\ndef b(y):\n    a(y)\n    gehe(x)\nb(10)\n");
+    expect(run).toMatchObject({ status: "error", why: { key: "fail-unknown-variable" } });
+  });
+  it("stops a def that calls itself without end", () =>
+    expect(runText("def q(a):\n    gehe(1)\n    q(a)\nq(1)\n")).toMatchObject({
+      status: "error",
+      why: { key: "fail-calls-deep" },
     }));
 });
 

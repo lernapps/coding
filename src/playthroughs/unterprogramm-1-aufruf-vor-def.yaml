@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Ein typischer Fehler: quadrat() wird aufgerufen, bevor def quadrat() im Text steht. Python kennt den Namen
+# dann noch nicht; die Werkstatt nennt die Zeile.
+seed: 1
+route: unterprogramm-1
+steps:
+  - inputs:
+      [
+        {
+          kind: action,
+          name: text,
+          value: "for i in range(3):\n    quadrat()\n    stift_hoch()\n    gehe(60)\n    stift_runter()\n\ndef quadrat():\n    for i in range(4):\n        gehe(40)\n        drehe_links(90)\n",
+        },
+        { kind: action, name: start },
+      ]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict:
+          { ok: false, test: 0, why: { "key": "fail-text-def-later", "params": { "line": 2, "fn": "quadrat" } } },
+      }
+    announce: "Zeile 2: Das Unterprogramm quadrat steht erst weiter unten. Python kennt es erst, wenn es def quadrat gelesen hat: Schreib das def oben hin."

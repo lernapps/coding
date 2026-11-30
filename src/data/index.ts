@@ -60,6 +60,12 @@ import tab1 from "./challenges/tabelle-1.json" with { type: "json" };
 import tab2 from "./challenges/tabelle-2.json" with { type: "json" };
 import tab1S from "./solutions/tabelle-1.json" with { type: "json" };
 import tab2S from "./solutions/tabelle-2.json" with { type: "json" };
+import sub1 from "./challenges/unterprogramm-1.json" with { type: "json" };
+import par1 from "./challenges/parameter-1.json" with { type: "json" };
+import par2 from "./challenges/parameter-2.json" with { type: "json" };
+import sub1S from "./solutions/unterprogramm-1.json" with { type: "json" };
+import par1S from "./solutions/parameter-1.json" with { type: "json" };
+import par2S from "./solutions/parameter-2.json" with { type: "json" };
 import test1 from "./challenges/testen-1.json" with { type: "json" };
 import test2 from "./challenges/testen-2.json" with { type: "json" };
 import s1 from "./solutions/labyrinth-1.json" with { type: "json" };
@@ -114,6 +120,9 @@ const list = [
   var3,
   tab1,
   tab2,
+  sub1,
+  par1,
+  par2,
   test1,
   test2,
   h1,
@@ -141,6 +150,9 @@ export const SOLUTIONS: Readonly<Record<string, Program>> = {
   "variable-1": var1S as Program,
   "variable-2": var2S as Program,
   "variable-3": var3S as Program,
+  "unterprogramm-1": sub1S as Program,
+  "parameter-1": par1S as Program,
+  "parameter-2": par2S as Program,
   "text-1": txt1S as Program,
   "text-2": txt2S as Program,
   "aendern-1": chg1S as Program,

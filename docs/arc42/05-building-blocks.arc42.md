@@ -826,13 +826,14 @@ implements: concept-workshop-ir
 
 #### Text language interface
 
-The core and the check script parse a text with the vocabulary of the world and the task's toolbox; the program views
-and the text editor print a program.
+The core and the check script parse a text with the vocabulary of the world and the task's toolbox (subprograms with
+`def` and parameters included, each def before its first call); the program views and the text editor print a program,
+its subprograms first.
 
 ```arc42
 :::interface
 id: if-text
-title: parse(text, vocabulary), print(program, lang), NAMES
+title: parse(text, vocabulary), print(program, lang), withLines, NAMES
 provider: bb-text
 protocol: TypeScript functions
 path: src/core/text.ts
@@ -841,7 +842,7 @@ path: src/core/text.ts
 
 ### Interpreter
 
-Runs the IR step by step as plain JSON state: up to the next command of the world per step. The limit of a challenge counts commands, what the learner sees; a hard limit of all steps stops a loop without any command. Nothing is evaluated as JavaScript.
+Runs the IR step by step as plain JSON state: up to the next command of the world per step. The limit of a challenge counts commands, what the learner sees; a hard limit of all steps stops a loop without any command, a limit of 50 calls inside one another a subprogram that calls itself. Variables of a subprogram are its own, as in Python. Nothing is evaluated as JavaScript.
 
 ```arc42
 :::building-block

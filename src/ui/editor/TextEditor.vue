@@ -81,6 +81,8 @@ const control: Record<string, string> = {
   setze: "name = …",
   rechne: "+  -  *",
   vergleich: "==  !=  <  >  <=  >=",
+  unterprogramm: "def name():",
+  parameter: "def name(wert):",
 };
 /** The words of this task: the commands with their brackets, the questions, the Python words of its blocks. */
 const words = computed(() =>
@@ -147,6 +149,7 @@ const words = computed(() =>
       <p class="subset">
         {{ t(toolbox.includes("setze") ? "text-subset-vars" : "text-subset") }}
         <template v-if="toolbox.includes('vergleich')">{{ t("text-subset-compare") }}</template>
+        <template v-if="toolbox.includes('unterprogramm')">{{ t("text-subset-def") }}</template>
       </p>
     </div>
   </div>
@@ -164,6 +167,7 @@ const words = computed(() =>
   border-radius: 0.4rem;
   overflow: hidden;
   background: #fff;
+  color: #1f2a44;
 }
 .gutter {
   display: flex;
@@ -260,6 +264,7 @@ textarea:focus-visible {
   border: 1px solid #1f2a44;
   border-radius: 0.4rem;
   background: #fff;
+  color: #1f2a44;
   font-family: ui-monospace, monospace;
   overflow-x: auto;
 }
@@ -276,6 +281,7 @@ textarea:focus-visible {
 }
 .read li.current {
   background: #fff4c2;
+  color: #1f2a44;
   outline: 2px solid #8a6d00;
   outline-offset: -2px;
   font-weight: 700;

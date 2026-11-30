@@ -8,7 +8,7 @@ import type { Input, Json } from "@lernapps/app-templates/interactive";
 import { configAt, testCount, type Challenge } from "../core/challenge.ts";
 import type { HtmlConfig } from "../core/worlds/html.ts";
 import type { State } from "../core/index.ts";
-import { currentBlock } from "../core/interpreter.ts";
+import { currentBlock, visibleVars } from "../core/interpreter.ts";
 import type { Program, Stmt } from "../core/ir.ts";
 import type { Msg } from "../core/json.ts";
 import { isTesting } from "../core/testing.ts";
@@ -664,8 +664,8 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             </p>
           </div>
           <Variables
-            v-if="c.toolbox.includes('setze')"
-            :vars="state.run?.vars ?? null"
+            v-if="c.toolbox.includes('setze') || c.toolbox.includes('parameter')"
+            :vars="state.run === null ? null : visibleVars(state.run)"
             :truth="holdsTruth"
             :lang="lang"
           />
@@ -875,6 +875,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
   border: 2px solid #b9b4a5;
   border-radius: 0.4rem;
   background: #fff;
+  color: #1f2a44;
   overflow-x: auto;
 }
 .template h3 {
@@ -1035,6 +1036,9 @@ button[aria-disabled="true"] {
   border-radius: 0.4rem;
   overflow: hidden;
   background: #fff;
+  color: #1f2a44;
+  /* a light panel also when the device is dark: its fields stay light, its text dark */
+  color-scheme: light;
 }
 .back {
   margin-top: 1rem;

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import { BUILT_IN, PREDICTIONS, SOLUTIONS } from "../data/index.ts";
-import { challengeProblems, firstFailure, testCount } from "./challenge.ts";
+import { challengeProblems, firstFailure, programVerdict, testCount } from "./challenge.ts";
+import { parse } from "./text.ts";
+import { worldOf } from "./worlds/index.ts";
 import { isPrediction, judgePrediction, runOf } from "./prediction.ts";
 import { failsOn, isTesting } from "./testing.ts";
 import { runToEnd } from "./interpreter.ts";
@@ -50,6 +52,27 @@ describe("a text task's start program", () => {
       key: "problem-text-start",
       params: { line: 2 },
     });
+  });
+});
+
+describe("the check unterprogramm:", () => {
+  const c = BUILT_IN["parameter-1"];
+  const key = (src: string): string | undefined => {
+    const w = worldOf("turtle", 1);
+    const r = parse(src, {
+      commands: w?.commands ?? {},
+      sensors: {},
+      ...(w?.ranges === undefined ? {} : { ranges: w.ranges }),
+      toolbox: c?.toolbox ?? [],
+    });
+    return "program" in r && c !== undefined ? programVerdict(c, r.program)?.key : "parse";
+  };
+  it("asks for a subprogram that does something, reads its parameter and is called", () => {
+    expect(key("def quadrat(seite):\n    pass\nquadrat(1)\n")).toBe("fail-proc-empty");
+    expect(key("def quadrat(seite):\n    gehe(40)\nquadrat(20)\n")).toBe("fail-proc-param-unused");
+    expect(key("def quadrat(seite):\n    gehe(seite)\n")).toBe("fail-proc-unused");
+    expect(key("def quadrat():\n    gehe(40)\nquadrat()\n")).toBe("fail-proc-params");
+    expect(key("gehe(40)\n")).toBe("fail-proc-missing");
   });
 });
 

@@ -1,0 +1,66 @@
+{
+  "main": [
+    {
+      "s": "call",
+      "name": "gang",
+      "args": [
+        {
+          "e": "num",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "s": "cmd",
+      "name": "rechts",
+      "args": []
+    },
+    {
+      "s": "call",
+      "name": "gang",
+      "args": [
+        {
+          "e": "num",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "s": "cmd",
+      "name": "links",
+      "args": []
+    },
+    {
+      "s": "call",
+      "name": "gang",
+      "args": [
+        {
+          "e": "num",
+          "value": 3
+        }
+      ]
+    }
+  ],
+  "procs": [
+    {
+      "name": "gang",
+      "params": ["laenge"],
+      "body": [
+        {
+          "s": "repeat",
+          "times": {
+            "e": "var",
+            "name": "laenge"
+          },
+          "body": [
+            {
+              "s": "cmd",
+              "name": "vorwaerts",
+              "args": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

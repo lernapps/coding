@@ -85,7 +85,7 @@ function main(argv: readonly string[]): number {
     const outside =
       wrong.length > 0
         ? []
-        : blocksOf(solution as Program).filter((b) => !(challenge as Challenge).toolbox.includes(b));
+        : blocksOf(solution as Program).filter((b) => !inToolbox((challenge as Challenge).toolbox, b));
     for (const b of new Set(outside)) fail(`${solutionFile}: ${t("problem-solution-block", { name: b })}`);
     if (wrong.length === 0) {
       const failure = firstFailure(challenge as Challenge, solution as Program);
@@ -106,3 +106,12 @@ function main(argv: readonly string[]): number {
 }
 
 process.exitCode = main(process.argv.slice(2));
+
+/** Whether the toolbox has a block: a subprogram brings its call, a parameter is a variable to read. */
+function inToolbox(toolbox: readonly string[], block: string): boolean {
+  return (
+    toolbox.includes(block) ||
+    (block === "aufruf" && toolbox.includes("unterprogramm")) ||
+    (block === "variable" && toolbox.includes("parameter"))
+  );
+}
