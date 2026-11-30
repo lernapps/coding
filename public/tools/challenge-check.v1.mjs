@@ -1,4 +1,4 @@
-// source: e97177f42bfb4425
+// source: ad01b8e66b353fa6
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -4669,6 +4669,35 @@ var de_default = {
     "Du schreibst einen kleinen Teil der Sprache Python: for i in range(…):, while …:, if …: und else:, not, and, or, und # für eine Bemerkung. Was zu einer Zeile mit „:“ gehört, steht darunter, 4 Leerzeichen weiter eingerückt. Schreib alles klein und ohne ä, ö, ü, nur ganze Zahlen, eine Anweisung pro Zeile. Eine Variable bekommt mit = einen Wert (summe = 0); summe += 5 heißt „um 5 größer“. Rechnen kannst du mit +, - und *, vergleichen mit ==, !=, <, >, <= und >=. print und elif gibt es hier nicht. Die Eingabetaste rückt von selbst ein, die Rücktaste rückt um eine Stufe aus.",
   "feld-locker": "Fach {n}:",
   "feld-written": "(zuletzt geschrieben)",
+  "path-title": "Dein Lernweg",
+  "path-intro":
+    "Du fängst mit Blöcken an und kommst Schritt für Schritt zu Python. Du kannst jedes Kapitel frei wählen; die Reihenfolge ist eine Empfehlung.",
+  "path-next-label": "Hier geht es weiter",
+  "path-next-task": "{chapter} · Stufe {stage}: {title}",
+  "path-next-where": "Kapitel {n} · Aufgabe {i} von {m}",
+  "path-continue": "Weiterlernen",
+  "path-all-done":
+    "Du hast alle Aufgaben des Lernwegs gelöst. Du kannst jede noch einmal ansehen oder im Nebenpfad Webseiten schreiben.",
+  "path-strip": "Der Weg in 9 Kapiteln",
+  "path-chapter": "Kapitel {n}: {title}",
+  "path-solved": "{n} von {m} gelöst",
+  "path-solved-all": "alle {m} gelöst",
+  "path-advice": "Empfohlen vorher: Kapitel {n} {title}",
+  "path-stage": "Stufe {n} · {name}",
+  "path-state-solved": "gelöst",
+  "path-state-next": "Hier weiter",
+  "path-state-open": "offen",
+  "path-side-title": "Nebenpfad: Webseiten mit HTML und CSS",
+  "path-progress-note": "Dein Stand bleibt nur in diesem Browser. Es werden keine Daten gesammelt.",
+  "path-link": "Lernweg",
+  "path-here": "Du bist hier",
+  "path-chapter-short": "Kapitel {n} · {title}",
+  "path-side-short": "Nebenpfad · {title}",
+  "path-task-of": "Aufgabe {i} von {m}",
+  "path-practises": "Das übst du",
+  "path-after": "Danach",
+  "path-strip-label": "{i} von {m} Aufgaben dieses Kapitels, {n} gelöst",
+  "path-end": "Das war die letzte Aufgabe dieses Wegs.",
 };
 var en_default = {
   app: "Coding workshop",
@@ -5436,6 +5465,35 @@ var en_default = {
     "You write a small part of the language Python: for i in range(…):, while …:, if …: and else:, not, and, or, and # for a remark. What belongs to a line with “:” stands below it, indented 4 spaces more. Write everything in small letters without ä, ö, ü, whole numbers only, one statement per line. A variable gets a value with = (summe = 0); summe += 5 means “5 more”. You can calculate with +, - and *, and compare with ==, !=, <, >, <= and >=. print and elif do not exist here. The Enter key indents by itself, Backspace moves out one level.",
   "feld-locker": "Locker {n}:",
   "feld-written": "(written last)",
+  "path-title": "Your learning path",
+  "path-intro":
+    "You start with blocks and move step by step to Python. You can choose any chapter freely; the order is a recommendation.",
+  "path-next-label": "Carry on here",
+  "path-next-task": "{chapter} · Stage {stage}: {title}",
+  "path-next-where": "Chapter {n} · Task {i} of {m}",
+  "path-continue": "Carry on learning",
+  "path-all-done":
+    "You have solved all tasks of the path. You can look at any of them again, or write web pages in the side path.",
+  "path-strip": "The path in 9 chapters",
+  "path-chapter": "Chapter {n}: {title}",
+  "path-solved": "{n} of {m} solved",
+  "path-solved-all": "all {m} solved",
+  "path-advice": "Recommended before: chapter {n} {title}",
+  "path-stage": "Stage {n} · {name}",
+  "path-state-solved": "solved",
+  "path-state-next": "Carry on here",
+  "path-state-open": "open",
+  "path-side-title": "Side path: web pages with HTML and CSS",
+  "path-progress-note": "Your progress stays in this browser only. No data is collected.",
+  "path-link": "Learning path",
+  "path-here": "You are here",
+  "path-chapter-short": "Chapter {n} · {title}",
+  "path-side-short": "Side path · {title}",
+  "path-task-of": "Task {i} of {m}",
+  "path-practises": "You practise",
+  "path-after": "Next",
+  "path-strip-label": "{i} of {m} tasks of this chapter, {n} solved",
+  "path-end": "That was the last task of this path.",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";
@@ -5591,3 +5649,4 @@ function inToolbox(toolbox, block) {
     (block === "variable" && (toolbox.includes("parameter") || toolbox.includes("feld")))
   );
 }
+export {};

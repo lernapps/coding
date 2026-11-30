@@ -8,7 +8,7 @@ phase: code
 # prePushFailures: failed pre-push runs of this increment, written by the hook.
 prePushFailures: 0
 # failedChecks: failed rules and runs, written by lernapps check and the hooks.
-failedChecks: {}
+failedChecks: { checks-pass: 2 }
 ---
 
 # Increment: lernweg
@@ -199,7 +199,7 @@ Sie beschreiben Aufgaben (Lesen, Vorhersagen, Ändern, Schreiben), nicht die Nav
       findings before any content. The update replaces the `lernapps-*` skills: read again those you use.
 - [x] Load skill `lernapps-interactive` and the content guide.
 - [x] Slice A Lernweg-Daten und Kern: src/data/lernweg.ts (Kapitel, Stufen, Aufgaben, Nebenpfad), Route lernweg als erste Route, Reihenfolge von ROUTES und „Weiter“ nach dem Lernweg, Stand je Aufgabe aus dem Browser; Tests der Daten (jede Route genau einmal) (kein Sub-Agent)
-- [ ] Slice B Lernweg-Seite und Kopfzeile je Aufgabe nach dem Mockup: Weiter-Karte, Streifen der 9 Kapitel, Kapitel mit Stufenspalten, Handy, Theme --page-*, hell und dunkel, 360 px (kein Sub-Agent)
+- [x] Slice B Lernweg-Seite und Kopfzeile je Aufgabe nach dem Mockup: Weiter-Karte, Streifen der 9 Kapitel, Kapitel mit Stufenspalten, Handy, Theme --page-*, hell und dunkel, 360 px (kein Sub-Agent)
 - [ ] Slice C Titel vereinheitlichen (Kapitel · Stufe), Beschreibung und howto in app.yaml, Playthroughs, Inhaltsleitfaden, arc42; Prüfer (Lernende, fachlich), PR (kein Sub-Agent)
 <!-- tasks: slices (3 added): one per competency, as written in Plan -->
 - [ ] **Checkpoint:** the pattern page, after the first slice. A slice in a pattern the app already has: show it to

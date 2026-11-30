@@ -1043,7 +1043,7 @@ protocol: Vue props and events
 
 Two editors of a program. Blockly, loaded on demand (`dec-editor-on-demand`): the blocks with German and English texts, the toolbox of a challenge (a row above the work area on narrow screens, categories when there are many blocks) and the generator blocks → IR. Only the input; it highlights the block that ran last. A block dropped below the program, or put down by keyboard without a chosen place, goes to the end of the program; a block left loose gets a warning and is counted below the work area (#495).
 
-The parts of the workshop's UI; the root component (`App.vue`, with `texts.ts` and `address.ts`) shows the challenge, the controls and the feedback, and on the route `autoren` the authoring page (`Authoring.vue`: a draft checked as typed, tried out, and its link packed). With a prediction it adds `PredictWay.vue` (the predicted way as a list, buttons for the next field up, right, down or left: the keyboard way), `PredictPicture.vue` (the pictures as radio buttons, each described line by line), `TraceTable.vue` (a trace table: per cell a choice of True or False, a number field with the number keyboard or a text field, by what the column holds; a tap marks the content; rows added by the learner, the wrong cell marked) and `ProgramText.vue` (the program as text, in the words of the blocks); `Variables.vue` shows the variables of the run as boxes (a number # in blue, a truth value ✓ or ✗ in green):
+The parts of the workshop's UI; the root component (`App.vue`, with `texts.ts` and `address.ts`) shows the challenge, the controls and the feedback, on the route `lernweg` the overview of the learning path (the `Lernweg` component: where to go on, the nine chapters, each with its tasks in three stages; chapters are `<details>`, the state of a task is a sign and a word), above each task of the path a strip (the `Laufleiste` component: way back, chapter, stage, task n of m), and on the route `autoren` the authoring page (`Authoring.vue`: a draft checked as typed, tried out, and its link packed). With a prediction it adds `PredictWay.vue` (the predicted way as a list, buttons for the next field up, right, down or left: the keyboard way), `PredictPicture.vue` (the pictures as radio buttons, each described line by line), `TraceTable.vue` (a trace table: per cell a choice of True or False, a number field with the number keyboard or a text field, by what the column holds; a tap marks the content; rows added by the learner, the wrong cell marked) and `ProgramText.vue` (the program as text, in the words of the blocks); `Variables.vue` shows the variables of the run as boxes (a number # in blue, a truth value ✓ or ✗ in green):
 
 ```arc42
 :::diagram
@@ -1178,7 +1178,7 @@ path: src/data
 
 One JSON file per route, valid against the challenge schema.
 
-The built-in collection (way B) and its model solutions; `blockly-de.json` holds Blockly's texts in German where its pack keeps English:
+The built-in collection (way B), its model solutions and the learning path that orders the collection into chapters and stages; `blockly-de.json` holds Blockly's texts in German where its pack keeps English:
 
 ```arc42
 :::diagram
@@ -1193,7 +1193,9 @@ flowchart LR
     subgraph bb-interactive-data["Data"]
         bb-collection["Built-in challenges"]
         bb-solutions["Model solutions"]
+        bb-learning-path["Learning path"]
     end
+    bb-collection -->|"if-learning-path"| bb-learning-path
 ```
 
 ```arc42
@@ -1203,20 +1205,49 @@ title: Built-in challenges
 parent: bb-interactive-data
 technology: JSON
 path: src/data/challenges
+requires: if-learning-path
 :::
 ```
 
 #### Built-in challenges interface
 
-The core starts the challenge of the route from it.
+The core starts the challenge of the route from it; the order of the routes comes from the learning path.
 
 ```arc42
 :::interface
 id: if-collection
-title: BUILT_IN and ROUTES (src/data/index.ts)
+title: BUILT_IN and ROUTES, in the order of the learning path (src/data/index.ts)
 provider: bb-collection
 protocol: JSON module import
 path: src/data/challenges
+:::
+```
+
+### Learning path
+
+The order of the tasks as a path: nine chapters and a side path (web pages), each with its tasks in three stages (start, practise, apply) and what each task practises, in German and English (`src/data/lernweg.ts`). The routes, "next task" and the overview page follow it; a test checks that every task stands in it exactly once. Nothing is locked: a chapter names the one advised before it.
+
+```arc42
+:::building-block
+id: bb-learning-path
+title: Learning path
+parent: bb-interactive-data
+technology: TypeScript
+path: src/data/lernweg.ts
+:::
+```
+
+#### Learning path interface
+
+The order of the routes and the place of a task in the path.
+
+```arc42
+:::interface
+id: if-learning-path
+title: CHAPTERS, ORDER, placeOf, whereNext (src/data/lernweg.ts)
+provider: bb-learning-path
+protocol: TypeScript module import
+path: src/data/lernweg.ts
 :::
 ```
 

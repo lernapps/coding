@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Der Lernweg ist die erste Route: eine Übersicht ohne Aufgabe. Eine Eingabe ändert nichts an ihr.
+seed: 1
+route: lernweg
+steps:
+  - inputs: [{ kind: action, name: start }]
+    state: { overview: true, challenge: null, draft: null, solved: false }

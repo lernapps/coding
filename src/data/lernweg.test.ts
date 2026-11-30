@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+import { start } from "../core/index.ts";
 import { BUILT_IN, ROUTES } from "./index.ts";
 import { ALL_CHAPTERS, CHAPTERS, firstOpen, ORDER, OVERVIEW, placeOf, SIDE, whereNext } from "./lernweg.ts";
 
@@ -47,5 +48,10 @@ describe("the learning path", () => {
     });
     expect(whereNext(() => true)).toBeNull();
     expect(firstOpen(CHAPTERS[0] ?? SIDE, () => true)).toBeNull();
+  });
+  it("is what the core opens for the route lernweg and for a route it does not know", () => {
+    expect(start(1, OVERVIEW)).toMatchObject({ overview: true, challenge: null });
+    expect(start(1, "gibt-es-nicht")).toMatchObject({ overview: true, challenge: null });
+    expect(start(1, "feld-1")).toMatchObject({ overview: false, challenge: { id: "feld-1" } });
   });
 });
