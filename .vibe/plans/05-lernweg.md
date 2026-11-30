@@ -37,6 +37,11 @@ Links wird ein erkennbares didaktisches Konzept.
 - Gerüst jedes Kapitels nach dem Muster **Lesen, Vorhersagen, Ändern, Schreiben** (PRIMM: Predict, Run, Investigate,
   Modify, Make): zuerst ein fertiges Programm verstehen, dann ändern, dann selbst schreiben. (guess)
 - Die Stufe einer Aufgabe folgt festen Kriterien (siehe Notes), nicht dem Bauchgefühl. (guess)
+- Darstellung nach dem Mockup: Lernweg-Seite (Weiter-Karte, Streifen der 9 Kapitel, aktuelles Kapitel offen mit drei
+  Stufenspalten, andere Kapitel eingeklappt, Nebenpfad Webseiten), Handy-Ansicht mit untereinander stehenden Stufen,
+  Kopfzeile je Aufgabe. Kapitel haben keine eigenen Farben. Der Stand wird nie nur durch Farbe gezeigt (Zeichen und Wort).
+- Farben und Schrift im Theme von lernapps.net (`--page-*` aus page.css des Templates, hell und dunkel, system-ui), keine
+  eigene Palette; „gelöst“ in `--page-right`, „hier weiter“ und Knöpfe in `--page-accent`. (Wunsch des Erstellers)
 - Die Plattform-Liste der Routen kennt keine Gruppen; sie wird als Wunsch gemeldet, die Gliederung lebt in der App. (guess)
 
 ## Notes
@@ -131,6 +136,9 @@ Die Stufen im Webseiten-Pfad folgen der heutigen Reihenfolge; ob sie so schwer s
 
 - „Wenn wir Coding so aufbauen wollen, müssen wir aber noch gehörig am Gerüst tunen: Derzeit sieht das wie eine lose Zettelsammlung aus, ein didaktisches Konzept oder auch eine Gruppierung / Schweregrad der Aufgaben ist überhaupt nicht zu erkennen.“
 - „Erst Konzept, dann bauen“ (Wahl zu: Lernweg-Seite mit Stufen, nur Titel und Kopfzeile, oder erst Konzept).
+
+- „Inhalte, Kapitel und Stufen passen. Wie können wir das ansprechend präsentieren? Mach mal ein Mockup“
+- „passt so, bis auf die Farben. Die bitte im lernapps.net theme“ (Mockup: https://claude.ai/artifact/1UMK99dGNFYENGoN1sQRRc)
 
 ## Plan
 
