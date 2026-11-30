@@ -56,7 +56,7 @@ competencies:
   - de: Ich kann Syntaxfehler in einem Quelltext finden, Fehlermeldungen deuten und die Fehler beheben.
     en: I can find syntax errors in source code, interpret error messages and fix the errors.
   - de: Ich kann eine einfache Webseite in HTML schreiben und dabei Elemente mit Start- und End-Tags richtig verschachteln.
-    en: I can write a simple web page in HTML and nest elements correctly with start and end tags.
+    en: I can write a simple web page in HTML and nest elements correctly with opening and closing tags.
   - de: Ich kann HTML-Elemente mit Attributen ergänzen, zum Beispiel einen Verweis mit href oder ein Bild mit src einbinden.
     en: I can add attributes to HTML elements, for example a link with href or a picture with src.
   - de: Ich kann das Aussehen einer Webseite mit CSS festlegen und erklären, warum man Inhalt und Darstellung trennt.

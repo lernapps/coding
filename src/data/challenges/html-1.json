@@ -79,7 +79,7 @@
     },
     {
       "de": "Start-Tag und End-Tag haben denselben Namen: <h1>…</h1>. Was zuletzt geöffnet wurde, wird zuerst geschlossen: <p><strong>…</strong></p>. Jedes Tag endet mit >.",
-      "en": "Start tag and end tag have the same name: <h1>…</h1>. What was opened last is closed first: <p><strong>…</strong></p>. Every tag ends with >."
+      "en": "Opening tag and closing tag have the same name: <h1>…</h1>. What was opened last is closed first: <p><strong>…</strong></p>. Every tag ends with >."
     }
   ],
   "view": "text"
