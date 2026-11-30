@@ -315,6 +315,10 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   nummerierten Schritten, was zu tun ist und wann man „Start“ drückt, und erklärt Fachwörter dort, wo sie vorkommen
   (Ersteller-Hinweis zu „Zwei Kisten im Blick“: „Vorhersage für die Variablen“ war aus dem Text nicht klar). Der
   Aufgabentext hat höchstens 400 Zeichen; die Schritte stehen dann im Text, die Erklärung im Hilfe-Kasten.
+- Eingabefelder haben den passenden Typ (mobil): Ganze Zahlen öffnen die Zahlentastatur (`inputmode="numeric"`), ein
+  Wahrheitswert ist eine Auswahl (True/False) statt Tippen, Spalten mit negativen Zahlen oder Strich bekommen die
+  normale Tastatur (`traceKinds`); ein Klick oder Tipp in ein Feld markiert den Inhalt, damit er leicht überschrieben
+  wird. Neue Eingabefelder folgen dem (Ersteller-Hinweis).
 - Ein Ergebnis, dessen Anzahl Lernende selbst bestimmen (Reihen einer Ablaufverfolgung), meldet bei falscher Anzahl
   eine allgemeine Meldung vor dem Lauf, ohne die Zahl zu nennen (`fail-trace-count`).
 - Der Kern ändert sich → `npm run build:check-script`, sonst schlägt der Test des Prüfskripts fehl (auch bei geänderten

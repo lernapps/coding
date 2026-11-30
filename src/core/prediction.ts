@@ -108,6 +108,20 @@ export function traceOf(c: Challenge, n: number): string[][] {
   return traceRows(c, n).map((r) => r.row);
 }
 
+/**
+ * What each column of the trace table holds, so that the page can offer the right input: "wahrheit" (True or False: a
+ * choice), "zahl" (whole numbers from 0: a number keyboard) or "text" (negative numbers, or a row where the variable has
+ * no value yet and a dash is written: the full keyboard).
+ */
+export function traceKinds(c: Challenge, n: number): ("wahrheit" | "zahl" | "text")[] {
+  const rows = traceOf(c, n);
+  return (c.vorhersage?.tabelle?.variablen ?? []).map((_, j) => {
+    const column = rows.map((r) => r[j] ?? "");
+    if (column.length > 0 && column.every((v) => v === "True" || v === "False")) return "wahrheit";
+    return column.every((v) => /^\d+$/.test(v)) ? "zahl" : "text";
+  });
+}
+
 /** A new trace table: one empty row (learners add a row for each run of the line). */
 export function emptyTrace(c: Challenge): Trace {
   return { zellen: [(c.vorhersage?.tabelle?.variablen ?? []).map(() => "")] };
