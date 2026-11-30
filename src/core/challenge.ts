@@ -9,6 +9,7 @@ import {
   changedLines,
   countOf,
   differenceOf,
+  type Expr,
   type Program,
   type Stmt,
 } from "./ir.ts";
@@ -349,7 +350,39 @@ function procVerdict(check: string, program: Program): Msg | null {
         ((s.s === "repeat" || s.s === "while") && calls(s.body)) ||
         (s.s === "if" && (calls(s.then) || calls(s.else ?? []))),
     );
-  if (!calls(program.main)) return { key: "fail-proc-unused", params: { fn: name } };
+  // it does something (a command, or a call of another subprogram), and reads each of its parameters
+  const acts = (body: readonly Stmt[]): boolean =>
+    body.some(
+      (s) =>
+        s.s === "cmd" ||
+        s.s === "call" ||
+        ((s.s === "repeat" || s.s === "while") && acts(s.body)) ||
+        (s.s === "if" && (acts(s.then) || acts(s.else ?? []))),
+    );
+  if (!acts(proc.body)) return { key: "fail-proc-empty", params: { fn: name } };
+  const read = new Set<string>();
+  const note = (e: Expr): void => {
+    if (e.e === "var") read.add(e.name);
+    if ("a" in e) note(e.a);
+    if ("b" in e) note(e.b);
+  };
+  const walk = (body: readonly Stmt[]): void =>
+    body.forEach((s) => {
+      if (s.s === "cmd" || s.s === "call") s.args.forEach(note);
+      if (s.s === "set") note(s.value);
+      if (s.s === "repeat") note(s.times);
+      if (s.s === "while" || s.s === "if") note(s.cond);
+      if (s.s === "repeat" || s.s === "while") walk(s.body);
+      if (s.s === "if") {
+        walk(s.then);
+        walk(s.else ?? []);
+      }
+    });
+  walk(proc.body);
+  const unread = proc.params.find((x) => !read.has(x));
+  if (unread !== undefined) return { key: "fail-proc-param-unused", params: { fn: name, kw: unread } };
+  if (!calls(program.main))
+    return { key: "fail-proc-unused", params: { fn: name, call: `${name}(${proc.params.length > 0 ? "…" : ""})` } };
   return null;
 }
 

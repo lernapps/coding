@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
-# Ein typischer Fehler: Der Parameter seite steht in def, aber im Unterprogramm bleibt gehe(40). Kiko zeichnet
-# dreimal dasselbe Quadrat; das Bild stimmt nicht.
+# Ein typischer Fehler: Der Parameter seite steht in def, aber im Unterprogramm bleibt gehe(40). Die Werkstatt
+# sagt, dass seite nicht benutzt wird, bevor Kiko läuft.
 seed: 1
 route: parameter-1
 steps:
@@ -19,6 +19,11 @@ steps:
         phase: done,
         solved: false,
         attempts: 1,
-        verdict: { ok: false, test: 1, why: { "key": "fail-picture-missing", "params": { "x": 60, "y": 80 } } },
+        verdict:
+          {
+            ok: false,
+            test: 0,
+            why: { "key": "fail-proc-param-unused", "params": { "fn": "quadrat", "kw": "seite" } },
+          },
       }
-    announce: "Dein Bild ist noch nicht gleich: Bei (60|80) fehlt ein Stück der grauen Linie."
+    announce: "Das Unterprogramm quadrat hat den Parameter seite, benutzt ihn aber nicht. Schreib seite dorthin, wo bisher die feste Zahl steht, zum Beispiel gehe(seite)."

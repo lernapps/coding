@@ -133,6 +133,11 @@ describe("text: subprograms with parameters", () => {
     const r = parse(src, v);
     return "error" in r ? r.error.why.key : "none";
   };
+  it("names the counters so that they are no parameter", () => {
+    const text = "def b(i):\n    for j in range(i):\n        gehe(10)\n\nb(3)\n";
+    const r = parse(text, t);
+    expect("program" in r && print(r.program, "de")).toBe(text);
+  });
   it("reads and prints def and the call, the def first", () => {
     const text =
       "def quadrat(seite):\n    for i in range(4):\n        gehe(seite)\n        drehe_rechts(90)\n\nquadrat(40)\nquadrat(20)\n";
@@ -151,7 +156,21 @@ describe("text: subprograms with parameters", () => {
     expect(key("def gehe():\n    gehe(10)")).toBe("fail-text-def-name");
     expect(key("def q(Seite):\n    gehe(10)")).toBe("fail-text-param-name");
     expect(key("def q(a, a):\n    gehe(a)")).toBe("fail-text-param-name");
-    expect(key("def q(a):\n    gehe(a)\nq()")).toBe("fail-text-call-args");
+    expect(key("def q(a):\n    gehe(a)\nq()")).toBe("fail-text-call-arg");
+    expect(key("def q(a, b):\n    gehe(a)\n    gehe(b)\nq(1)")).toBe("fail-text-call-args");
+    // a def may call a def further down (Python looks it up when it runs); the main program may not
+    expect(key("def a():\n    b()\ndef b():\n    gehe(10)\na()")).toBe("none");
+    expect(key("def a():\n    b(1)\ndef b():\n    gehe(10)\na()")).toBe("fail-text-no-args");
+    // variables and counters of a def are its own; a variable of the main program is read, not changed
+    expect(key("frei = 1 < 2\ndef q(frei):\n    gehe(frei)\nq(3)")).toBe("none");
+    expect(key("def a():\n    for i in range(2):\n        gehe(5)\ndef b(i):\n    gehe(i)\nb(3)")).toBe("none");
+    expect(key("s = 0\ndef q():\n    s = s + 1\n    gehe(10)\nq()")).toBe("fail-text-def-global");
+    expect(key("s = 0\ndef q():\n    s += 1\n    gehe(10)\nq()")).toBe("fail-text-def-global");
+    expect(key("def q():\n    s = 1\n    s = s + 1\n    gehe(s)\nq()")).toBe("none");
+    expect(key("def q():\n    gehe(seite)\nq()", vocabulary("turtle", ["gehe", "unterprogramm", "parameter"]))).toBe(
+      "fail-text-not-param",
+    );
+    expect(key("def q(a):\n    gehe(a)\nq((2 + 3) * 4)")).toBe("none");
     expect(key("def q():\n    gehe(10)\nq(3)")).toBe("fail-text-no-args");
     expect(key("def q():\n    return")).toBe("fail-text-return");
     expect(key("def q:\n    gehe(10)")).toBe("fail-text-def");

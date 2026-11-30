@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Ein typischer Fehler: Der letzte Gang einen Schritt zu kurz. Kiko stößt nirgends an, steht aber vor dem Ziel;
+# die Prüfung „ziel-erreicht“ sagt es.
+seed: 1
+route: parameter-2
+steps:
+  - inputs:
+      [
+        {
+          kind: action,
+          name: text,
+          value: "def gang(laenge):\n    for i in range(laenge):\n        vorwaerts()\n\ngang(4)\nrechts()\ngang(2)\nlinks()\ngang(2)\n",
+        },
+        { kind: action, name: start },
+      ]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict: { ok: false, test: 1, why: { "key": "fail-not-at-goal", "params": { "x": 8, "y": 4 } } },
+      }
+    announce: "Das Programm ist zu Ende, aber Kiko steht in Feld (8|4), nicht im Ziel."

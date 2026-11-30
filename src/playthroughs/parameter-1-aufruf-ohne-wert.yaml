@@ -23,7 +23,7 @@ steps:
           {
             ok: false,
             test: 0,
-            why: { "key": "fail-text-call-args", "params": { "line": 6, "fn": "quadrat", "count": 1 } },
+            why: { "key": "fail-text-call-arg", "params": { "line": 6, "fn": "quadrat", "count": 1 } },
           },
       }
-    announce: "Zeile 6: quadrat(…) hat 1 Parameter. Schreib beim Aufruf genau so viele Werte in die Klammern, mit Komma getrennt."
+    announce: "Zeile 6: quadrat(…) hat einen Parameter. Schreib beim Aufruf genau einen Wert in die Klammern, zum Beispiel quadrat(3)."

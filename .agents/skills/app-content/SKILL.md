@@ -97,14 +97,20 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
     einer Schleife, drei Quadrate nebeneinander; Prüfungen `bild-gleich`, `unterprogramm:quadrat:0`).
   - `parameter` → `parameter-1` (Turtle: `def quadrat():` mit fester 40 bekommt den Parameter seite, Aufrufe 20/40/60,
     ineinander liegende Quadrate; `unterprogramm:quadrat:1`), `parameter-2` (Labyrinth: `def gang(laenge):` geht erst
-    nur einen Schritt; Schleife über laenge und Aufrufe gang(4), gang(2), gang(3) mit Drehungen; `unterprogramm:gang:1`).
+    nur einen Schritt; Schleife über laenge und Aufrufe gang(4), gang(2), gang(3) mit Drehungen; `ziel-erreicht`,
+    `unterprogramm:gang:1`; die Aufgabe sagt, dass das Feld, auf dem Kiko steht, nicht mitzählt).
   - Die Sprache: `def name(p, q):` ganz links, vor dem ersten Aufruf (sonst `fail-text-def-later`), kein `return`,
-    kein def im def; Aufruf `name(…)` mit so vielen Werten wie Parametern (`fail-text-call-args`). Variablen in einem
-    def sind lokal wie in Python, ein def sieht nur seine eigenen und die des Programms; mehr als 50 Aufrufe
+    kein def im def; Aufruf `name(…)` mit so vielen Werten wie Parametern (`fail-text-call-arg(s)`); in einem def darf
+    ein def weiter unten aufgerufen werden (wie in Python). Variablen und Zähler in einem def sind lokal wie in Python,
+    ein def sieht nur seine eigenen und die des Programms; eine Variable des Programms im def zu ändern, meldet
+    `fail-text-def-global`, ein unbekannter Name im def `fail-text-not-param`; mehr als 50 Aufrufe
     ineinander stoppen den Lauf (`fail-calls-deep`). Toolbox nur für Text: `unterprogramm` (def ohne Parameter, der
     Aufruf), `parameter` (mit Parametern; ein Parameter ist im def eine Variable, auch ohne `variable`).
   - Die Kisten zeigen beim Lauf auch die Parameter des laufenden Unterprogramms (Toolbox mit `parameter`).
-  - Rückmeldungen der Prüfung: `fail-proc-missing`, `fail-proc-params`, `fail-proc-unused`.
+  - Rückmeldungen der Prüfung (vor dem Lauf): `fail-proc-missing`, `fail-proc-params`, `fail-proc-empty` (tut
+    nichts), `fail-proc-param-unused` (ein Parameter wird nicht gelesen), `fail-proc-unused` (nie aufgerufen, mit dem
+    Hinweis auf einen eingerückten Aufruf).
+  - Die Erklärung und das Kästchen der Befehle nennen den Parameter `wert`, die Aufgaben ihren eigenen Namen.
 
 - Kapitel Testen (Routen `testen-1/2`, Blöcke; Strang `algorithmen`, Band 9-10, für #495 Kap. 5):
   - `programm-testen` → `testen-1` (Programm dreht an Wänden nur rechts; 4 Rätsel, eines verlangt links), `testen-2`

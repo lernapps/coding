@@ -1,4 +1,4 @@
-// source: a90c052694b947f6
+// source: e990e4f652c5a0bd
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -831,7 +831,31 @@ function irOf(name) {
 /** The program as text; each statement gets its line number as id ("L3") in the parse, not here. */
 function print(program, l) {
   const out = [];
-  const vars = ["i", "j", "k", "m", "n"];
+  const taken = /* @__PURE__ */ new Set();
+  const collect = (e) => {
+    if (e.e === "var") taken.add(e.name);
+    if ("a" in e) collect(e.a);
+    if ("b" in e) collect(e.b);
+  };
+  const scan = (stmts) =>
+    stmts.forEach((s) => {
+      if (s.s === "set") taken.add(s.name);
+      if (s.s === "set") collect(s.value);
+      if (s.s === "cmd" || s.s === "call") s.args.forEach(collect);
+      if (s.s === "repeat") collect(s.times);
+      if (s.s === "while" || s.s === "if") collect(s.cond);
+      if (s.s === "repeat" || s.s === "while") scan(s.body);
+      if (s.s === "if") {
+        scan(s.then);
+        scan(s.else ?? []);
+      }
+    });
+  scan(program.main);
+  for (const p of program.procs ?? []) {
+    p.params.forEach((x) => taken.add(x));
+    scan(p.body);
+  }
+  const vars = ["i", "j", "k", "m", "n", "a", "b", "c", "d"].filter((x) => !taken.has(x));
   const expr = (e) => {
     if (e === void 0) return "?";
     switch (e.e) {
@@ -907,6 +931,40 @@ function print(program, l) {
   if (program.main.length > 0) body(program.main, 0);
   return out.join("\n") + (out.length > 0 ? "\n" : "");
 }
+/** The values of a call, split at the commas that are not inside brackets. */
+function splitArgs(raw) {
+  if (raw.trim() === "") return [];
+  const out = [];
+  let depth = 0;
+  let from = 0;
+  for (let i = 0; i < raw.length; i++)
+    if (raw[i] === "(") depth++;
+    else if (raw[i] === ")") depth--;
+    else if (raw[i] === "," && depth === 0) {
+      out.push(raw.slice(from, i).trim());
+      from = i + 1;
+    }
+  out.push(raw.slice(from).trim());
+  return out;
+}
+/** The message for a call with the wrong number of values: one parameter, or several. */
+var callKey = (count) => (count === 1 ? "fail-text-call-arg" : "fail-text-call-args");
+/** Whether an expression reads the variable. */
+function uses(e, name) {
+  switch (e.e) {
+    case "var":
+      return e.name === name;
+    case "not":
+      return uses(e.a, name);
+    case "and":
+    case "or":
+    case "cmp":
+    case "arith":
+      return uses(e.a, name) || uses(e.b, name);
+    default:
+      return false;
+  }
+}
 var Stop = class extends Error {
   error;
   constructor(error) {
@@ -957,8 +1015,13 @@ function parse$1(text, v) {
     const later = new Set(lines.map((l) => /^def\s+([a-z_]\w*)/.exec(l.text)?.[1]).filter((x) => x !== void 0));
     /** The parameters of the def being read (variables there, also without the block "variable"). */
     let params = [];
+    /** The def being read, and the variables it has set so far (its own, as in Python); null in the main program. */
+    let inDef = null;
+    let locals = /* @__PURE__ */ new Set();
+    /** Calls in a def of a def further down (Python looks them up when they run): checked at the end. */
+    const pending = [];
     /** The names of the counters of the loops (they count, but the workshop does not give them a value). */
-    const counters = /* @__PURE__ */ new Set();
+    let counters = /* @__PURE__ */ new Set();
     const block = (indent) => {
       const out = [];
       while (at < lines.length) {
@@ -1058,8 +1121,6 @@ function parse$1(text, v) {
             list.indexOf(p) !== list.lastIndexOf(p)
           )
             fail(line.n, "fail-text-param-name", { fn: p });
-          if (types.get(p) === "question") fail(line.n, "fail-text-variable-type", { fn: p });
-          types.set(p, "number");
         });
         const proc = {
           name,
@@ -1067,9 +1128,19 @@ function parse$1(text, v) {
           body: [],
         };
         procs.set(name, proc);
+        const outer = {
+          types,
+          counters,
+        };
+        types = new Map([...types, ...list.map((p) => [p, "number"])]);
+        counters = /* @__PURE__ */ new Set();
         params = list;
+        inDef = name;
+        locals = new Set(list);
         proc.body = inner(line);
+        ({ types, counters } = outer);
         params = [];
+        inDef = null;
         return null;
       }
       if (/^return\b/.test(t)) fail(line.n, "fail-text-return");
@@ -1096,6 +1167,9 @@ function parse$1(text, v) {
         if ((set[3] ?? "") === "") fail(line.n, "fail-text-number-expected");
         if (/^(not\s+)?(True|False)$/.test((set[3] ?? "").trim())) fail(line.n, "fail-text-true-assign");
         const value = expression(set[3] ?? "", line.n, set[2] === "=" ? "any" : "number");
+        if (inDef !== null && !locals.has(name) && (set[2] !== "=" || uses(value, name)))
+          fail(line.n, "fail-text-def-global", { fn: name });
+        if (inDef !== null) locals.add(name);
         const kind = isQuestion(value) ? "question" : "number";
         const before = types.get(name);
         if (before !== void 0 && before !== kind) fail(line.n, "fail-text-variable-type", { fn: name });
@@ -1135,6 +1209,30 @@ function parse$1(text, v) {
       if (!v.toolbox.includes(block)) fail(n, "fail-text-not-here", { fn: word });
     };
     const command = (t, n, id) => {
+      const call = /^([a-z_]\w*)\s*\((.*)\)$/.exec(t);
+      const callee = call?.[1] ?? "";
+      if (call !== null && (procs.has(callee) || later.has(callee))) {
+        const args = splitArgs(call[2] ?? "");
+        const proc = procs.get(callee);
+        if (proc === void 0) {
+          if (inDef === null) fail(n, "fail-text-def-later", { fn: callee });
+          pending.push({
+            name: callee,
+            count: args.length,
+            n,
+          });
+        } else if (args.length !== proc.params.length)
+          fail(n, proc.params.length === 0 ? "fail-text-no-args" : callKey(proc.params.length), {
+            fn: callee,
+            count: proc.params.length,
+          });
+        return {
+          s: "call",
+          name: callee,
+          args: args.map((a) => expression(a, n, "number")),
+          id,
+        };
+      }
       if (/^(True|False)\b/.test(t)) fail(n, "fail-text-true");
       const first = /^[a-zäöü]+/i.exec(t)?.[0]?.toLowerCase() ?? "";
       if (GERMAN[first] !== void 0)
@@ -1168,7 +1266,7 @@ function parse$1(text, v) {
         const raw = (m?.[3] ?? "").trim();
         const args = raw === "" ? [] : raw.split(",").map((a) => a.trim());
         if (args.length !== proc.params.length)
-          fail(n, proc.params.length === 0 ? "fail-text-no-args" : "fail-text-call-args", {
+          fail(n, proc.params.length === 0 ? "fail-text-no-args" : callKey(proc.params.length), {
             fn: name,
             count: proc.params.length,
           });
@@ -1218,7 +1316,7 @@ function parse$1(text, v) {
       };
     };
     /** The kind of each variable, from its first assignment: a number, or a truth value (a question). */
-    const types = /* @__PURE__ */ new Map();
+    let types = /* @__PURE__ */ new Map();
     /** Whether an expression is a question (yes or no) or a number. */
     const isQuestion = (e) =>
       e.e === "sense" ||
@@ -1372,6 +1470,11 @@ function parse$1(text, v) {
             name: t,
           };
         }
+        if (ir === void 0 && inDef !== null && tokens[k] !== "(" && v.toolbox.includes("parameter"))
+          return fail(n, "fail-text-not-param", {
+            fn: t,
+            kw: inDef,
+          });
         if (ir === void 0 || v.sensors[ir] === void 0)
           return fail(n, ir !== void 0 && v.commands[ir] !== void 0 ? "fail-text-not-question" : "fail-text-unknown", {
             fn: t,
@@ -1393,6 +1496,14 @@ function parse$1(text, v) {
     const condition = (src, n) => expression(src, n, "question");
     const main = block(0);
     if (at < lines.length) fail(lines[at].n, "fail-text-dedent");
+    for (const c of pending) {
+      const count = procs.get(c.name)?.params.length ?? 0;
+      if (c.count !== count)
+        fail(c.n, count === 0 ? "fail-text-no-args" : callKey(count), {
+          fn: c.name,
+          count,
+        });
+    }
     return {
       program:
         procs.size > 0
@@ -2943,10 +3054,54 @@ function procVerdict(check, program) {
         ((s.s === "repeat" || s.s === "while") && calls(s.body)) ||
         (s.s === "if" && (calls(s.then) || calls(s.else ?? []))),
     );
+  const acts = (body) =>
+    body.some(
+      (s) =>
+        s.s === "cmd" ||
+        s.s === "call" ||
+        ((s.s === "repeat" || s.s === "while") && acts(s.body)) ||
+        (s.s === "if" && (acts(s.then) || acts(s.else ?? []))),
+    );
+  if (!acts(proc.body))
+    return {
+      key: "fail-proc-empty",
+      params: { fn: name },
+    };
+  const read = /* @__PURE__ */ new Set();
+  const note = (e) => {
+    if (e.e === "var") read.add(e.name);
+    if ("a" in e) note(e.a);
+    if ("b" in e) note(e.b);
+  };
+  const walk = (body) =>
+    body.forEach((s) => {
+      if (s.s === "cmd" || s.s === "call") s.args.forEach(note);
+      if (s.s === "set") note(s.value);
+      if (s.s === "repeat") note(s.times);
+      if (s.s === "while" || s.s === "if") note(s.cond);
+      if (s.s === "repeat" || s.s === "while") walk(s.body);
+      if (s.s === "if") {
+        walk(s.then);
+        walk(s.else ?? []);
+      }
+    });
+  walk(proc.body);
+  const unread = proc.params.find((x) => !read.has(x));
+  if (unread !== void 0)
+    return {
+      key: "fail-proc-param-unused",
+      params: {
+        fn: name,
+        kw: unread,
+      },
+    };
   if (!calls(program.main))
     return {
       key: "fail-proc-unused",
-      params: { fn: name },
+      params: {
+        fn: name,
+        call: `${name}(${proc.params.length > 0 ? "…" : ""})`,
+      },
     };
   return null;
 }
@@ -3648,7 +3803,7 @@ var de_default = {
   "fail-value-big": "Die Variable {name} wird zu groß (mehr als {max}). Wächst sie in jeder Runde zu schnell?",
   "text-subset-compare": "Vergleichen kannst du mit ==, !=, <, >, <= und >=, zum Beispiel while schritte < zahl:",
   "text-subset-def":
-    " Ein Unterprogramm legst du ganz links mit def name(): an, oben im Programm, und rufst es mit name() auf; return gibt es hier nicht.",
+    " Ein Unterprogramm legst du ganz links mit def name(): an, oben im Programm, und rufst es mit name() auf; seine Parameter sind seine Variablen. return gibt es hier nicht.",
   "variables-legend": "(# = Zahl)",
   "variables-truth": "Wahrheitswert",
   "variables-legend-truth": "(✓ ✗ = Wahrheitswert: True heißt ja, False heißt nein)",
@@ -3739,7 +3894,7 @@ var de_default = {
   "fail-text-def-name":
     "Zeile {line}: {fn} geht als Name nicht. Nimm einen Namen klein geschrieben, ohne ä, ö, ü, der noch kein Befehl, kein Wort von Python und kein anderes Unterprogramm ist, zum Beispiel quadrat.",
   "fail-text-param-name":
-    "Zeile {line}: {fn} geht als Parameter nicht. Ein Parameter ist ein Name wie eine Variable, klein geschrieben, zum Beispiel seite; mehrere trennst du mit Komma.",
+    "Zeile {line}: {fn} geht als Parameter nicht. Ein Parameter ist ein Name wie eine Variable: klein geschrieben, ohne ä, ö, ü und ß, keine Zahl, zum Beispiel seite; mehrere trennst du mit Komma.",
   "fail-text-return":
     "Zeile {line}: return gibt es in der Werkstatt noch nicht. Ein Unterprogramm endet, wenn seine eingerückten Zeilen fertig sind.",
   "fail-text-call-args":
@@ -3747,16 +3902,26 @@ var de_default = {
   "fail-text-def-later":
     "Zeile {line}: Das Unterprogramm {fn} steht erst weiter unten. Python kennt es erst, wenn es def {fn} gelesen hat: Schreib das def oben hin.",
   "fail-calls-deep":
-    "Das Unterprogramm {name} ruft sich immer wieder selbst auf, mehr als {max}-mal ineinander. So wird es nie fertig.",
+    "Mehr als {max} Aufrufe von Unterprogrammen stecken ineinander (zuletzt {name}). Ruft sich ein Unterprogramm selbst auf, braucht es einen Fall, in dem es das nicht mehr tut.",
   "fail-proc-missing":
     "Dein Programm hat noch kein Unterprogramm {fn}. Schreib es oben mit def {fn}(…): und ruf es dann auf.",
   "fail-proc-params": "Das Unterprogramm {fn} soll {count} Parameter haben, deins hat {got}.",
   "fail-proc-unused":
-    "Du hast das Unterprogramm {fn} geschrieben, aber nie aufgerufen. Schreib {fn}(…) dorthin, wo es laufen soll.",
+    "Du hast das Unterprogramm {fn} geschrieben, aber nie aufgerufen. Schreib {call} ganz links unter das Unterprogramm. Steht der Aufruf eingerückt unter def, gehört er zum Unterprogramm selbst: Rück ihn ganz nach links.",
   "explain-text-unterprogramm":
     "„def name():“ legt ein Unterprogramm an: einen neuen Befehl aus mehreren Zeilen. Die eingerückten Zeilen darunter laufen erst, wenn du ihn aufrufst: name(). So schreibst du etwas, das oft vorkommt, nur einmal auf.",
   "explain-text-parameter":
-    "„def name(laenge):“ – laenge ist ein Parameter: eine Variable des Unterprogramms. Beim Aufruf name(40) bekommt sie den Wert 40, bei name(20) den Wert 20. So macht derselbe Befehl je nach Wert etwas anderes.",
+    "„def name(wert):“ – wert ist ein Parameter: eine Variable des Unterprogramms. Beim Aufruf name(40) bekommt sie den Wert 40, bei name(20) den Wert 20. So macht derselbe Befehl je nach Wert etwas anderes. In der Aufgabe hat der Parameter einen eigenen Namen, zum Beispiel seite.",
+  "fail-text-call-arg":
+    "Zeile {line}: {fn}(…) hat einen Parameter. Schreib beim Aufruf genau einen Wert in die Klammern, zum Beispiel {fn}(3).",
+  "fail-text-def-global":
+    "Zeile {line}: {fn} gehört dem Hauptprogramm. Im Unterprogramm kannst du {fn} lesen, aber nicht ändern; Python würde hier mit einem Fehler anhalten. Gib dem Unterprogramm den Wert als Parameter, oder nimm im Unterprogramm eine eigene Variable mit neuem Namen.",
+  "fail-text-not-param":
+    "Zeile {line}: {fn} kennt das Unterprogramm {kw} nicht. Soll {fn} ein Parameter sein? Dann schreib es in die Klammer: def {kw}({fn}):",
+  "fail-proc-empty":
+    "Dein Unterprogramm {fn} tut noch nichts. Schreib eingerückt darunter die Befehle, die es ausführen soll.",
+  "fail-proc-param-unused":
+    "Das Unterprogramm {fn} hat den Parameter {kw}, benutzt ihn aber nicht. Schreib {kw} dorthin, wo bisher die feste Zahl steht, zum Beispiel gehe({kw}).",
 };
 var en_default = {
   app: "Coding workshop",
@@ -4382,7 +4547,7 @@ var en_default = {
   "fail-value-big": "The variable {name} gets too big (more than {max}). Does it grow too fast in each round?",
   "text-subset-compare": "You can compare with ==, !=, <, >, <= and >=, for example while schritte < zahl:",
   "text-subset-def":
-    " You create a subprogram at the very left with def name():, at the top of the program, and call it with name(); return does not exist here.",
+    " You create a subprogram at the very left with def name():, at the top of the program, and call it with name(); its parameters are its variables. return does not exist here.",
   "variables-legend": "(# = number)",
   "variables-truth": "truth value",
   "variables-legend-truth": "(✓ ✗ = truth value: True means yes, False means no)",
@@ -4469,7 +4634,7 @@ var en_default = {
   "fail-text-def-name":
     "Line {line}: {fn} does not work as a name. Use a name in small letters that is not yet a command, a word of Python or another subprogram, for example square.",
   "fail-text-param-name":
-    "Line {line}: {fn} does not work as a parameter. A parameter is a name like a variable, in small letters, for example side; separate several with commas.",
+    "Line {line}: {fn} does not work as a parameter. A parameter is a name like a variable: small letters, no ä, ö, ü or ß, not a number, for example side; separate several with commas.",
   "fail-text-return":
     "Line {line}: return does not exist in the workshop yet. A subprogram ends when its indented lines are done.",
   "fail-text-call-args":
@@ -4477,15 +4642,26 @@ var en_default = {
   "fail-text-def-later":
     "Line {line}: The subprogram {fn} only comes further down. Python only knows it once it has read def {fn}: put the def at the top.",
   "fail-calls-deep":
-    "The subprogram {name} calls itself again and again, more than {max} times inside one another. That way it never ends.",
+    "More than {max} calls of subprograms are inside one another (last {name}). If a subprogram calls itself, it needs a case in which it no longer does.",
   "fail-proc-missing":
     "Your program has no subprogram {fn} yet. Write it at the top with def {fn}(…): and then call it.",
-  "fail-proc-params": "The subprogram {fn} should have {count} parameters, yours has {got}.",
-  "fail-proc-unused": "You wrote the subprogram {fn} but never called it. Write {fn}(…) where it should run.",
+  "fail-proc-params": "The subprogram {fn} should have {count} parameter(s), yours has {got}.",
+  "fail-proc-unused":
+    "You wrote the subprogram {fn} but never called it. Write {call} at the very left below the subprogram. If the call is indented under def, it belongs to the subprogram itself: move it all the way to the left.",
   "explain-text-unterprogramm":
     "“def name():” creates a subprogram: a new command made of several lines. The indented lines below only run when you call it: name(). That way you write something that comes up often only once.",
   "explain-text-parameter":
-    "“def name(length):” – length is a parameter: a variable of the subprogram. The call name(40) gives it the value 40, name(20) the value 20. So the same command does something different depending on the value.",
+    "“def name(wert):” – wert is a parameter: a variable of the subprogram. The call name(40) gives it the value 40, name(20) the value 20. So the same command does something different depending on the value. In the task the parameter has a name of its own, for example seite.",
+  "fail-text-call-arg":
+    "Line {line}: {fn}(…) has one parameter. When you call it, write exactly one value in the brackets, for example {fn}(3).",
+  "fail-text-def-global":
+    "Line {line}: {fn} belongs to the main program. In the subprogram you can read {fn}, but not change it; Python would stop with an error here. Give the value to the subprogram as a parameter, or use a variable of its own with a new name.",
+  "fail-text-not-param":
+    "Line {line}: The subprogram {kw} does not know {fn}. Should {fn} be a parameter? Then write it in the brackets: def {kw}({fn}):",
+  "fail-proc-empty":
+    "Your subprogram {fn} does nothing yet. Write the commands it should carry out below it, indented.",
+  "fail-proc-param-unused":
+    "The subprogram {fn} has the parameter {kw} but does not use it. Write {kw} where the fixed number is now, for example move({kw}).",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";
@@ -4602,3 +4778,4 @@ function inToolbox(toolbox, block) {
     (block === "variable" && toolbox.includes("parameter"))
   );
 }
+export {};
