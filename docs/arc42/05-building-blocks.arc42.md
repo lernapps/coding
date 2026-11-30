@@ -911,7 +911,8 @@ validator refuses a prediction it could not judge: a run that does not end, a wr
 right one. A trace table (`vorhersage.tabelle`, view text): after each run of one line that sets a variable the learner
 writes down the values of 1 to 3 variables (a number, or True or False); the rows come from the run of the program with
 the lines of its text as ids (`withLines` of the text language); learners add the rows themselves, and the run stops at
-the first row with a wrong cell or where the line runs once more than the table has rows.
+the first row with a wrong cell. Before any run, and without an attempt, a table whose number of rows differs from the
+runs of the line gets one general message (not telling the number).
 
 ```arc42
 :::building-block

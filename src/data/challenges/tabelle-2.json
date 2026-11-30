@@ -6,8 +6,8 @@
     "en": "Is the way clear?"
   },
   "task": {
-    "de": "In der Kiste frei steht ein Wahrheitswert: True, wenn vor Kiko keine Wand ist, sonst False. Sag voraus, was nach jedem Lauf von Zeile 6 in schritte und frei steht. Zähl die Felder auf der Karte genau.",
-    "en": "The box frei holds a truth value: True when there is no wall in front of Kiko, else False. Predict what is in schritte and frei after each run of line 6. Count the squares on the map carefully."
+    "de": "In der Kiste frei steht True, wenn vor Kiko keine Wand ist, sonst False. Du sagst voraus, welche Werte schritte und frei beim Ablauf haben. 1. Zähl, wie oft Zeile 6 läuft, und leg so viele Reihen an („Reihe dazu“). 2. Schreib in jede Reihe die Werte, die schritte und frei haben, nachdem Zeile 6 gelaufen ist. 3. Drück „Start“. Das Startfeld zählt nicht als Schritt.",
+    "en": "The box frei holds True when there is no wall in front of Kiko, else False. You predict which values schritte and frei have while the program runs. 1. Count how often line 6 runs and make that many rows (“Add row”). 2. Write into each row the values schritte and frei have after line 6 has run. 3. Press “Run”. The start square does not count as a step."
   },
   "world": {
     "type": "labyrinth",

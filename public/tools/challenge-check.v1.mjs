@@ -1,4 +1,4 @@
-// source: 2c8b6d8e1adbca44
+// source: 6be90ff325d7d7e5
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -4151,10 +4151,6 @@ var de_default = {
   "trace-wrong": "stimmt nicht",
   "fail-trace-truth":
     "In Reihe {row} hat {name} den Wert {want}. {name} ist ein Wahrheitswert: Python schreibt True oder False, mit großem Anfangsbuchstaben. Du hast {got} eingetragen.",
-  "fail-trace-fewer":
-    "Bis Reihe {rows} stimmt deine Tabelle. Aber die Zeile läuft danach noch einmal: Füg mit „Reihe dazu“ eine Reihe an.",
-  "fail-trace-more":
-    "Alle Werte stimmen, aber die Zeile läuft nur {rows}-mal. Deine Tabelle hat mehr Reihen: Nimm die letzte mit „Letzte Reihe weg“ weg.",
   "problem-trace-tests": "Eine Ablaufverfolgung hat genau einen Testfall.",
   "problem-text-start":
     "Das Startprogramm lässt sich als Text nicht lesen (Zeile {line}). In Text-Aufgaben muss jede Variable bei einer Art bleiben, und eine Bedingung muss eine Frage oder ein Wahrheitswert sein.",
@@ -4217,6 +4213,8 @@ var de_default = {
     "„feld[2]“ ist der Wert im Fach 2 (gezählt ab 0). „feld[2] = 7“ legt die 7 in das Fach. „len(feld)“ ist die Zahl der Fächer. Bei „for i in range(len(feld)):“ zählt i bei jeder Runde um 1 weiter, von 0 an, und du kannst es als Nummer benutzen: feld[i].",
   "tests-explain-feld":
     "Diese Aufgabe hat {count} Rätsel: Varianten der Fächer mit anderen Zahlen oder anderer Anzahl. Dein Programm muss alle lösen. „Start“ probiert es in allen nacheinander aus. Mit den Reitern über den Fächern schaust du dir jedes Rätsel an.",
+  "fail-trace-count":
+    "Die Anzahl deiner Reihen passt nicht dazu, wie oft Zeile {line} läuft. Jede Reihe ist ein Lauf dieser Zeile, zum Beispiel ein Durchlauf der Schleife. Zähl nach, wie oft das ist, und stell die Reihen mit „Reihe dazu“ und „Letzte Reihe weg“ ein.",
 };
 var en_default = {
   app: "Coding workshop",
@@ -4909,10 +4907,6 @@ var en_default = {
   "trace-wrong": "is not right",
   "fail-trace-truth":
     "In row {row} {name} has the value {want}. {name} is a truth value: Python writes True or False, with a capital letter. You wrote {got}.",
-  "fail-trace-fewer":
-    "Your table is right up to row {rows}. But the line runs once more after that: add a row with “Add row”.",
-  "fail-trace-more":
-    "All values are right, but the line runs only {rows} times. Your table has more rows: take the last one away with “Remove last row”.",
   "problem-trace-tests": "A trace table has exactly one test case.",
   "problem-text-start":
     "The start program cannot be read as text (line {line}). In text tasks each variable must keep one kind, and a condition must be a question or a truth value.",
@@ -4974,6 +4968,8 @@ var en_default = {
     "“feld[2]” is the value in locker 2 (counted from 0). “feld[2] = 7” puts the 7 into the locker. “len(feld)” is the number of lockers. In “for i in range(len(feld)):” i counts on by 1 each round, from 0, and you can use it as a number: feld[i].",
   "tests-explain-feld":
     "This task has {count} puzzles: variants of the lockers with other numbers or another count. Your program has to solve them all. “Run” tries it in each one in turn. Use the tabs above the lockers to look at each puzzle.",
+  "fail-trace-count":
+    "The number of your rows does not match how often line {line} runs. Each row is one run of that line, for example one pass of the loop. Count how often that is, and set the rows with “Add row” and “Remove last row”.",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";

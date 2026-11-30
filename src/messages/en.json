@@ -557,8 +557,6 @@
   "trace-cell": "Row {row}, {name}",
   "trace-wrong": "is not right",
   "fail-trace-truth": "In row {row} {name} has the value {want}. {name} is a truth value: Python writes True or False, with a capital letter. You wrote {got}.",
-  "fail-trace-fewer": "Your table is right up to row {rows}. But the line runs once more after that: add a row with “Add row”.",
-  "fail-trace-more": "All values are right, but the line runs only {rows} times. Your table has more rows: take the last one away with “Remove last row”.",
   "problem-trace-tests": "A trace table has exactly one test case.",
   "problem-text-start": "The start program cannot be read as text (line {line}). In text tasks each variable must keep one kind, and a condition must be a question or a truth value.",
   "phase-paused-trace": "Paused. The marked line has just run. The boxes under “Variables” show the values now.",
@@ -595,5 +593,6 @@
   "fail-text-len": "Line {line}: This is how you ask how many lockers there are: len(feld).",
   "help-map-feld": "The lockers are numbered from 0. feld[0] is the first locker, feld[1] the second. len(feld) says how many lockers there are. A value you write into a locker stays there.",
   "explain-text-feld": "“feld[2]” is the value in locker 2 (counted from 0). “feld[2] = 7” puts the 7 into the locker. “len(feld)” is the number of lockers. In “for i in range(len(feld)):” i counts on by 1 each round, from 0, and you can use it as a number: feld[i].",
-  "tests-explain-feld": "This task has {count} puzzles: variants of the lockers with other numbers or another count. Your program has to solve them all. “Run” tries it in each one in turn. Use the tabs above the lockers to look at each puzzle."
+  "tests-explain-feld": "This task has {count} puzzles: variants of the lockers with other numbers or another count. Your program has to solve them all. “Run” tries it in each one in turn. Use the tabs above the lockers to look at each puzzle.",
+  "fail-trace-count": "The number of your rows does not match how often line {line} runs. Each row is one run of that line, for example one pass of the loop. Count how often that is, and set the rows with “Add row” and “Remove last row”."
 }

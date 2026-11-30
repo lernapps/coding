@@ -557,8 +557,6 @@
   "trace-cell": "Reihe {row}, {name}",
   "trace-wrong": "stimmt nicht",
   "fail-trace-truth": "In Reihe {row} hat {name} den Wert {want}. {name} ist ein Wahrheitswert: Python schreibt True oder False, mit großem Anfangsbuchstaben. Du hast {got} eingetragen.",
-  "fail-trace-fewer": "Bis Reihe {rows} stimmt deine Tabelle. Aber die Zeile läuft danach noch einmal: Füg mit „Reihe dazu“ eine Reihe an.",
-  "fail-trace-more": "Alle Werte stimmen, aber die Zeile läuft nur {rows}-mal. Deine Tabelle hat mehr Reihen: Nimm die letzte mit „Letzte Reihe weg“ weg.",
   "problem-trace-tests": "Eine Ablaufverfolgung hat genau einen Testfall.",
   "problem-text-start": "Das Startprogramm lässt sich als Text nicht lesen (Zeile {line}). In Text-Aufgaben muss jede Variable bei einer Art bleiben, und eine Bedingung muss eine Frage oder ein Wahrheitswert sein.",
   "phase-paused-trace": "Angehalten. Die markierte Zeile ist gerade gelaufen. Die Kisten unter „Variablen“ zeigen die Werte jetzt.",
@@ -595,5 +593,6 @@
   "fail-text-len": "Zeile {line}: So fragst du, wie viele Fächer es gibt: len(feld).",
   "help-map-feld": "Die Fächer sind von 0 an nummeriert. feld[0] ist das erste Fach, feld[1] das zweite. len(feld) sagt, wie viele Fächer es gibt. Ein Wert, den du in ein Fach schreibst, bleibt dort.",
   "explain-text-feld": "„feld[2]“ ist der Wert im Fach 2 (gezählt ab 0). „feld[2] = 7“ legt die 7 in das Fach. „len(feld)“ ist die Zahl der Fächer. Bei „for i in range(len(feld)):“ zählt i bei jeder Runde um 1 weiter, von 0 an, und du kannst es als Nummer benutzen: feld[i].",
-  "tests-explain-feld": "Diese Aufgabe hat {count} Rätsel: Varianten der Fächer mit anderen Zahlen oder anderer Anzahl. Dein Programm muss alle lösen. „Start“ probiert es in allen nacheinander aus. Mit den Reitern über den Fächern schaust du dir jedes Rätsel an."
+  "tests-explain-feld": "Diese Aufgabe hat {count} Rätsel: Varianten der Fächer mit anderen Zahlen oder anderer Anzahl. Dein Programm muss alle lösen. „Start“ probiert es in allen nacheinander aus. Mit den Reitern über den Fächern schaust du dir jedes Rätsel an.",
+  "fail-trace-count": "Die Anzahl deiner Reihen passt nicht dazu, wie oft Zeile {line} läuft. Jede Reihe ist ein Lauf dieser Zeile, zum Beispiel ein Durchlauf der Schleife. Zähl nach, wie oft das ist, und stell die Reihen mit „Reihe dazu“ und „Letzte Reihe weg“ ein."
 }
