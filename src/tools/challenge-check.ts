@@ -11,11 +11,13 @@
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 import { translator } from "@lernapps/tooling/i18n";
-import { challengeProblems, firstFailure, MAX_LINK, type Challenge } from "../core/challenge.ts";
+import { challengeProblems, configAt, firstFailure, MAX_LINK, testCount, type Challenge } from "../core/challenge.ts";
 import { blocksOf, programProblems, type Program } from "../core/ir.ts";
 import type { Msg } from "../core/json.ts";
 import { parse as parseText } from "../core/text.ts";
+import { check as checkDom, domOf, type HtmlConfig, type Node } from "../core/worlds/html.ts";
 import { worldOf } from "../core/worlds/index.ts";
+import { syntaxError } from "../core/worlds/syntax.ts";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 
@@ -55,7 +57,38 @@ function main(argv: readonly string[]): number {
   if (packed.length > MAX_LINK) fail(t("problem-too-long", { max: MAX_LINK }));
   if (solutionFile !== undefined) {
     let solution: unknown;
-    if (/\.(py|txt)$/i.test(solutionFile)) {
+    if ((challenge as Challenge).world.type === "html") {
+      // the world html: the solution is { html, css, doms } (the code and, per puzzle, the DOM a browser computes for it)
+      const bad = (): number => {
+        fail(`${solutionFile}: ${t("problem-html-solution")}`);
+        return 1;
+      };
+      let model: unknown;
+      try {
+        model = read(solutionFile);
+      } catch {
+        fail(`${solutionFile}: ${t("problem-json")}`);
+        return 1;
+      }
+      const c = challenge as Challenge;
+      const m = model as { html?: unknown; css?: unknown; doms?: unknown };
+      if (typeof m?.html !== "string" || typeof m.css !== "string" || !Array.isArray(m.doms)) return bad();
+      const doms = m.doms.map((d) => domOf(d));
+      if (doms.length !== testCount(c) || doms.some((d) => d === null)) return bad();
+      const cfg = c.world.config as unknown as HtmlConfig;
+      if (c.checks.includes("syntax-ok")) {
+        const error = syntaxError(m.html, m.css, cfg.dokument === true);
+        if (error !== null) fail(`${solutionFile}: ${say(error.why)}`);
+      }
+      for (let n = 1; n <= testCount(c) && ok; n++) {
+        const verdict = checkDom(doms[n - 1] as Node, (configAt(c, n) as unknown as HtmlConfig).erwartet);
+        if (!verdict.ok)
+          fail(
+            `${solutionFile}: ${testCount(c) > 1 ? t("failed-test", { n, why: say(verdict.why) }) : say(verdict.why)}`,
+          );
+      }
+      solution = null;
+    } else if (/\.(py|txt)$/i.test(solutionFile)) {
       const c = challenge as Challenge;
       const world = worldOf(c.world.type, c.world.version);
       if (world === undefined || c.world.type === "html") {
@@ -80,19 +113,21 @@ function main(argv: readonly string[]): number {
         fail(`${solutionFile}: ${t("problem-json")}`);
         return 1;
       }
-    const wrong = programProblems(solution);
-    for (const p of wrong) fail(`${solutionFile}: ${t("problem-at", { path: p.path, what: say(p) })}`);
-    const outside =
-      wrong.length > 0
-        ? []
-        : blocksOf(solution as Program).filter((b) => !inToolbox((challenge as Challenge).toolbox, b));
-    for (const b of new Set(outside)) fail(`${solutionFile}: ${t("problem-solution-block", { name: b })}`);
-    if (wrong.length === 0) {
-      const failure = firstFailure(challenge as Challenge, solution as Program);
-      if (failure !== null)
-        fail(
-          `${solutionFile}: ${failure.test === 0 ? say(failure.why) : t("failed-test", { n: failure.test, why: say(failure.why) })}`,
-        );
+    if (solution !== null) {
+      const wrong = programProblems(solution);
+      for (const p of wrong) fail(`${solutionFile}: ${t("problem-at", { path: p.path, what: say(p) })}`);
+      const outside =
+        wrong.length > 0
+          ? []
+          : blocksOf(solution as Program).filter((b) => !inToolbox((challenge as Challenge).toolbox, b));
+      for (const b of new Set(outside)) fail(`${solutionFile}: ${t("problem-solution-block", { name: b })}`);
+      if (wrong.length === 0) {
+        const failure = firstFailure(challenge as Challenge, solution as Program);
+        if (failure !== null)
+          fail(
+            `${solutionFile}: ${failure.test === 0 ? say(failure.why) : t("failed-test", { n: failure.test, why: say(failure.why) })}`,
+          );
+      }
     }
   }
   if (ok) {
