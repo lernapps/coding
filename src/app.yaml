@@ -84,55 +84,68 @@ routes:
     title: { de: "2 Bedingungen · Stufe 3: Immer dem Gang nach", en: "2 Conditions · Stage 3: Follow the corridor" }
   - id: vorhersage-1
     title: { de: "3 Lesen · Stufe 1: Wohin geht Kiko?", en: "3 Reading · Stage 1: Where does Kiko go?" }
+  - id: vorhersage-3
+    title:
+      { de: "3 Lesen · Stufe 1: Welches Bild malt Kiko?", en: "3 Reading · Stage 1: Which picture does Kiko draw?" }
   - id: vorhersage-2
     title:
       { de: "3 Lesen · Stufe 2: Wohin führt das Programm?", en: "3 Reading · Stage 2: Where does the program lead?" }
-  - id: vorhersage-3
-    title:
-      { de: "3 Lesen · Stufe 2: Welches Bild malt Kiko?", en: "3 Reading · Stage 2: Which picture does Kiko draw?" }
   - id: struktogramm-1
     title:
-      { de: "4 Darstellen · Stufe 1: Welches Struktogramm passt?", en: "4 Views · Stage 1: Which structogram matches?" }
+      {
+        de: "4 Darstellen · Stufe 1: Welches Struktogramm passt?",
+        en: "4 Representations · Stage 1: Which structogram matches?",
+      }
   - id: pap-1
     title:
       {
         de: "4 Darstellen · Stufe 1: Welcher Programmablaufplan passt?",
-        en: "4 Views · Stage 1: Which flowchart matches?",
+        en: "4 Representations · Stage 1: Which flowchart matches?",
       }
   - id: pseudocode-1
     title:
-      { de: "4 Darstellen · Stufe 1: Welcher Pseudocode passt?", en: "4 Views · Stage 1: Which pseudocode matches?" }
+      {
+        de: "4 Darstellen · Stufe 1: Welcher Pseudocode passt?",
+        en: "4 Representations · Stage 1: Which pseudocode matches?",
+      }
   - id: struktogramm-2
     title:
-      { de: "4 Darstellen · Stufe 2: Bau nach dem Struktogramm", en: "4 Views · Stage 2: Build from the structogram" }
+      {
+        de: "4 Darstellen · Stufe 2: Bau nach dem Struktogramm",
+        en: "4 Representations · Stage 2: Build from the structogram",
+      }
   - id: pap-2
     title:
       {
         de: "4 Darstellen · Stufe 2: Bau nach dem Programmablaufplan",
-        en: "4 Views · Stage 2: Build from the flowchart",
+        en: "4 Representations · Stage 2: Build from the flowchart",
       }
   - id: pseudocode-2
-    title: { de: "4 Darstellen · Stufe 2: Bau nach dem Pseudocode", en: "4 Views · Stage 2: Build from the pseudocode" }
+    title:
+      {
+        de: "4 Darstellen · Stufe 2: Bau nach dem Pseudocode",
+        en: "4 Representations · Stage 2: Build from the pseudocode",
+      }
   - id: ueberfuehren-1
     title:
       {
         de: "4 Darstellen · Stufe 3: Vom Struktogramm zum Programmablaufplan",
-        en: "4 Views · Stage 3: From structogram to flowchart",
+        en: "4 Representations · Stage 3: From structogram to flowchart",
       }
   - id: ueberfuehren-2
     title:
       {
         de: "4 Darstellen · Stufe 3: Vom Pseudocode zum Struktogramm",
-        en: "4 Views · Stage 3: From pseudocode to structogram",
+        en: "4 Representations · Stage 3: From pseudocode to structogram",
       }
-  - id: text-1
-    title: { de: "5 Text · Stufe 1: Die Treppe als Text", en: "5 Text · Stage 1: The stairs as text" }
   - id: aendern-1
     title:
       {
-        de: "5 Text · Stufe 2: Ändere das Programm: andersherum",
-        en: "5 Text · Stage 2: Change the program: the other way round",
+        de: "5 Text · Stufe 1: Ändere das Programm: andersherum",
+        en: "5 Text · Stage 1: Change the program: the other way round",
       }
+  - id: text-1
+    title: { de: "5 Text · Stufe 2: Die Treppe als Text", en: "5 Text · Stage 2: The stairs as text" }
   - id: aendern-2
     title:
       {
@@ -147,10 +160,10 @@ routes:
         de: "5 Text · Stufe 3: Vom Struktogramm zum Programmcode",
         en: "5 Text · Stage 3: From structogram to program code",
       }
-  - id: tabelle-1
-    title: { de: "6 Variablen · Stufe 1: Zwei Kisten im Blick", en: "6 Variables · Stage 1: Watching two boxes" }
   - id: variable-1
     title: { de: "6 Variablen · Stufe 1: Die Spirale", en: "6 Variables · Stage 1: The spiral" }
+  - id: tabelle-1
+    title: { de: "6 Variablen · Stufe 2: Zwei Kisten im Blick", en: "6 Variables · Stage 2: Watching two boxes" }
   - id: variable-2
     title: { de: "6 Variablen · Stufe 2: Schritte zählen", en: "6 Variables · Stage 2: Counting steps" }
   - id: tabelle-2

@@ -124,6 +124,8 @@ nav {
   border-color: var(--page-right);
 }
 .seg.here {
+  height: 1rem;
+  margin-top: -0.175rem;
   border-color: var(--page-accent);
   background: var(--page-surface);
 }

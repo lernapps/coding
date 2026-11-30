@@ -27,6 +27,10 @@ const advice = (c: Chapter): string | null => {
   const before = CHAPTERS.find((x) => x.id === c.after);
   return before === undefined ? null : t("path-advice", { n: before.n, title: words(before.title) });
 };
+const range = (c: Chapter): string => {
+  const ns = stagesOf(c).map((s) => s.n);
+  return t("path-stages", { a: Math.min(...ns), b: Math.max(...ns) });
+};
 const nextStage = computed(() => {
   const id = where.value?.id;
   return chapterOf(id ?? "")?.tasks.find((x) => x.id === id)?.stage ?? 0;
@@ -48,14 +52,16 @@ const nextIndex = computed(() =>
           t("path-next-task", { chapter: words(where.chapter.title), stage: nextStage, title: titleOf(where.id) })
         }}</span>
         <span class="go-where">{{
-          t("path-next-where", { n: where.chapter.n, i: nextIndex, m: where.chapter.tasks.length })
+          where.chapter.n === 0
+            ? t("path-next-where-side", { i: nextIndex, m: where.chapter.tasks.length })
+            : t("path-next-where", { n: where.chapter.n, i: nextIndex, m: where.chapter.tasks.length })
         }}</span>
       </div>
       <a class="primary" :href="`#${where.id}`">{{ t("path-continue") }} →</a>
     </section>
     <p v-else class="go done-all">{{ t("path-all-done") }}</p>
 
-    <h3 class="strip-title">{{ t("path-strip") }}</h3>
+    <p class="strip-title">{{ t("path-strip", { n: CHAPTERS.length }) }}</p>
     <ol class="strip">
       <li v-for="c in CHAPTERS" :key="c.id">
         <span class="bar" aria-hidden="true"
@@ -82,6 +88,7 @@ const nextIndex = computed(() =>
             c.n > 0 ? t("path-chapter", { n: c.n, title: words(c.title) }) : words(c.title)
           }}</span>
           <span class="goal">{{ words(c.goal) }}</span>
+          <span class="range">{{ range(c) }}</span>
         </span>
         <span class="progress">
           <span class="count">{{
@@ -98,12 +105,12 @@ const nextIndex = computed(() =>
         <p v-if="advice(c) !== null" class="advice">{{ advice(c) }}</p>
         <div class="stages">
           <div v-for="s in stagesOf(c)" :key="s.n" class="stage">
-            <h4>
+            <h3>
               <span class="dots" aria-hidden="true">
                 <span v-for="d in 3" :key="d" :class="{ on: d <= s.n }" />
               </span>
               {{ t("path-stage", { n: s.n, name: words(s.name) }) }}
-            </h4>
+            </h3>
             <p class="what">{{ words(s.what) }}</p>
             <ul>
               <li v-for="x in tasksOf(c, s.n)" :key="x.id">
@@ -192,6 +199,7 @@ h2 {
 .strip-title {
   margin: 0.5rem 0 0;
   font-size: 1.1rem;
+  font-weight: 700;
 }
 .strip {
   list-style: none;
@@ -247,6 +255,29 @@ summary {
   min-height: 2.75rem;
   padding: 0.75rem 1rem;
   cursor: pointer;
+}
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: "";
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-left: auto;
+  border-right: 2px solid var(--page-text);
+  border-bottom: 2px solid var(--page-text);
+  transform: rotate(45deg);
+}
+details[open] > summary::after {
+  transform: rotate(-135deg);
+}
+.range {
+  font-size: 0.8rem;
+  color: var(--page-muted);
 }
 .badge {
   display: inline-grid;
@@ -313,7 +344,7 @@ summary {
   gap: 1rem 1.25rem;
   margin-top: 0.75rem;
 }
-h4 {
+h3 {
   display: flex;
   align-items: center;
   gap: 0.5rem;

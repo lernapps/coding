@@ -290,7 +290,6 @@ const explained = computed(() =>
       return t((own in de ? own : `explain-${b}`) as Key);
     }),
 );
-/** The last task of its path (the learning path, or the side path), solved. */
 /** Where the task stands in the learning path, or null (a challenge of the address, the authoring page). */
 const place = computed(() => (c.value === null ? null : placeOf(c.value.id)));
 /** The task after this one in the path (solved or not), for the line "Danach". */

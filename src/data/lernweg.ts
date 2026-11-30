@@ -14,17 +14,26 @@ export const STAGES: readonly { n: 1 | 2 | 3; name: Words; what: Words }[] = [
   {
     n: 1,
     name: w("Einstieg", "Start"),
-    what: w("Ein fertiges Programm lesen und eine Zeile ändern.", "Read a finished program and change one line."),
+    what: w(
+      "Ein kleiner Schritt: lesen, auswählen oder eine Zeile ändern. Leicht.",
+      "One small step: read, choose or change one line. Easy.",
+    ),
   },
   {
     n: 2,
     name: w("Üben", "Practise"),
-    what: w("Selbst schreiben, mehrere Rätsel, ein Konzept.", "Write it yourself, several puzzles, one concept."),
+    what: w(
+      "Selbst bauen oder schreiben, oft mit mehreren Rätseln, und genau ein neuer Gedanke. Mittel.",
+      "Build or write it yourself, often with several puzzles, and exactly one new idea. Medium.",
+    ),
   },
   {
     n: 3,
     name: w("Anwenden", "Apply"),
-    what: w("Zwei Konzepte zusammen, eine Falle zum Finden.", "Two concepts together, a trap to find."),
+    what: w(
+      "Zwei Gedanken zusammen oder eine Falle zum Finden. Schwer.",
+      "Two ideas together, or a trap to find. Hard.",
+    ),
   },
 ];
 
@@ -116,7 +125,7 @@ export const CHAPTERS: readonly Chapter[] = [
       ),
       task(
         "vorhersage-3",
-        2,
+        1,
         "Aus dem Programm das gezeichnete Bild erkennen",
         "Recognising the picture a program draws",
       ),
@@ -124,9 +133,9 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "darstellen",
-    short: w("Darstellen", "Views"),
+    short: w("Darstellen", "Representations"),
     n: 4,
-    title: w("Darstellen", "Views"),
+    title: w("Darstellen", "Representations"),
     goal: w(
       "Struktogramm, Programmablaufplan und Pseudocode lesen, bauen und übertragen.",
       "Read, build and translate structograms, flowcharts and pseudocode.",
@@ -174,12 +183,12 @@ export const CHAPTERS: readonly Chapter[] = [
     n: 5,
     title: w("Programmieren im Text", "Programming in text"),
     goal: w("Python lesen, ändern und schreiben.", "Read, change and write Python."),
-    after: "bedingungen",
+    after: "darstellen",
     tasks: [
-      task("text-1", 1, "Ein Programm als Python-Text schreiben", "Writing a program as Python text"),
+      task("text-1", 2, "Ein Programm als Python-Text schreiben", "Writing a program as Python text"),
       task(
         "aendern-1",
-        2,
+        1,
         "Fremden Code lesen und eine Richtung ändern",
         "Reading someone else's code and changing a direction",
       ),
@@ -204,20 +213,25 @@ export const CHAPTERS: readonly Chapter[] = [
     n: 6,
     title: w("Variablen", "Variables"),
     goal: w(
-      "Du benutzt Kisten mit Namen und verfolgst, welche Werte sie beim Ablauf haben.",
-      "You use boxes with names and follow which values they hold while a program runs.",
+      "Kisten mit Namen benutzen und verfolgen, welche Werte sie beim Ablauf haben.",
+      "Use named boxes and follow which values they hold while a program runs.",
     ),
     after: "text",
     tasks: [
+      task("variable-1", 1, "Eine Variable in einer Schleife wachsen lassen", "Letting a variable grow in a loop"),
       task(
         "tabelle-1",
-        1,
-        "Werte von zwei Variablen nach jedem Lauf einer Zeile vorhersagen",
-        "Predicting the values of two variables after each run of a line",
+        2,
+        "Die Werte von zwei Variablen Zeile für Zeile vorhersagen",
+        "Predicting the values of two variables line by line",
       ),
-      task("variable-1", 1, "Eine Variable in einer Schleife wachsen lassen", "Letting a variable grow in a loop"),
       task("variable-2", 2, "Mit einer Variablen mitzählen", "Counting along with a variable"),
-      task("tabelle-2", 2, "Einen Wahrheitswert in einer Variablen verfolgen", "Following a truth value in a variable"),
+      task(
+        "tabelle-2",
+        2,
+        "Einen Wahrheitswert (True/False) in einer Variablen verfolgen",
+        "Following a truth value (True/False) in a variable",
+      ),
       task("variable-3", 3, "Eine Variable in einer Bedingung vergleichen", "Comparing a variable in a condition"),
     ],
   },
@@ -256,8 +270,8 @@ export const CHAPTERS: readonly Chapter[] = [
       task(
         "parameter-2",
         3,
-        "Ein Unterprogramm mit Parameter für Wege nutzen",
-        "Using a subprogram with a parameter for ways",
+        "Ein Unterprogramm mit Parameter für Gänge unterschiedlicher Länge nutzen",
+        "Using a subprogram with a parameter for runs of different length",
       ),
     ],
   },
@@ -284,8 +298,8 @@ export const SIDE: Chapter = {
   n: 0,
   title: w("Nebenpfad: Webseiten mit HTML und CSS", "Side path: web pages with HTML and CSS"),
   goal: w(
-    "Unabhängig vom Rest: Du schreibst eine Seite und siehst sie sofort.",
-    "Independent of the rest: you write a page and see it at once.",
+    "Unabhängig vom Rest: eine Seite schreiben und sie sofort sehen.",
+    "Independent of the rest: write a page and see it at once.",
   ),
   after: null,
   tasks: [

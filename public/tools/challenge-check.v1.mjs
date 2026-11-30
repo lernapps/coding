@@ -1,4 +1,4 @@
-// source: ad01b8e66b353fa6
+// source: 1a6e7a43dbbcdfe8
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -4676,18 +4676,18 @@ var de_default = {
   "path-next-task": "{chapter} · Stufe {stage}: {title}",
   "path-next-where": "Kapitel {n} · Aufgabe {i} von {m}",
   "path-continue": "Weiterlernen",
-  "path-all-done":
-    "Du hast alle Aufgaben des Lernwegs gelöst. Du kannst jede noch einmal ansehen oder im Nebenpfad Webseiten schreiben.",
-  "path-strip": "Der Weg in 9 Kapiteln",
+  "path-all-done": "Du hast alle Aufgaben des Lernwegs gelöst. Du kannst jede noch einmal ansehen.",
+  "path-strip": "Der Weg in {n} Kapiteln",
   "path-chapter": "Kapitel {n}: {title}",
   "path-solved": "{n} von {m} gelöst",
   "path-solved-all": "alle {m} gelöst",
-  "path-advice": "Empfohlen vorher: Kapitel {n} {title}",
+  "path-advice": "Empfohlen vorher: Kapitel {n} „{title}“. Du darfst trotzdem hier anfangen.",
+  "path-next-where-side": "Nebenpfad · Aufgabe {i} von {m}",
+  "path-stages": "Stufe {a} bis {b}",
   "path-stage": "Stufe {n} · {name}",
   "path-state-solved": "gelöst",
   "path-state-next": "Hier weiter",
   "path-state-open": "offen",
-  "path-side-title": "Nebenpfad: Webseiten mit HTML und CSS",
   "path-progress-note": "Dein Stand bleibt nur in diesem Browser. Es werden keine Daten gesammelt.",
   "path-link": "Lernweg",
   "path-here": "Du bist hier",
@@ -4697,7 +4697,6 @@ var de_default = {
   "path-practises": "Das übst du",
   "path-after": "Danach",
   "path-strip-label": "{i} von {m} Aufgaben dieses Kapitels, {n} gelöst",
-  "path-end": "Das war die letzte Aufgabe dieses Wegs.",
 };
 var en_default = {
   app: "Coding workshop",
@@ -5472,18 +5471,18 @@ var en_default = {
   "path-next-task": "{chapter} · Stage {stage}: {title}",
   "path-next-where": "Chapter {n} · Task {i} of {m}",
   "path-continue": "Carry on learning",
-  "path-all-done":
-    "You have solved all tasks of the path. You can look at any of them again, or write web pages in the side path.",
-  "path-strip": "The path in 9 chapters",
+  "path-all-done": "You have solved all tasks of the path. You can look at any of them again.",
+  "path-strip": "The path in {n} chapters",
   "path-chapter": "Chapter {n}: {title}",
   "path-solved": "{n} of {m} solved",
   "path-solved-all": "all {m} solved",
-  "path-advice": "Recommended before: chapter {n} {title}",
+  "path-advice": "Recommended before: chapter {n} “{title}”. You may start here anyway.",
+  "path-next-where-side": "Side path · Task {i} of {m}",
+  "path-stages": "Stage {a} to {b}",
   "path-stage": "Stage {n} · {name}",
   "path-state-solved": "solved",
   "path-state-next": "Carry on here",
   "path-state-open": "open",
-  "path-side-title": "Side path: web pages with HTML and CSS",
   "path-progress-note": "Your progress stays in this browser only. No data is collected.",
   "path-link": "Learning path",
   "path-here": "You are here",
@@ -5493,7 +5492,6 @@ var en_default = {
   "path-practises": "You practise",
   "path-after": "Next",
   "path-strip-label": "{i} of {m} tasks of this chapter, {n} solved",
-  "path-end": "That was the last task of this path.",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";
@@ -5649,4 +5647,3 @@ function inToolbox(toolbox, block) {
     (block === "variable" && (toolbox.includes("parameter") || toolbox.includes("feld")))
   );
 }
-export {};

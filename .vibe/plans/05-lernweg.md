@@ -63,10 +63,10 @@ Links wird ein erkennbares didaktisches Konzept.
 |---|---|---|---|---|
 | 1 | Blöcke: erste Schritte | Befehle ordnen, wiederholen | – | Stufe 1: labyrinth-1, turtle-1 · Stufe 2: labyrinth-2, turtle-2, turtle-3 |
 | 2 | Bedingungen | wiederholen bis, verzweigen | 1 | Stufe 2: labyrinth-3 · Stufe 3: labyrinth-4, labyrinth-5 |
-| 3 | Programme lesen | Ablauf von Hand vorhersagen | 1–2 | Stufe 1: vorhersage-1 · Stufe 2: vorhersage-2, vorhersage-3 |
+| 3 | Programme lesen | Ablauf von Hand vorhersagen | 1–2 | Stufe 1: vorhersage-1, vorhersage-3 · Stufe 2: vorhersage-2 |
 | 4 | Darstellen | Struktogramm, PAP, Pseudocode lesen, bauen, übertragen | 2, 3 | Stufe 1: struktogramm-1, pap-1, pseudocode-1 · Stufe 2: struktogramm-2, pap-2, pseudocode-2 · Stufe 3: ueberfuehren-1, ueberfuehren-2 |
-| 5 | Programmieren im Text | Python lesen, ändern, schreiben | 2 | Stufe 1: text-1 · Stufe 2: aendern-1, aendern-2, text-2 · Stufe 3: ueberfuehren-3 |
-| 6 | Variablen | Kisten benutzen, Werte verfolgen | 5 | Stufe 1: tabelle-1, variable-1 · Stufe 2: variable-2, tabelle-2 · Stufe 3: variable-3 |
+| 5 | Programmieren im Text | Python lesen, ändern, schreiben | 4 | Stufe 1: aendern-1 · Stufe 2: text-1, aendern-2, text-2 · Stufe 3: ueberfuehren-3 |
+| 6 | Variablen | Kisten benutzen, Werte verfolgen | 5 | Stufe 1: variable-1 · Stufe 2: tabelle-1, variable-2, tabelle-2 · Stufe 3: variable-3 |
 | 7 | Testen | Testfälle gezielt wählen | 2 | Stufe 2: testen-1 · Stufe 3: testen-2 |
 | 8 | Unterprogramme | Teile benennen, mit Parametern anpassen | 6 | Stufe 2: unterprogramm-1 · Stufe 3: parameter-1, parameter-2 |
 | 9 | Felder | Werte in Fächern lesen und schreiben | 6 | Stufe 2: feld-1 · Stufe 3: feld-2, feld-3, feld-4 |

@@ -16,8 +16,8 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
 ## Competencies
 
 - **Lernweg** (`src/data/lernweg.ts`, Route `lernweg` als erste Route): Die Aufgaben stehen in 9 Kapiteln und einem
-  Nebenpfad (Webseiten), je Kapitel in bis zu drei Stufen: 1 Einstieg (fertiges Programm lesen, eine Zeile ändern),
-  2 Üben (selbst schreiben, mehrere Rätsel, ein Konzept), 3 Anwenden (zwei Konzepte zusammen, Übertragen, eine Falle).
+  Nebenpfad (Webseiten), je Kapitel in bis zu drei Stufen: 1 Einstieg (ein kleiner Schritt: lesen, auswählen oder eine Zeile ändern),
+  2 Üben (selbst bauen oder schreiben, ein neuer Gedanke), 3 Anwenden (zwei Konzepte zusammen, Übertragen, eine Falle).
   Kapitel: 1 Blöcke, 2 Bedingungen, 3 Programme lesen, 4 Darstellen, 5 Programmieren im Text, 6 Variablen, 7 Testen,
   8 Unterprogramme, 9 Felder; jedes nennt die Voraussetzung als Empfehlung (nichts ist gesperrt). Je Kapitel gilt die
   Folge Lesen, Vorhersagen, Ändern, Schreiben. Jede Aufgabe steht genau einmal darin, mit ihrer Stufe und dem Satz „Das
