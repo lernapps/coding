@@ -1,5 +1,6 @@
 // The worlds of the workshop by type and version. A challenge names both; a version not here is not run.
 import type { Json } from "../json.ts";
+import { feld } from "./feld.ts";
 import { html } from "./html.ts";
 import { labyrinth } from "./labyrinth.ts";
 import { turtle } from "./turtle.ts";
@@ -11,6 +12,7 @@ export const WORLDS: Readonly<Record<string, Readonly<Record<number, World>>>> =
   labyrinth: { 1: as(labyrinth) },
   turtle: { 1: as(turtle) },
   html: { 1: as(html) },
+  feld: { 1: as(feld) },
 };
 
 export function worldOf(type: string, version: number): World | undefined {

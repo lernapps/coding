@@ -112,6 +112,24 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
     Hinweis auf einen eingerückten Aufruf).
   - Die Erklärung und das Kästchen der Befehle nennen den Parameter `wert`, die Aufgaben ihren eigenen Namen.
 
+- Kapitel Felder (Routen `feld-1` bis `feld-4`, Welt `feld`, nur Text; Strang `daten`, Band 9-10, für #496 Kap. 2):
+  - `feld-array` → `feld-1` (Fächer füllen: Schleife über `len(feld)`, `feld[i] = i * 2`; zwei Rätsel mit 5 und 8 Fächern,
+    Prüfung `feld-gleich`), `feld-2` (Summe: `feld-summe:summe`, drei Rätsel), `feld-3` (Das Größte: `if feld[i] > groesste:`,
+    `feld-maximum:groesste`, das Größte steht jedes Mal woanders), `feld-4` (Tauschen: erstes und letztes Fach mit der
+    Hilfsvariable `merk`, `feld-gleich`, letztes Fach `feld[len(feld) - 1]`).
+  - Die Welt: 1 bis 12 Fächer mit ganzen Zahlen −999 bis 999, gezählt ab 0 wie in Python; `config.werte` ist der Anfang,
+    `config.ziel` (optional) das, was `feld-gleich` am Ende erwartet und die Seite grau gestrichelt unter den Fächern zeigt.
+    Es gibt keine Blöcke und keine Befehle der Welt, nur `feld[i]` lesen, `feld[i] = …` schreiben, `len(feld)`; die
+    Toolbox nennt `feld` (und die Text-Einträge `setze`, `variable`, `rechne`, `vergleich`, `wiederhole`, `wenn`).
+  - Der Zähler von `for i in range(…)` ist hier eine Zahl, die man lesen darf (0, 1, 2 …) und die in den Kisten
+    steht; in den anderen Welten bleibt er unlesbar (`fail-text-counter-use`). Ein Fach, das es nicht gibt, stoppt den
+    Lauf mit `fail-index-range` (nennt die Nummern der Fächer).
+  - Die Aufgaben haben mehrere Rätsel mit verschiedener Länge (auch 1 und 12 Fächer), verschiedenem Größten und Minuszahlen,
+    damit weder eine feste Zahl von Fächern noch ein festes Fach reicht; dazu `benutzt-block:wiederhole`. Das erste
+    falsche Fach und der Sollwert stehen in der Rückmeldung. Die Aufgabentexte nennen die Schritte, aber nicht die
+    Zeile der Lösung (die steht in den Hinweisen). `feld` gehört nur in die Toolbox der Welt `feld`, und `feld-gleich`
+    braucht in jedem Rätsel ein `ziel` (die Prüfung der Aufgabe meldet beides).
+
 - Kapitel Testen (Routen `testen-1/2`, Blöcke; Strang `algorithmen`, Band 9-10, für #495 Kap. 5):
   - `programm-testen` → `testen-1` (Programm dreht an Wänden nur rechts; 4 Rätsel, eines verlangt links), `testen-2`
     (Programm mit festen Zahlen 4 / 2; 4 Rätsel, in einem ist der zweite Gang 3 lang). Je höchstens 1 Rätsel wählen.
@@ -223,6 +241,7 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   WIEDERHOLE n MAL / ENDE WIEDERHOLE, SOLANGE … TUE / ENDE SOLANGE, WENN … DANN / SONST / ENDE WENN, BEFEHL / ENDE BEFEHL;
   en REPEAT n TIMES, WHILE … DO, IF … THEN / ELSE, END …; Befehle in den Worten der Blöcke, Bedingungen ohne „?“.
 - Vorhersage: „Deine Vorhersage“ (en „Your prediction“), „Schritt“ = ein neues Feld (en „step“), „Linie“ (en „line“).
+- Feld (en „array“), Fach (en „locker“), Nummer des Fachs (en „index“), gezählt ab 0; in den Texten `feld[i]`, `len(feld)`.
 - Unterprogramm (en „subprogram“), Parameter (en „parameter“), Aufruf (en „call“); in den Texten `def name():`.
 - Ablaufverfolgung (en „trace table“), „Reihe“ (en „row“) = ein Lauf der Zeile, „Kiste“ (en „box“) = Variable in der
   Anzeige, „Wahrheitswert“ (en „truth value“) True/False.

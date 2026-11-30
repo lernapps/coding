@@ -1,0 +1,40 @@
+{
+  "main": [
+    {
+      "s": "set",
+      "name": "summe",
+      "value": {
+        "e": "num",
+        "value": 0
+      }
+    },
+    {
+      "s": "repeat",
+      "times": {
+        "e": "len"
+      },
+      "body": [
+        {
+          "s": "set",
+          "name": "summe",
+          "value": {
+            "e": "arith",
+            "op": "+",
+            "a": {
+              "e": "var",
+              "name": "summe"
+            },
+            "b": {
+              "e": "index",
+              "i": {
+                "e": "var",
+                "name": "i"
+              }
+            }
+          }
+        }
+      ],
+      "counter": "i"
+    }
+  ]
+}

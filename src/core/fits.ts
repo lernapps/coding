@@ -23,7 +23,8 @@ export function fitProblems(program: Program, world: World, path: string, text =
   };
   // a text's numbers: numbers, variables, calculations
   const number = (e: Expr, at: string): void => {
-    if (e.e === "num" || e.e === "var") return;
+    if (e.e === "num" || e.e === "var" || e.e === "len") return;
+    if (e.e === "index") return number(e.i, `${at}.i`);
     if (e.e === "arith") {
       number(e.a, `${at}.a`);
       return number(e.b, `${at}.b`);
@@ -74,6 +75,10 @@ export function fitProblems(program: Program, world: World, path: string, text =
             return question ? expr(v, `${here}.value`) : number(v, `${here}.value`);
           }
           return bad(here);
+        case "setAt":
+          if (!text) return bad(here);
+          number(s.i, `${here}.i`);
+          return number(s.value, `${here}.value`);
         case "call": {
           // a text: the call of a subprogram of the program, with a value for each parameter
           const proc = (program.procs ?? []).find((p) => p.name === s.name);

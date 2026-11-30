@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { BUILT_IN, PREDICTIONS, SOLUTIONS } from "../data/index.ts";
-import { challengeProblems, firstFailure, programVerdict, testCount } from "./challenge.ts";
+import { challengeProblems, firstFailure, programVerdict, testCount, type Challenge } from "./challenge.ts";
 import { parse } from "./text.ts";
 import { worldOf } from "./worlds/index.ts";
 import { isPrediction, judgePrediction, runOf } from "./prediction.ts";
@@ -52,6 +52,35 @@ describe("a text task's start program", () => {
       key: "problem-text-start",
       params: { line: 2 },
     });
+  });
+});
+
+describe("the world feld in a challenge", () => {
+  const base = BUILT_IN["feld-1"] as Challenge;
+  const keys = (c: unknown): string[] => challengeProblems(c as never).map((p) => p.key);
+  it("needs the entry feld in the toolbox, and no other world may have it", () => {
+    expect(keys({ ...base, toolbox: ["setze"] })).toContain("problem-feld-toolbox");
+    expect(keys({ ...BUILT_IN["variable-1"], toolbox: ["gehe", "setze", "variable", "feld"] })).toContain(
+      "problem-block",
+    );
+  });
+  it("feld-gleich needs a ziel in every puzzle", () => {
+    const cfg = { werte: [1, 2] };
+    expect(keys({ ...base, world: { ...base.world, config: cfg }, tests: [] })).toContain("problem-feld-ziel");
+    expect(keys({ ...base, tests: [{ config: { werte: [0, 0] } }, ...base.tests.slice(1)].slice(0, 1) })).not.toContain(
+      "problem-feld-ziel",
+    );
+  });
+  it("a subprogram that writes into the array counts as doing something and reading its parameter", () => {
+    const w = worldOf("feld", 1);
+    const r = parse("def f(n):\n    feld[n] = 1\nf(0)\n", {
+      commands: {},
+      sensors: {},
+      toolbox: ["feld", "unterprogramm", "parameter", "setze"],
+    });
+    const c = { ...base, checks: ["unterprogramm:f:1"] } as Challenge;
+    expect(w).toBeDefined();
+    expect("program" in r && programVerdict(c, r.program)).toBeNull();
   });
 });
 

@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Die Musterlösung als Text: Kiko gibt es hier nicht, die Schleife geht durch die Fächer.
+seed: 1
+route: feld-1
+steps:
+  - inputs:
+      [
+        { kind: action, name: text, value: "for i in range(len(feld)):\n    feld[i] = i * 2\n" },
+        { kind: action, name: start },
+      ]
+    ticks: 8000
+    state: { phase: done, solved: true, attempts: 1, verdict: { ok: true, test: 4 } }
+    announce: "Geschafft! Dein Programm löst alle 4 Rätsel."

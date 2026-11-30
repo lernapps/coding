@@ -66,6 +66,14 @@ import par2 from "./challenges/parameter-2.json" with { type: "json" };
 import sub1S from "./solutions/unterprogramm-1.json" with { type: "json" };
 import par1S from "./solutions/parameter-1.json" with { type: "json" };
 import par2S from "./solutions/parameter-2.json" with { type: "json" };
+import feld1 from "./challenges/feld-1.json" with { type: "json" };
+import feld1S from "./solutions/feld-1.json" with { type: "json" };
+import feld2 from "./challenges/feld-2.json" with { type: "json" };
+import feld2S from "./solutions/feld-2.json" with { type: "json" };
+import feld3 from "./challenges/feld-3.json" with { type: "json" };
+import feld3S from "./solutions/feld-3.json" with { type: "json" };
+import feld4 from "./challenges/feld-4.json" with { type: "json" };
+import feld4S from "./solutions/feld-4.json" with { type: "json" };
 import test1 from "./challenges/testen-1.json" with { type: "json" };
 import test2 from "./challenges/testen-2.json" with { type: "json" };
 import s1 from "./solutions/labyrinth-1.json" with { type: "json" };
@@ -123,6 +131,10 @@ const list = [
   sub1,
   par1,
   par2,
+  feld1,
+  feld2,
+  feld3,
+  feld4,
   test1,
   test2,
   h1,
@@ -153,6 +165,10 @@ export const SOLUTIONS: Readonly<Record<string, Program>> = {
   "unterprogramm-1": sub1S as Program,
   "parameter-1": par1S as Program,
   "parameter-2": par2S as Program,
+  "feld-1": feld1S as Program,
+  "feld-2": feld2S as Program,
+  "feld-3": feld3S as Program,
+  "feld-4": feld4S as Program,
   "text-1": txt1S as Program,
   "text-2": txt2S as Program,
   "aendern-1": chg1S as Program,

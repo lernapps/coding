@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Ein typischer Fehler: summe bekommt nur das erste Fach, statt alle zu addieren.
+seed: 1
+route: feld-2
+steps:
+  - inputs: [{ kind: action, name: text, value: "summe = feld[0]\n" }, { kind: action, name: start }]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict: { ok: false, test: 0, why: { "key": "fail-missing-block", "params": { "block": "wiederhole" } } },
+      }
+    announce: "Benutz den Block „wiederhole … mal“."

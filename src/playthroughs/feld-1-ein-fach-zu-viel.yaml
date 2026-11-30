@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Ein typischer Fehler: range(len(feld) + 1) geht ein Fach zu weit. Das Fach gibt es nicht; die Werkstatt sagt, wie die
+# Fächer nummeriert sind.
+seed: 1
+route: feld-1
+steps:
+  - inputs:
+      [
+        { kind: action, name: text, value: "for i in range(len(feld) + 1):\n    feld[i] = i * 2\n" },
+        { kind: action, name: start },
+      ]
+    ticks: 8000
+    state:
+      {
+        phase: done,
+        solved: false,
+        attempts: 1,
+        verdict: { ok: false, test: 1, why: { "key": "fail-index-range", "params": { "index": "5", "max": 4 } } },
+      }
+    announce: "Rätsel 1: Das Fach 5 gibt es nicht. Die Fächer sind von 0 bis 4 nummeriert."
