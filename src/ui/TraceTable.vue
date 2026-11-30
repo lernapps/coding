@@ -10,6 +10,8 @@ const props = defineProps<{
   cells: readonly (readonly string[])[];
   lang: string;
   busy: boolean;
+  /** What each column holds: a choice of True or False, whole numbers, or anything (negative numbers, a dash). */
+  kinds: readonly ("wahrheit" | "zahl" | "text")[];
   /** The cell the verdict names (from 1), or null. */
   wrong: { row: number; col: number } | null;
 }>();
@@ -19,7 +21,13 @@ const emit = defineEmits<{
 const { t } = texts(props.lang);
 const isWrong = (r: number, c: number): boolean => props.wrong?.row === r && props.wrong.col === c;
 function changed(r: number, c: number, event: Event): void {
-  emit("act", "zelle", { zeile: r, spalte: c, wert: (event.target as HTMLInputElement).value });
+  emit("act", "zelle", { zeile: r, spalte: c, wert: (event.target as HTMLInputElement | HTMLSelectElement).value });
+}
+/** A touch or click into a field marks its content, so that it is easy to write over (also on a phone). */
+function markAll(event: Event): void {
+  const field = event.target as HTMLInputElement;
+  field.select();
+  field.setSelectionRange(0, field.value.length);
 }
 </script>
 
@@ -44,8 +52,26 @@ function changed(r: number, c: number, event: Event): void {
         <tr v-for="(row, r) in cells" :key="r">
           <th scope="row">{{ r + 1 }}</th>
           <td v-for="(cell, c) in row" :key="c" :class="{ wrong: isWrong(r + 1, c + 1) }">
+            <!-- True or False: a choice, no typing -->
+            <select
+              v-if="kinds[c] === 'wahrheit'"
+              :value="cell"
+              :aria-label="t('trace-cell', { row: r + 1, name: names[c] ?? '' })"
+              :aria-invalid="isWrong(r + 1, c + 1) ? 'true' : undefined"
+              :disabled="busy"
+              @change="changed(r + 1, c + 1, $event)"
+            >
+              <option value="">–</option>
+              <option value="True">True</option>
+              <option value="False">False</option>
+            </select>
+            <!-- whole numbers: the number keyboard; else the full one (a minus, a dash) -->
             <input
+              v-else
               type="text"
+              :inputmode="kinds[c] === 'zahl' ? 'numeric' : 'text'"
+              :pattern="kinds[c] === 'zahl' ? '[0-9]*' : undefined"
+              enterkeyhint="next"
               :value="cell"
               maxlength="12"
               size="7"
@@ -55,6 +81,7 @@ function changed(r: number, c: number, event: Event): void {
               :aria-label="t('trace-cell', { row: r + 1, name: names[c] ?? '' })"
               :aria-invalid="isWrong(r + 1, c + 1) ? 'true' : undefined"
               :readonly="busy"
+              @focus="markAll"
               @input="changed(r + 1, c + 1, $event)"
             />
             <span v-if="isWrong(r + 1, c + 1)" class="mark"
@@ -104,7 +131,8 @@ thead th {
   background: #f3efe4;
   color: #1f2a44;
 }
-input {
+input,
+select {
   font: inherit;
   font-family: ui-monospace, monospace;
   min-height: 2.75rem;

@@ -20,6 +20,7 @@ import {
   optionsOf,
   picturesOf,
   withField,
+  traceKinds,
   type Trace,
 } from "../core/prediction.ts";
 import type { LabyrinthConfig } from "../core/worlds/labyrinth.ts";
@@ -182,6 +183,8 @@ const holdsTruth = computed(() => {
     );
   return walk(props.state.program.main);
 });
+/** What each column of the trace table holds (a choice of True or False, whole numbers, anything). */
+const traceKindsOf = computed(() => (tracing.value && c.value !== null ? traceKinds(c.value, props.state.test) : []));
 /** The cell the verdict names, from 1. */
 const traceWrong = computed(() => {
   const p = props.state.verdict?.why?.params;
@@ -684,6 +687,7 @@ const solvedBefore = computed(() => saved.value !== null && saved.value.key === 
             :line="c.vorhersage.tabelle.zeile"
             :names="c.vorhersage.tabelle.variablen"
             :cells="traceCells"
+            :kinds="traceKindsOf"
             :lang="lang"
             :busy="state.phase === 'running' || state.phase === 'paused'"
             :wrong="traceWrong"

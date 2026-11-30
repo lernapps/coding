@@ -13,6 +13,7 @@ import {
   emptyTrace,
   isTraceTable,
   missingPrediction,
+  traceKinds,
   traceOf,
   withCell,
   isViewChoice,
@@ -345,6 +346,10 @@ describe("trace table", () => {
       why: { key: "fail-trace-missing", params: { row: 2, name: "schritte" } },
     });
     expect(missingPrediction(c, [null])).toMatchObject({ why: { key: "fail-trace-count" } });
+  });
+  it("tells the page what each column holds, for the right input", () => {
+    expect(traceKinds(c, 1)).toEqual(["zahl", "wahrheit"]);
+    expect(traceKinds(BUILT_IN["tabelle-1"] as Challenge, 1)).toEqual(["zahl", "zahl"]);
   });
   it("names a value Python would not write as a truth value", () =>
     expect(
