@@ -82,7 +82,11 @@ function serialized(nodes: readonly globalThis.Node[]): string {
 }
 /** The app's own images: learners write src="kiko.svg". */
 const IMAGES = new URL("../bilder/", import.meta.url).href;
-const BASIC = "body{font-family:sans-serif;margin:8px}:where(a[data-href]){color:#0645ad;text-decoration:underline}";
+// Images are small by default (the app's pictogram is 128 px and would fill the preview, so that the text below it slips
+// out of sight); `:where` has no weight, so any width or height of the learner's CSS wins.
+const BASIC =
+  "body{font-family:sans-serif;margin:8px}:where(a[data-href]){color:#0645ad;text-decoration:underline}" +
+  ":where(img){width:64px;height:auto;max-width:100%}";
 /** The workshop's head: the policy, the base of the images, the basic style and the learner's CSS, each marked. */
 function ownHead(doc: Document, style: string): Element[] {
   const el = (tag: string, attrs: Record<string, string>, text = ""): Element => {
