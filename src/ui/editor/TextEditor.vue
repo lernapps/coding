@@ -226,6 +226,7 @@ textarea:focus-visible {
   padding: 0.3rem 0.5rem;
   border-left: 4px solid #b3261e;
   background: #fdf1f0;
+  color: #1f2a44;
   font-size: 0.95rem;
 }
 .actions {
@@ -259,6 +260,7 @@ textarea:focus-visible {
   border: 1px solid #b9b4a5;
   border-radius: 0.3rem;
   background: #fffdf6;
+  color: #1f2a44;
   font-family: ui-monospace, monospace;
 }
 .subset {

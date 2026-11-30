@@ -88,6 +88,7 @@ function choose(i: number): void {
   padding: 0.4rem;
   cursor: pointer;
   background: #fffdf6;
+  color: #1f2a44;
 }
 .option.chosen {
   border-color: #1f5fbf;
