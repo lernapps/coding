@@ -55,7 +55,7 @@
   "hints": [
     {
       "de": "<img> hat kein End-Tag: <img src=\"kiko.svg\" alt=\"…\">.",
-      "en": "<img> has no end tag: <img src=\"kiko.svg\" alt=\"…\">."
+      "en": "<img> has no closing tag: <img src=\"kiko.svg\" alt=\"…\">."
     },
     {
       "de": "In alt steht, was man auf dem Bild sieht, zum Beispiel „Ein kleiner Roboter“.",

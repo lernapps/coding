@@ -39,7 +39,7 @@
   "hints": [
     {
       "de": "Ein Attribut steht im Start-Tag: <a href=\"…\">. Der Wert steht in Anführungszeichen.",
-      "en": "An attribute goes in the start tag: <a href=\"…\">. The value goes in quotation marks."
+      "en": "An attribute goes in the opening tag: <a href=\"…\">. The value goes in quotation marks."
     },
     {
       "de": "Das Wort, auf das man klickt, steht zwischen <a …> und </a>.",
