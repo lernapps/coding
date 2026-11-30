@@ -124,8 +124,11 @@ als Link von anderen Apps (`?c=`). Auftrag: lernapps/apps#869, Epic lernapps/app
   - Der Zähler von `for i in range(…)` ist hier eine Zahl, die man lesen darf (0, 1, 2 …) und die in den Kisten
     steht; in den anderen Welten bleibt er unlesbar (`fail-text-counter-use`). Ein Fach, das es nicht gibt, stoppt den
     Lauf mit `fail-index-range` (nennt die Nummern der Fächer).
-  - Die Aufgaben haben mehrere Rätsel mit verschiedener Länge und verschiedenem Größten, damit weder eine feste Zahl
-    von Fächern noch ein festes Fach reicht; das erste falsche Fach und der Sollwert stehen in der Rückmeldung.
+  - Die Aufgaben haben mehrere Rätsel mit verschiedener Länge (auch 1 und 12 Fächer), verschiedenem Größten und Minuszahlen,
+    damit weder eine feste Zahl von Fächern noch ein festes Fach reicht; dazu `benutzt-block:wiederhole`. Das erste
+    falsche Fach und der Sollwert stehen in der Rückmeldung. Die Aufgabentexte nennen die Schritte, aber nicht die
+    Zeile der Lösung (die steht in den Hinweisen). `feld` gehört nur in die Toolbox der Welt `feld`, und `feld-gleich`
+    braucht in jedem Rätsel ein `ziel` (die Prüfung der Aufgabe meldet beides).
 
 - Kapitel Testen (Routen `testen-1/2`, Blöcke; Strang `algorithmen`, Band 9-10, für #495 Kap. 5):
   - `programm-testen` → `testen-1` (Programm dreht an Wänden nur rechts; 4 Rätsel, eines verlangt links), `testen-2`

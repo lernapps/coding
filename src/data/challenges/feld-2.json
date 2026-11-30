@@ -42,9 +42,14 @@
       "config": {
         "werte": [9, 0, 2, 2, 5, 1]
       }
+    },
+    {
+      "config": {
+        "werte": [8]
+      }
     }
   ],
-  "checks": ["feld-summe:summe"],
+  "checks": ["feld-summe:summe", "benutzt-block:wiederhole"],
   "hints": [
     {
       "de": "Die Schleife geht von Fach 0 bis zum letzten: for i in range(len(feld)):",

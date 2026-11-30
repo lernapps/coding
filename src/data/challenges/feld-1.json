@@ -6,8 +6,8 @@
     "en": "Filling lockers"
   },
   "task": {
-    "de": "In 5 Schließfächern liegt überall die 0. Am Ende soll in Fach 0 die 0 liegen, in Fach 1 die 2, in Fach 2 die 4 und so weiter (jedes Mal 2 mehr). 1. Schreib eine Schleife über alle Fächer: for i in range(len(feld)): 2. Lege in Fach i den Wert i * 2: feld[i] = i * 2. Die zweite Aufgabe hat mehr Fächer, deine Schleife muss für jede Zahl passen.",
-    "en": "In 5 lockers there is a 0 everywhere. At the end locker 0 should hold 0, locker 1 the 2, locker 2 the 4 and so on (2 more each time). 1. Write a loop over all lockers: for i in range(len(feld)): 2. Put the value i * 2 into locker i: feld[i] = i * 2. The second puzzle has more lockers, so your loop must fit every number."
+    "de": "In 5 Schließfächern liegt überall die 0. Am Ende soll in Fach 0 die 0 liegen, in Fach 1 die 2, in Fach 2 die 4 und so weiter (jedes Mal 2 mehr). 1. Schreib eine Schleife über alle Fächer: for i in range(len(feld)): 2. Lege in Fach i den Wert i * 2: feld[i] = i * 2. Die anderen Rätsel haben andere Längen, deine Schleife muss für jede passen.",
+    "en": "In 5 lockers there is a 0 everywhere. At the end locker 0 should hold 0, locker 1 the 2, locker 2 the 4 and so on (2 more each time). 1. Write a loop over all lockers: for i in range(len(feld)): 2. Put the value i * 2 into locker i: feld[i] = i * 2. The other puzzles have other lengths, so your loop must fit every one."
   },
   "world": {
     "type": "feld",
@@ -53,9 +53,21 @@
         "werte": [0, 0, 0, 0, 0, 0, 0, 0],
         "ziel": [0, 2, 4, 6, 8, 10, 12, 14]
       }
+    },
+    {
+      "config": {
+        "werte": [0],
+        "ziel": [0]
+      }
+    },
+    {
+      "config": {
+        "werte": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "ziel": [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22]
+      }
     }
   ],
-  "checks": ["feld-gleich"],
+  "checks": ["feld-gleich", "benutzt-block:wiederhole"],
   "hints": [
     {
       "de": "Die Schleife sieht so aus: for i in range(len(feld)): – darunter, 4 Leerzeichen eingerückt, kommt die Zeile, die ein Fach füllt.",

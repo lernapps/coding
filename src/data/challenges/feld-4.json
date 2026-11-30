@@ -6,8 +6,8 @@
     "en": "Swapping"
   },
   "task": {
-    "de": "Das erste und das letzte Fach sollen ihre Zahlen tauschen, die anderen bleiben (zum Beispiel 1 2 3 4 wird 4 2 3 1). 1. Merk dir die Zahl aus Fach 0 in merk. 2. Leg die Zahl des letzten Fachs in Fach 0. 3. Leg merk in das letzte Fach. Das letzte Fach hat die Nummer len(feld) - 1. Ohne merk ginge eine Zahl verloren.",
-    "en": "The first and the last locker should swap their numbers, the others stay (for example 1 2 3 4 becomes 4 2 3 1). 1. Remember the number from locker 0 in merk. 2. Put the number of the last locker into locker 0. 3. Put merk into the last locker. The last locker has the number len(feld) - 1. Without merk a number would be lost."
+    "de": "Das erste und das letzte Fach sollen ihre Zahlen tauschen, die anderen bleiben (zum Beispiel 1 2 3 4 wird 4 2 3 1). 1. Merk dir die Zahl aus Fach 0 in merk. 2. Leg die Zahl des letzten Fachs in Fach 0. 3. Leg merk in das letzte Fach. Wie heißt die Nummer des letzten Fachs, wenn es verschieden viele gibt? Ohne merk ginge eine Zahl verloren.",
+    "en": "The first and the last locker should swap their numbers, the others stay (for example 1 2 3 4 becomes 4 2 3 1). 1. Remember the number from locker 0 in merk. 2. Put the number of the last locker into locker 0. 3. Put merk into the last locker. What is the number of the last locker when there are different numbers of them? Without merk a number would be lost."
   },
   "world": {
     "type": "feld",

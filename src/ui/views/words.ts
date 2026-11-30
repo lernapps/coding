@@ -28,6 +28,10 @@ export function words(lang: string): Words {
         const text = block(e.name);
         return question ? text : text.replace(/\?$/, "");
       }
+      case "index":
+        return `feld[${expr(e.i)}]`;
+      case "len":
+        return "len(feld)";
       case "not":
         return block("nicht", expr(e.a, question));
       case "and":
@@ -55,6 +59,8 @@ export function words(lang: string): Words {
         return `${s.name} ← ${expr(s.value)}`;
       case "call":
         return `${s.name}(${s.args.map((a) => expr(a)).join(", ")})`;
+      case "setAt":
+        return `feld[${expr(s.i)}] ← ${expr(s.value)}`;
       default:
         return "?";
     }

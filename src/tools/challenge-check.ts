@@ -112,6 +112,6 @@ function inToolbox(toolbox: readonly string[], block: string): boolean {
   return (
     toolbox.includes(block) ||
     (block === "aufruf" && toolbox.includes("unterprogramm")) ||
-    (block === "variable" && toolbox.includes("parameter"))
+    (block === "variable" && (toolbox.includes("parameter") || toolbox.includes("feld")))
   );
 }

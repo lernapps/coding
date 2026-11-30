@@ -214,11 +214,12 @@ describe("text: the array and the counter", () => {
     expect(r).toMatchObject({ program: { main: [{ s: "setAt", value: { e: "arith", op: "+", a: { e: "index" } } }] } });
   });
   it("names the mistakes", () => {
-    expect(key("feld(0) = 1")).not.toBe("none");
     expect(key("x = feld\n")).toBe("fail-text-feld-brackets");
     expect(key("x = feld[0\n")).toBe("fail-text-feld-brackets");
     expect(key("x = len(feld\n")).toBe("fail-text-bracket");
     expect(key("x = len(5)\n")).toBe("fail-text-len");
+    expect(key("feld(0) = 1\n")).toBe("fail-text-feld-brackets");
+    expect(key("for i in range(1, len(feld)):\n    x = i\n")).toBe("fail-text-range-args");
     expect(key("feld[0] = 1 < 2\n")).toBe("fail-text-number-expected");
     expect(key("x = feld[0]\n", vocabulary("labyrinth", ["setze", "variable"]))).toBe("fail-text-not-here");
     // the counter is a number here, and no variable to assign

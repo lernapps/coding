@@ -10,11 +10,6 @@ steps:
         phase: done,
         solved: false,
         attempts: 1,
-        verdict:
-          {
-            ok: false,
-            test: 1,
-            why: { "key": "fail-variable-value", "params": { "name": "summe", "want": 16, "got": 3 } },
-          },
+        verdict: { ok: false, test: 0, why: { "key": "fail-missing-block", "params": { "block": "wiederhole" } } },
       }
-    announce: "Rätsel 1: Am Ende ist summe = 3. Richtig wäre 16."
+    announce: "Benutz den Block „wiederhole … mal“."

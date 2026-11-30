@@ -220,6 +220,8 @@ function uses(e: Expr, name: string): boolean {
   switch (e.e) {
     case "var":
       return e.name === name;
+    case "index":
+      return uses(e.i, name);
     case "not":
       return uses(e.a, name);
     case "and":
@@ -320,6 +322,7 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
         allow(line.n, "wiederhole", "for");
         const m = /^([A-Za-z_]\w*)\s+in\s+range\s*\((.+)\)$/.exec(head("for"));
         if (m === null) fail(line.n, "fail-text-for");
+        if (splitArgs(m?.[2] ?? "").length > 1) fail(line.n, "fail-text-range-args");
         // the name of the counter: no word of Python, no command (it would hide the command)
         const counter = m?.[1] ?? "";
         if (KEYWORDS.has(counter) || irOf(counter) !== undefined) fail(line.n, "fail-text-counter", { fn: counter });
@@ -482,6 +485,8 @@ export function parse(text: string, v: Vocabulary): { program: Program } | { err
         return { s: "call", name: callee, args: args.map((a) => expression(a, n, "number")), id };
       }
       if (/^(True|False)\b/.test(t)) fail(n, "fail-text-true");
+      // feld(i) = … : the round brackets of a command where the locker takes square ones
+      if (/^feld\s*\(/.test(t) && v.toolbox.includes("feld")) fail(n, "fail-text-feld-brackets");
       const first = /^[a-zäöü]+/i.exec(t)?.[0]?.toLowerCase() ?? "";
       if (GERMAN[first] !== undefined) fail(n, "fail-text-german", { fn: first, kw: GERMAN[first] ?? "" });
       // "drehe rechts(60)": a space where the name has "_"; "gehe 50": the number without brackets

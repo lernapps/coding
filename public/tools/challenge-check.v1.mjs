@@ -1,4 +1,4 @@
-// source: 6be90ff325d7d7e5
+// source: 5fe1448fde11a7d7
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 // node_modules/@lernapps/tooling/dist/i18n.mjs
@@ -1050,6 +1050,8 @@ function uses(e, name) {
   switch (e.e) {
     case "var":
       return e.name === name;
+    case "index":
+      return uses(e.i, name);
     case "not":
       return uses(e.a, name);
     case "and":
@@ -1149,6 +1151,7 @@ function parse$1(text, v) {
         allow(line.n, "wiederhole", "for");
         const m = /^([A-Za-z_]\w*)\s+in\s+range\s*\((.+)\)$/.exec(head("for"));
         if (m === null) fail(line.n, "fail-text-for");
+        if (splitArgs(m?.[2] ?? "").length > 1) fail(line.n, "fail-text-range-args");
         const counter = m?.[1] ?? "";
         if (KEYWORDS.has(counter) || irOf(counter) !== void 0) fail(line.n, "fail-text-counter", { fn: counter });
         counters.add(counter);
@@ -1360,6 +1363,7 @@ function parse$1(text, v) {
         };
       }
       if (/^(True|False)\b/.test(t)) fail(n, "fail-text-true");
+      if (/^feld\s*\(/.test(t) && v.toolbox.includes("feld")) fail(n, "fail-text-feld-brackets");
       const first = /^[a-zäöü]+/i.exec(t)?.[0]?.toLowerCase() ?? "";
       if (GERMAN[first] !== void 0)
         fail(n, "fail-text-german", {
@@ -3056,15 +3060,21 @@ function challengeProblems(value) {
       path: "toolbox",
       key: "problem-toolbox",
     });
-  else
+  else {
     toolbox.forEach((b, i) => {
-      if (world !== void 0 && (typeof b !== "string" || !known.includes(b)))
+      if (world !== void 0 && (typeof b !== "string" || !known.includes(b) || (b === "feld" && world.id !== "feld")))
         p.push({
           path: `toolbox[${i}]`,
           key: "problem-block",
           params: { name: String(b) },
         });
     });
+    if (world?.id === "feld" && !toolbox.includes("feld"))
+      p.push({
+        path: "toolbox",
+        key: "problem-feld-toolbox",
+      });
+  }
   if (value["start"] !== null && value["start"] !== void 0) {
     const syntax = programProblems(value["start"], "start");
     p.push(...syntax);
@@ -3207,6 +3217,15 @@ function challengeProblems(value) {
     else p.push(...textProblems(back["label"], "back.label", 60));
   }
   p.push(...viewProblems(value, world));
+  if (world?.id === "feld" && Array.isArray(checks) && checks.includes("feld-gleich") && p.length === 0) {
+    const c = value;
+    for (let n = 1; n <= testCount(c); n++)
+      if (configAt(c, n).ziel === void 0)
+        p.push({
+          path: n === 1 ? "world.config" : `tests[${n - 2}].config`,
+          key: "problem-feld-ziel",
+        });
+  }
   p.push(...predictionProblems(value, world, p.length === 0));
   p.push(...testingProblems(value, p.length === 0));
   return p;
@@ -3337,6 +3356,7 @@ function procVerdict(check, program) {
       (s) =>
         s.s === "cmd" ||
         s.s === "call" ||
+        s.s === "setAt" ||
         ((s.s === "repeat" || s.s === "while") && acts(s.body)) ||
         (s.s === "if" && (acts(s.then) || acts(s.else ?? []))),
     );
@@ -3348,12 +3368,17 @@ function procVerdict(check, program) {
   const read = /* @__PURE__ */ new Set();
   const note = (e) => {
     if (e.e === "var") read.add(e.name);
+    if (e.e === "index") note(e.i);
     if ("a" in e) note(e.a);
     if ("b" in e) note(e.b);
   };
   const walk = (body) =>
     body.forEach((s) => {
       if (s.s === "cmd" || s.s === "call") s.args.forEach(note);
+      if (s.s === "setAt") {
+        note(s.i);
+        note(s.value);
+      }
       if (s.s === "set") note(s.value);
       if (s.s === "repeat") note(s.times);
       if (s.s === "while" || s.s === "if") note(s.cond);
@@ -4208,13 +4233,21 @@ var de_default = {
     "Zeile {line}: Ein Fach schreibst du mit eckigen Klammern: feld[0] ist das erste Fach, feld[i] das Fach mit der Nummer i.",
   "fail-text-len": "Zeile {line}: So fragst du, wie viele Fächer es gibt: len(feld).",
   "help-map-feld":
-    "Die Fächer sind von 0 an nummeriert. feld[0] ist das erste Fach, feld[1] das zweite. len(feld) sagt, wie viele Fächer es gibt. Ein Wert, den du in ein Fach schreibst, bleibt dort.",
+    "Die Schließfächer stehen in einer Reihe. Jedes Fach hat eine Nummer, von 0 an, und enthält eine Zahl, seinen Wert. feld[0] ist das erste Fach, feld[1] das zweite. len(feld) sagt, wie viele Fächer es gibt. Ein Wert, den du in ein Fach schreibst, bleibt dort.",
   "explain-text-feld":
     "„feld[2]“ ist der Wert im Fach 2 (gezählt ab 0). „feld[2] = 7“ legt die 7 in das Fach. „len(feld)“ ist die Zahl der Fächer. Bei „for i in range(len(feld)):“ zählt i bei jeder Runde um 1 weiter, von 0 an, und du kannst es als Nummer benutzen: feld[i].",
   "tests-explain-feld":
     "Diese Aufgabe hat {count} Rätsel: Varianten der Fächer mit anderen Zahlen oder anderer Anzahl. Dein Programm muss alle lösen. „Start“ probiert es in allen nacheinander aus. Mit den Reitern über den Fächern schaust du dir jedes Rätsel an.",
   "fail-trace-count":
     "Die Anzahl deiner Reihen passt nicht dazu, wie oft Zeile {line} läuft. Jede Reihe ist ein Lauf dieser Zeile, zum Beispiel ein Durchlauf der Schleife. Zähl nach, wie oft das ist, und stell die Reihen mit „Reihe dazu“ und „Letzte Reihe weg“ ein.",
+  "problem-feld-toolbox": "Die Welt feld braucht den Eintrag „feld“ in der Werkzeugkiste.",
+  "problem-feld-ziel": "Für „feld-gleich“ braucht dieses Rätsel ein „ziel“ (die Fächer, die am Ende erwartet werden).",
+  "fail-text-range-args":
+    "Zeile {line}: range braucht hier genau eine Zahl, zum Beispiel range(5). Es zählt von selbst von 0 an.",
+  "text-subset-feld":
+    "Du schreibst einen kleinen Teil der Sprache Python: for i in range(…):, while …:, if …: und else:, not, and, or, und # für eine Bemerkung. Was zu einer Zeile mit „:“ gehört, steht darunter, 4 Leerzeichen weiter eingerückt. Schreib alles klein und ohne ä, ö, ü, nur ganze Zahlen, eine Anweisung pro Zeile. Eine Variable bekommt mit = einen Wert (summe = 0); summe += 5 heißt „um 5 größer“. Rechnen kannst du mit +, - und *, vergleichen mit ==, !=, <, >, <= und >=. print und elif gibt es hier nicht. Die Eingabetaste rückt von selbst ein, die Rücktaste rückt um eine Stufe aus.",
+  "feld-locker": "Fach {n}:",
+  "feld-written": "(zuletzt geschrieben)",
 };
 var en_default = {
   app: "Coding workshop",
@@ -4963,13 +4996,21 @@ var en_default = {
     "Line {line}: You write a locker with square brackets: feld[0] is the first locker, feld[i] the locker with the number i.",
   "fail-text-len": "Line {line}: This is how you ask how many lockers there are: len(feld).",
   "help-map-feld":
-    "The lockers are numbered from 0. feld[0] is the first locker, feld[1] the second. len(feld) says how many lockers there are. A value you write into a locker stays there.",
+    "The lockers stand in a row. Each locker has a number, from 0, and holds a number, its value. feld[0] is the first locker, feld[1] the second. len(feld) says how many lockers there are. A value you write into a locker stays there.",
   "explain-text-feld":
     "“feld[2]” is the value in locker 2 (counted from 0). “feld[2] = 7” puts the 7 into the locker. “len(feld)” is the number of lockers. In “for i in range(len(feld)):” i counts on by 1 each round, from 0, and you can use it as a number: feld[i].",
   "tests-explain-feld":
     "This task has {count} puzzles: variants of the lockers with other numbers or another count. Your program has to solve them all. “Run” tries it in each one in turn. Use the tabs above the lockers to look at each puzzle.",
   "fail-trace-count":
     "The number of your rows does not match how often line {line} runs. Each row is one run of that line, for example one pass of the loop. Count how often that is, and set the rows with “Add row” and “Remove last row”.",
+  "problem-feld-toolbox": "The world feld needs the entry “feld” in the toolbox.",
+  "problem-feld-ziel": "For “feld-gleich” this puzzle needs a “ziel” (the lockers expected at the end).",
+  "fail-text-range-args":
+    "Line {line}: range needs exactly one number here, for example range(5). It counts from 0 on its own.",
+  "text-subset-feld":
+    "You write a small part of the language Python: for i in range(…):, while …:, if …: and else:, not, and, or, and # for a remark. What belongs to a line with “:” stands below it, indented 4 spaces more. Write everything in small letters without ä, ö, ü, whole numbers only, one statement per line. A variable gets a value with = (summe = 0); summe += 5 means “5 more”. You can calculate with +, - and *, and compare with ==, !=, <, >, <= and >=. print and elif do not exist here. The Enter key indents by itself, Backspace moves out one level.",
+  "feld-locker": "Locker {n}:",
+  "feld-written": "(written last)",
 };
 // src/tools/challenge-check.ts
 var BASE = "https://lernapps.net/coding/";
@@ -5083,7 +5124,7 @@ function inToolbox(toolbox, block) {
   return (
     toolbox.includes(block) ||
     (block === "aufruf" && toolbox.includes("unterprogramm")) ||
-    (block === "variable" && toolbox.includes("parameter"))
+    (block === "variable" && (toolbox.includes("parameter") || toolbox.includes("feld")))
   );
 }
 export {};

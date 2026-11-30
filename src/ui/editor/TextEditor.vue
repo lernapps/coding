@@ -148,8 +148,18 @@ const words = computed(() =>
         <code v-for="(w, i) in words" :key="i">{{ w }}</code>
       </p>
       <p class="subset">
-        {{ t(toolbox.includes("setze") ? "text-subset-vars" : "text-subset") }}
-        <template v-if="toolbox.includes('vergleich')">{{ t("text-subset-compare") }}</template>
+        {{
+          t(
+            toolbox.includes("feld")
+              ? "text-subset-feld"
+              : toolbox.includes("setze")
+                ? "text-subset-vars"
+                : "text-subset",
+          )
+        }}
+        <template v-if="toolbox.includes('vergleich') && !toolbox.includes('feld')">{{
+          t("text-subset-compare")
+        }}</template>
         <template v-if="toolbox.includes('unterprogramm')">{{ t("text-subset-def") }}</template>
       </p>
     </div>

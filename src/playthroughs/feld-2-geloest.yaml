@@ -9,5 +9,5 @@ steps:
         { kind: action, name: start },
       ]
     ticks: 8000
-    state: { phase: done, solved: true, attempts: 1, verdict: { ok: true, test: 3 } }
-    announce: "Geschafft! Dein Programm löst alle 3 Rätsel."
+    state: { phase: done, solved: true, attempts: 1, verdict: { ok: true, test: 4 } }
+    announce: "Geschafft! Dein Programm löst alle 4 Rätsel."

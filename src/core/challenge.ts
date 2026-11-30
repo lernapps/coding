@@ -173,11 +173,14 @@ export function challengeProblems(value: unknown): Problem[] {
   const toolbox = value["toolbox"];
   if (!Array.isArray(toolbox) || toolbox.length < 1 || toolbox.length > 30)
     p.push({ path: "toolbox", key: "problem-toolbox" });
-  else
+  else {
     toolbox.forEach((b: unknown, i: number) => {
-      if (world !== undefined && (typeof b !== "string" || !known.includes(b)))
+      // the array (`feld`) belongs to the world feld, and that world needs it
+      if (world !== undefined && (typeof b !== "string" || !known.includes(b) || (b === "feld" && world.id !== "feld")))
         p.push({ path: `toolbox[${i}]`, key: "problem-block", params: { name: String(b) } });
     });
+    if (world?.id === "feld" && !toolbox.includes("feld")) p.push({ path: "toolbox", key: "problem-feld-toolbox" });
+  }
   if (value["start"] !== null && value["start"] !== undefined) {
     const syntax = programProblems(value["start"], "start");
     p.push(...syntax);
@@ -271,6 +274,13 @@ export function challengeProblems(value: unknown): Problem[] {
     else p.push(...textProblems(back["label"], "back.label", 60));
   }
   p.push(...viewProblems(value, world));
+  // "feld-gleich" compares with `ziel`: every puzzle needs one
+  if (world?.id === "feld" && Array.isArray(checks) && checks.includes("feld-gleich") && p.length === 0) {
+    const c = value as unknown as Challenge;
+    for (let n = 1; n <= testCount(c); n++)
+      if ((configAt(c, n) as { ziel?: unknown }).ziel === undefined)
+        p.push({ path: n === 1 ? "world.config" : `tests[${n - 2}].config`, key: "problem-feld-ziel" });
+  }
   p.push(...predictionProblems(value, world, p.length === 0));
   p.push(...testingProblems(value, p.length === 0));
   return p;
@@ -370,6 +380,7 @@ function procVerdict(check: string, program: Program): Msg | null {
       (s) =>
         s.s === "cmd" ||
         s.s === "call" ||
+        s.s === "setAt" ||
         ((s.s === "repeat" || s.s === "while") && acts(s.body)) ||
         (s.s === "if" && (acts(s.then) || acts(s.else ?? []))),
     );
@@ -377,12 +388,17 @@ function procVerdict(check: string, program: Program): Msg | null {
   const read = new Set<string>();
   const note = (e: Expr): void => {
     if (e.e === "var") read.add(e.name);
+    if (e.e === "index") note(e.i);
     if ("a" in e) note(e.a);
     if ("b" in e) note(e.b);
   };
   const walk = (body: readonly Stmt[]): void =>
     body.forEach((s) => {
       if (s.s === "cmd" || s.s === "call") s.args.forEach(note);
+      if (s.s === "setAt") {
+        note(s.i);
+        note(s.value);
+      }
       if (s.s === "set") note(s.value);
       if (s.s === "repeat") note(s.times);
       if (s.s === "while" || s.s === "if") note(s.cond);

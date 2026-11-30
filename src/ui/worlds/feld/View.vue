@@ -22,7 +22,9 @@ const { t } = texts(props.lang);
     <ol class="row" :class="{ crashed }">
       <li v-for="(v, i) in state.werte" :key="i" :class="{ written: state.geschrieben === i }">
         <span class="n" aria-hidden="true">{{ i }}</span>
-        <output class="v">{{ v }}</output>
+        <span class="sr-only">{{ t("feld-locker", { n: i }) }}</span>
+        <span class="v">{{ v }}</span>
+        <span v-if="state.geschrieben === i" class="sr-only">{{ t("feld-written") }}</span>
       </li>
     </ol>
     <template v-if="config.ziel !== undefined && hideTarget !== true">
@@ -30,6 +32,7 @@ const { t } = texts(props.lang);
       <ol class="row goal">
         <li v-for="(v, i) in config.ziel" :key="i">
           <span class="n" aria-hidden="true">{{ i }}</span>
+          <span class="sr-only">{{ t("feld-locker", { n: i }) }}</span>
           <span class="v">{{ v }}</span>
         </li>
       </ol>
@@ -92,6 +95,17 @@ li.written {
 }
 .goal .v {
   color: #374151;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+li {
+  position: relative;
 }
 .crashed li {
   border-color: #b3261e;
