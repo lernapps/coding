@@ -6,8 +6,8 @@
     "en": "Watching two boxes"
   },
   "task": {
-    "de": "Das Programm ist fertig. Bevor Kiko läuft, sagst du voraus, was in den Kisten seite und laenge steht. Nach jedem Lauf von Zeile 7 kommt eine Reihe in die Tabelle. Achte darauf, in welcher Reihenfolge die Zeilen laufen: Zeile 6 rechnet mit dem Wert, den seite gerade hat.",
-    "en": "The program is ready. Before Kiko runs, you predict what is in the boxes seite and laenge. After each run of line 7 a row goes into the table. Watch the order in which the lines run: line 6 calculates with the value seite has at that moment."
+    "de": "Du sagst voraus, welche Werte die Kisten seite und laenge beim Ablauf haben. 1. Zähl, wie oft Zeile 7 läuft, und leg so viele Reihen an („Reihe dazu“). 2. Schreib in jede Reihe die Werte, die seite und laenge haben, nachdem Zeile 7 gelaufen ist. 3. Drück „Start“: Kiko führt das Programm aus, die Werkstatt vergleicht. Achtung: Zeile 6 rechnet mit dem Wert, den seite gerade hat.",
+    "en": "You predict which values the boxes seite and laenge have while the program runs. 1. Count how often line 7 runs and make that many rows (“Add row”). 2. Write into each row the values seite and laenge have after line 7 has run. 3. Press “Run”: Kiko carries out the program, the workshop compares. Careful: line 6 calculates with the value seite has at that moment."
   },
   "world": {
     "type": "turtle",

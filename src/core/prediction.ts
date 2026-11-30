@@ -147,8 +147,8 @@ function missingCell(c: Challenge, p: Prediction): Msg | null {
 }
 
 /**
- * Compares the trace table with the run, row by row: the first cell that differs, or a run of the line more or fewer
- * than the table has rows. While the run goes on (`steps` given), only the rows it has completed.
+ * Compares the trace table with the run, row by row: the first cell that differs (the number of rows was checked
+ * before the run). While the run goes on (`steps` given), only the rows it has completed.
  */
 function compareTrace(c: Challenge, n: number, p: Prediction, steps = Infinity): TestResult {
   const names = c.vorhersage?.tabelle?.variablen ?? [];
@@ -176,11 +176,6 @@ function compareTrace(c: Challenge, n: number, p: Prediction, steps = Infinity):
               : "fail-trace-cell";
       return { ok: false, why: { key, params } };
     }
-  // the line runs once more than the table has rows (also while the run goes on: it stops there)
-  if (rows.length > cells.length)
-    return { ok: false, why: { key: "fail-trace-fewer", params: { rows: cells.length, ok: cells.length } } };
-  if (steps === Infinity && cells.length > rows.length)
-    return { ok: false, why: { key: "fail-trace-more", params: { rows: rows.length, ok: rows.length } } };
   return { ok: true };
 }
 
@@ -253,6 +248,10 @@ export function missingPrediction(c: Challenge, predictions: readonly Prediction
   for (let n = 1; n <= testCount(c); n++) {
     const p = predictions[n - 1] ?? null;
     if (isTraceTable(c)) {
+      // before any run, and no attempt: the number of rows is the number of runs of the line (not told, only that it differs)
+      const rows = isTrace(p) ? p.zellen.length : 1;
+      if (rows !== traceRows(c, n).length)
+        return { test: n, why: { key: "fail-trace-count", params: { line: c.vorhersage?.tabelle?.zeile ?? 0 } } };
       const why = missingCell(c, p);
       if (why !== null) return { test: n, why };
       continue;

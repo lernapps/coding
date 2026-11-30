@@ -557,8 +557,6 @@
   "trace-cell": "Reihe {row}, {name}",
   "trace-wrong": "stimmt nicht",
   "fail-trace-truth": "In Reihe {row} hat {name} den Wert {want}. {name} ist ein Wahrheitswert: Python schreibt True oder False, mit großem Anfangsbuchstaben. Du hast {got} eingetragen.",
-  "fail-trace-fewer": "Bis Reihe {rows} stimmt deine Tabelle. Aber die Zeile läuft danach noch einmal: Füg mit „Reihe dazu“ eine Reihe an.",
-  "fail-trace-more": "Alle Werte stimmen, aber die Zeile läuft nur {rows}-mal. Deine Tabelle hat mehr Reihen: Nimm die letzte mit „Letzte Reihe weg“ weg.",
   "problem-trace-tests": "Eine Ablaufverfolgung hat genau einen Testfall.",
   "problem-text-start": "Das Startprogramm lässt sich als Text nicht lesen (Zeile {line}). In Text-Aufgaben muss jede Variable bei einer Art bleiben, und eine Bedingung muss eine Frage oder ein Wahrheitswert sein.",
   "phase-paused-trace": "Angehalten. Die markierte Zeile ist gerade gelaufen. Die Kisten unter „Variablen“ zeigen die Werte jetzt.",
@@ -583,5 +581,6 @@
   "fail-text-def-global": "Zeile {line}: {fn} gehört dem Hauptprogramm. Im Unterprogramm kannst du {fn} lesen, aber nicht ändern; Python würde hier mit einem Fehler anhalten. Gib dem Unterprogramm den Wert als Parameter, oder nimm im Unterprogramm eine eigene Variable mit neuem Namen.",
   "fail-text-not-param": "Zeile {line}: {fn} kennt das Unterprogramm {kw} nicht. Soll {fn} ein Parameter sein? Dann schreib es in die Klammer: def {kw}({fn}):",
   "fail-proc-empty": "Dein Unterprogramm {fn} tut noch nichts. Schreib eingerückt darunter die Befehle, die es ausführen soll.",
-  "fail-proc-param-unused": "Das Unterprogramm {fn} hat den Parameter {kw}, benutzt ihn aber nicht. Schreib {kw} dorthin, wo bisher die feste Zahl steht, zum Beispiel gehe({kw})."
+  "fail-proc-param-unused": "Das Unterprogramm {fn} hat den Parameter {kw}, benutzt ihn aber nicht. Schreib {kw} dorthin, wo bisher die feste Zahl steht, zum Beispiel gehe({kw}).",
+  "fail-trace-count": "Die Anzahl deiner Reihen passt nicht dazu, wie oft Zeile {line} läuft. Jede Reihe ist ein Lauf dieser Zeile, zum Beispiel ein Durchlauf der Schleife. Zähl nach, wie oft das ist, und stell die Reihen mit „Reihe dazu“ und „Letzte Reihe weg“ ein."
 }

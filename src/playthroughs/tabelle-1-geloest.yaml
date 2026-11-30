@@ -9,9 +9,9 @@ steps:
       {
         phase: done,
         attempts: 0,
-        verdict: { ok: false, test: 1, why: { "key": "fail-trace-missing", "params": { "row": 1, "name": "seite" } } },
+        verdict: { ok: false, test: 1, why: { "key": "fail-trace-count", "params": { "line": 7 } } },
       }
-    announce: "In Reihe 1 fehlt noch der Wert von seite. Trag in jede Zelle einen Wert ein, dann drück „Start“."
+    announce: "Die Anzahl deiner Reihen passt nicht dazu, wie oft Zeile 7 läuft. Jede Reihe ist ein Lauf dieser Zeile, zum Beispiel ein Durchlauf der Schleife. Zähl nach, wie oft das ist, und stell die Reihen mit „Reihe dazu“ und „Letzte Reihe weg“ ein."
   - inputs:
       [
         { kind: action, name: reihe, value: dazu },
