@@ -172,7 +172,7 @@ sections:
         - Schreib die Aufgabe als JSON nach dem [Schema](https://lernapps.net/coding/schemas/challenge.v1.schema.json). Welten: Labyrinth, Zeichnen (Turtle) und HTML/CSS (world.type „html“, view „text“: Startcode in world.config.html und .css, Erwartungen an die Seite in erwartet, Prüfungen syntax-ok und dom-passt; bei bearbeiten: "css" legen Testfälle verdeckte Seiten fest).
         - Auf der Seite „Eigene Aufgabe bauen“ (in der Liste oben) prüfst du sie, probierst sie aus und kopierst den Link.
         - Ein deutscher Explainer verlinkt die deutsche Seite der Werkstatt (/coding/app/), ein englischer die englische (/coding/en/app/).
-        - Zur Build-Zeit prüft das [Prüfskript](https://lernapps.net/coding/tools/challenge-check.v1.mjs) Aufgabe und Musterlösung (in der Welt HTML/CSS nur die Aufgabe), zum Beispiel mit „node challenge-check.v1.mjs aufgabe.json loesung.json“.
+        - Zur Build-Zeit prüft das [Prüfskript](https://lernapps.net/coding/tools/challenge-check.v1.mjs) Aufgabe und Musterlösung (in der Welt HTML/CSS eine Lösung mit Code und dem DOM der Vorschau je Rätsel), zum Beispiel mit „node challenge-check.v1.mjs aufgabe.json loesung.json“.
         - Der Knopf „Zurück“ führt zur Adresse in „back.url“ und hängt „#werkstatt=id-der-aufgabe:geloest“ oder „:offen“ an.
       en: |
         Other apps send the workshop a task as a link. This is how:
@@ -180,7 +180,7 @@ sections:
         - Write the task as JSON following the [schema](https://lernapps.net/coding/schemas/challenge.v1.schema.json). Worlds: maze, drawing (turtle) and HTML/CSS (world.type “html”, view “text”: start code in world.config.html and .css, expectations of the page in erwartet, checks syntax-ok and dom-passt; with bearbeiten: "css" test cases set hidden pages).
         - On the page “Build your own task” (in the list above) you check it, try it out and copy the link.
         - A German explainer links the German page of the workshop (/coding/app/), an English one the English page (/coding/en/app/).
-        - At build time the [check script](https://lernapps.net/coding/tools/challenge-check.v1.mjs) checks the task and a model solution (in the world HTML/CSS only the task), for example with “node challenge-check.v1.mjs task.json solution.json”.
+        - At build time the [check script](https://lernapps.net/coding/tools/challenge-check.v1.mjs) checks the task and a model solution (in the world HTML/CSS a solution with code and the DOM of the preview for each puzzle), for example with “node challenge-check.v1.mjs task.json solution.json”.
         - The “Back” button leads to the address in “back.url” and adds “#werkstatt=task-id:geloest” or “:offen”.
   - id: karten
     title: { de: Zum Ausdrucken, en: To print }
