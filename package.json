@@ -21,7 +21,7 @@
     "@types/node": "22.19.1",
     "ajv": "8.18.0",
     "typescript": "6.0.3",
-    "vite-plus": "1.4.0",
+    "vite-plus": "1.5.1",
     "vue-tsc": "3.3.11"
   },
   "overrides": {
