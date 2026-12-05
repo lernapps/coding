@@ -19,7 +19,7 @@
     "@lernapps/app-templates": "^0.38.0",
     "@lernapps/tooling": "^0.22.0",
     "@types/node": "22.19.1",
-    "ajv": "8.17.1",
+    "ajv": "8.18.0",
     "typescript": "6.0.3",
     "vite-plus": "1.4.0",
     "vue-tsc": "3.3.11"
