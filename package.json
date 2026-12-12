@@ -18,7 +18,7 @@
     "@doctc/arc42": "0.38.0",
     "@lernapps/app-templates": "0.41.0",
     "@lernapps/tooling": "0.26.0",
-    "@types/node": "22.19.1",
+    "@types/node": "22.20.7",
     "ajv": "8.18.0",
     "typescript": "6.0.3",
     "vite-plus": "1.4.0",
