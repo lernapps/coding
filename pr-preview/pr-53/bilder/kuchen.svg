@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+  <!-- Kuchenstück, Piktogramm der Programmierwerkstatt (lernapps.net/coding), CC BY 4.0 -->
+  <path d="M8 30 L56 18 V52 H8 Z" fill="#f3d9a4" stroke="#7a4a12" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M8 38 L56 30 V36 L8 44 Z" fill="#a0522d"/>
+  <path d="M8 30 L56 18 V24 L8 34 Z" fill="#fff4f6" stroke="#7a4a12" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="44" cy="15" r="5" fill="#d62839" stroke="#7a1020" stroke-width="1.5"/>
+  <path d="M44 10 Q46 5 50 4" fill="none" stroke="#2f7d32" stroke-width="2" stroke-linecap="round"/>
+</svg>
