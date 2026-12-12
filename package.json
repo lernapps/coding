@@ -12,7 +12,7 @@
     "build:cards": "node scripts/build-cards.ts"
   },
   "dependencies": {
-    "blockly": "13.4.0"
+    "blockly": "13.5.1"
   },
   "devDependencies": {
     "@doctc/arc42": "0.38.0",
