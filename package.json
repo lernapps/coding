@@ -22,7 +22,7 @@
     "ajv": "8.20.0",
     "typescript": "6.0.3",
     "vite-plus": "1.4.0",
-    "vue-tsc": "3.3.11"
+    "vue-tsc": "3.4.1"
   },
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0"
