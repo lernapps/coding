@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+  <!-- Los (Tombola-Ticket), Piktogramm der Programmierwerkstatt (lernapps.net/coding), CC BY 4.0 -->
+  <path d="M6 18 H58 V27 A5 5 0 0 0 58 37 V46 H6 V37 A5 5 0 0 0 6 27 Z" fill="#ffd166" stroke="#8a5a00" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="44" y1="20" x2="44" y2="44" stroke="#8a5a00" stroke-width="2" stroke-dasharray="3 3"/>
+  <path d="M25 22 L28 29 L35 29 L29.5 33.5 L32 41 L25 36.5 L18 41 L20.5 33.5 L15 29 L22 29 Z" fill="#e4572e" stroke="#8a2a10" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="51" cy="32" r="3" fill="#8a5a00"/>
+</svg>
