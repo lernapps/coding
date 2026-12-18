@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "@doctc/arc42": "0.38.0",
-    "@lernapps/app-templates": "0.43.0",
+    "@lernapps/app-templates": "0.45.1",
     "@lernapps/tooling": "0.26.4",
     "@types/node": "22.20.8",
     "ajv": "8.20.0",
